@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Club Dorys Latin: regalo de bienvenida y ruleta</title>
+<meta name="description" content="Anotate gratis al club de Dorys Latin en Rivera: regalo de bienvenida, ruleta de premios y sorpresa en tu cumpleaños.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0a}</style>
+</head>
+<body>
+<!-- ===== INICIO DEL BLOQUE DEL CLUB (se puede pegar entero en systeme.io) ===== -->
+<style>
+.cl-wrap *{margin:0;padding:0;box-sizing:border-box}
+.cl-wrap{font-family:'DM Sans',sans-serif;background:#0a0a0a;color:#fff;width:100%;min-height:100vh;overflow-x:hidden}
+.cl-wrap [hidden]{display:none!important}
+.cl-top{padding:20px 6%;border-bottom:1px solid rgba(255,45,122,.15)}
+.cl-logo{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:1.8rem;letter-spacing:.06em;color:#fff;text-decoration:none}
+.cl-logo span{color:#ff2d7a}
+.cl-hero{padding:56px 6% 44px;background:#111;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,45,122,.12)}
+.cl-hero-bg{position:absolute;bottom:-20px;right:-10px;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:clamp(80px,13vw,170px);color:rgba(255,45,122,.05);line-height:1;pointer-events:none}
+.cl-in{max-width:560px;margin:0 auto;position:relative}
+.cl-label{display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#ff2d7a;font-weight:500;margin-bottom:14px}
+.cl-title{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:clamp(2.7rem,11vw,4.4rem);line-height:.95;letter-spacing:.03em;margin-bottom:16px}
+.cl-title em,.cl-h2 em{font-family:'Playfair Display',serif;font-style:italic;color:#ff2d7a;font-size:.92em}
+.cl-sub{color:#9ca3af;line-height:1.75;font-size:.98rem}
+.cl-body{padding:36px 6% 72px}
+.cl-lista{list-style:none;display:grid;gap:1px;background:rgba(255,45,122,.14);margin-bottom:36px}
+.cl-lista li{background:#0a0a0a;padding:16px 4px;color:#9ca3af;line-height:1.6;font-size:.94rem}
+.cl-lista strong{display:block;color:#fff;font-weight:500}
+.cl-panel{background:#111;border:1px solid rgba(255,45,122,.2);border-top:3px solid #ff2d7a;padding:28px 22px;margin-bottom:22px}
+.cl-h2{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:2rem;letter-spacing:.04em;line-height:1.05;margin-bottom:8px}
+.cl-panel>p{color:#9ca3af;line-height:1.65;font-size:.92rem;margin-bottom:20px}
+.cl-form{display:grid;gap:16px}
+.cl-campo{display:grid;gap:7px;border:0;min-width:0}
+.cl-campo label,.cl-campo legend{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#9ca3af;font-weight:500}
+.cl-campo legend{margin-bottom:7px}
+/* 16px como mínimo: con menos, el iPhone hace zoom al tocar el campo */
+.cl-wrap input,.cl-wrap select{width:100%;min-height:50px;background-color:#1a1a1a;border:1px solid rgba(255,255,255,.22);border-radius:0;color:#fff;font:400 16px 'DM Sans',sans-serif;padding:12px 14px;appearance:none;-webkit-appearance:none}
+.cl-wrap select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%23ff2d7a' d='M5.5 7L0 0h11z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:32px}
+.cl-wrap input::placeholder{color:#7d828c}
+.cl-wrap :focus-visible{outline:2px solid #ff6ba8;outline-offset:2px}
+.cl-dos{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.cl-btn{display:block;width:100%;min-height:54px;background:#e31463;color:#fff;border:0;padding:16px;font:500 .86rem 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .3s}
+.cl-btn:hover{background:#c40f54}
+.cl-btn[disabled]{background:#4a4a4a;cursor:default}
+.cl-link{display:block;width:100%;min-height:44px;background:none;border:0;color:#ff6ba8;font:500 .94rem 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
+.cl-nota{color:#9ca3af;font-size:.82rem;line-height:1.6}
+.cl-error{color:#ffb4c8;border-left:3px solid #ff2d7a;padding:8px 12px;line-height:1.5;font-size:.94rem}
+.cl-ok{border:1px solid rgba(80,200,120,.4);background:rgba(80,200,120,.08);color:#8ff0b8;padding:16px 18px;margin-bottom:22px;line-height:1.55}
+.cl-regalos{list-style:none;display:grid;gap:12px}
+.cl-regalos li{border:1px dashed rgba(255,45,122,.55);padding:16px 18px}
+.cl-regalos b{display:block;font-weight:500;font-size:1.08rem;line-height:1.4;overflow-wrap:anywhere}
+.cl-regalos span{display:block;color:#9ca3af;font-size:.86rem;margin-top:4px}
+.cl-regalos code{font:500 1rem 'DM Sans',sans-serif;letter-spacing:.12em;color:#ff6ba8}
+.cl-ruleta{position:relative;width:min(100%,330px);margin:6px auto 20px;padding-top:12px}
+.cl-ruleta svg{display:block;width:100%;height:auto}
+.cl-disco{transform-origin:150px 150px;transform-box:view-box}
+.cl-aguja{position:absolute;top:0;left:50%;margin-left:-12px;border:12px solid transparent;border-top:24px solid #fff;border-bottom:0;z-index:1}
+.cl-premio{text-align:center;margin-bottom:16px;line-height:1.5}
+.cl-premio strong{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:1.9rem;line-height:1.1;color:#ff6ba8;letter-spacing:.03em}
+</style>
+
+<div class="cl-wrap" id="cl-club">
+  <div class="cl-top"><a class="cl-logo" href="https://doryslatin.systeme.io/">DORYS <span>LATIN</span></a></div>
+
+  <header class="cl-hero" id="cl-hero">
+    <div class="cl-hero-bg" aria-hidden="true">CLUB</div>
+    <div class="cl-in">
+      <span class="cl-label">Club Dorys Latin</span>
+      <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y llevate un regalo</em></h1>
+      <p class="cl-sub" id="cl-bajada">Anotarte es gratis, no necesitás tener una cita y lleva menos de un minuto.</p>
+    </div>
+  </header>
+
+  <main class="cl-body"><div class="cl-in">
+    <p class="cl-sub" id="cl-cargando" role="status">Cargando el club…</p>
+
+    <section id="cl-cerrado" hidden>
+      <div class="cl-panel">
+        <h2 class="cl-h2">MUY PRONTO</h2>
+        <p>Estamos preparando el club. Mientras tanto, podés reservar tu turno.</p>
+        <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+      </div>
+    </section>
+
+    <section id="cl-falla" hidden>
+      <div class="cl-panel">
+        <h2 class="cl-h2">NO PUDIMOS CARGAR EL CLUB</h2>
+        <p>Revisá tu conexión y probá de nuevo.</p>
+        <button class="cl-btn" type="button" id="cl-reintentar">Probar de nuevo</button>
+      </div>
+    </section>
+
+    <section id="cl-checkin" hidden>
+      <div class="cl-panel">
+        <h2 class="cl-h2">MARCÁ TU <em>visita</em></h2>
+        <p>Escribí el WhatsApp con el que te anotaste en el club.</p>
+        <form class="cl-form" id="cl-f-checkin" novalidate>
+          <div class="cl-campo"><label for="cl-c-tel">WhatsApp</label><input id="cl-c-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
+          <p class="cl-error" role="alert" hidden></p>
+          <button class="cl-btn" type="submit">Marcar mi visita</button>
+        </form>
+        <button class="cl-link" type="button" data-ir="registro">Es mi primera vez, quiero anotarme</button>
+      </div>
+    </section>
+
+    <section id="cl-visita" hidden>
+      <div class="cl-panel">
+        <h2 class="cl-h2">¡LISTO!</h2>
+        <p id="cl-visita-txt"></p>
+        <button class="cl-btn" type="button" data-ir="recuperar">Ver mis regalos</button>
+      </div>
+    </section>
+
+    <section id="cl-registro" hidden>
+      <ul class="cl-lista">
+        <li><strong>Regalo de bienvenida</strong>Uno por WhatsApp, para usar en el salón.</li>
+        <li><strong>Un giro en la ruleta</strong>Girás apenas te anotás.</li>
+        <li><strong>Sorpresa de cumpleaños</strong>En tu cumple volvés a girar.</li>
+      </ul>
+      <div class="cl-panel">
+        <h2 class="cl-h2">ANOTATE</h2>
+        <p>Con estos datos te guardamos los regalos.</p>
+        <form class="cl-form" id="cl-f-registro" novalidate>
+          <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60"></div>
+          <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
+          <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día"></select><select name="mes" aria-label="Mes"></select></div></fieldset>
+          <div class="cl-campo"><label for="cl-r-email">Correo (opcional)</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com"></div>
+          <p class="cl-error" role="alert" hidden></p>
+          <button class="cl-btn" type="submit">Quiero mi regalo</button>
+          <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus regalos. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
+        </form>
+        <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
+      </div>
+    </section>
+
+    <section id="cl-recuperar" hidden>
+      <div class="cl-panel">
+        <h2 class="cl-h2">ENTRÁ A TU <em>tarjeta</em></h2>
+        <p>Usá el WhatsApp y el cumpleaños con los que te anotaste.</p>
+        <form class="cl-form" id="cl-f-recuperar" novalidate>
+          <div class="cl-campo"><label for="cl-e-tel">WhatsApp</label><input id="cl-e-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
+          <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día"></select><select name="mes" aria-label="Mes"></select></div></fieldset>
+          <p class="cl-error" role="alert" hidden></p>
+          <button class="cl-btn" type="submit">Ver mi tarjeta</button>
+        </form>
+        <button class="cl-link" type="button" data-ir="registro">Todavía no estoy, quiero anotarme</button>
+      </div>
+    </section>
+
+    <section id="cl-tarjeta" hidden>
+      <p class="cl-ok" id="cl-aviso" role="status" hidden></p>
+      <div class="cl-panel" id="cl-panel-ruleta" hidden>
+        <h2 class="cl-h2" id="cl-giro-titulo"></h2>
+        <div class="cl-ruleta"><div class="cl-aguja"></div><svg viewBox="0 0 300 300" aria-hidden="true"><g class="cl-disco" id="cl-disco"></g><circle cx="150" cy="150" r="20" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="3"/></svg></div>
+        <div class="cl-premio" id="cl-premio" role="status"></div>
+        <p class="cl-error" id="cl-giro-error" role="alert" hidden></p>
+        <button class="cl-btn" type="button" id="cl-girar">Girar la ruleta</button>
+      </div>
+      <div class="cl-panel">
+        <h2 class="cl-h2">TUS <em>regalos</em></h2>
+        <p id="cl-regalos-txt"></p>
+        <ul class="cl-regalos" id="cl-regalos"></ul>
+      </div>
+      <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+      <button class="cl-link" type="button" id="cl-salir">Entrar con otro WhatsApp</button>
+    </section>
+  </div></main>
+</div>
+
+<script>
+(function(){
+  /* La misma dirección que usan las reservas de la web. */
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyaGl8oHQXMBdv_ri12oCAvDWHYzm3141Sh348fL9jDruaY_lAWlkKiS3r672UyZOJW/exec';
+  var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+  var VISTAS = ['cargando','cerrado','falla','checkin','visita','registro','recuperar','tarjeta'];
+  var claveQR = new URLSearchParams(location.search).get('k') || '';
+  var telefono = '';   // se recuerda al pasar de un formulario a otro
+  var tarjeta = null;
+  var angulo = 0;
+
+  function $(id){ return document.getElementById('cl-' + id); }
+
+  function ver(vista){
+    VISTAS.forEach(function(v){ $(v).hidden = v !== vista; });
+    var form = $('f-' + vista);
+    if (form && telefono) form.elements.whatsapp.value = telefono;
+  }
+
+  /* El token queda en el teléfono para no pedir los datos cada vez.
+     Si el navegador no deja guardar, funciona igual y los vuelve a pedir. */
+  function token(valor){
+    try {
+      if (valor === undefined) return localStorage.getItem('clubDorys') || '';
+      if (valor) localStorage.setItem('clubDorys', valor); else localStorage.removeItem('clubDorys');
+    } catch(e){}
+    return valor || '';
+  }
+
+  function pedir(datos){
+    return fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'}, // evita el preflight de CORS
+      body: JSON.stringify(datos)
+    }).then(function(r){ return r.json(); }).catch(function(){
+      return {ok:false, codigo:'red', mensaje:'No pudimos conectarnos. Revisá tu internet y probá de nuevo.'};
+    });
+  }
+
+  function mostrarError(el, texto){ el.textContent = texto || ''; el.hidden = !texto; }
+
+  function abrirFormulario(vista, mensaje){
+    ver(vista);
+    mostrarError($('f-' + vista).querySelector('.cl-error'), mensaje);
+  }
+
+  /* ---------- Tarjeta ---------- */
+  function fechaCorta(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+  function pintarRegalos(){
+    var ul = $('regalos');
+    ul.textContent = '';
+    tarjeta.regalos.forEach(function(r){
+      var li = document.createElement('li');
+      var b = document.createElement('b'); b.textContent = r.regalo;
+      var c = document.createElement('code'); c.textContent = r.codigo;
+      var s = document.createElement('span'); s.textContent = 'Vale hasta el ' + fechaCorta(r.vence);
+      li.append(b, c, s);
+      ul.appendChild(li);
+    });
+    $('regalos-txt').textContent = tarjeta.regalos.length
+      ? 'Mostrale el código a Dorys cuando vayas. Se usa un solo descuento por turno.'
+      : 'Por ahora no tenés regalos para usar.';
+  }
+
+  function pintarRuleta(){
+    var giro = tarjeta.giros[0];
+    $('panel-ruleta').hidden = !giro;
+    if (!giro) return;
+    $('giro-titulo').textContent = giro.titulo;
+    $('premio').textContent = '';
+    mostrarError($('giro-error'), '');
+    $('girar').textContent = 'Girar la ruleta';
+    $('girar').disabled = false;
+    dibujarDisco(tarjeta.ruleta);
+  }
+
+  function dibujarDisco(premios){
+    var NS = 'http://www.w3.org/2000/svg', g = $('disco'), n = premios.length, paso = 360 / n;
+    var colores = ['#e31463', '#1a1a1a', '#8f0d3f'];
+    function nodo(tipo, atributos){
+      var e = document.createElementNS(NS, tipo);
+      Object.keys(atributos).forEach(function(k){ e.setAttribute(k, atributos[k]); });
+      return e;
+    }
+    function punto(grados){
+      var r = (grados - 90) * Math.PI / 180;
+      return (150 + 146 * Math.cos(r)).toFixed(2) + ' ' + (150 + 146 * Math.sin(r)).toFixed(2);
+    }
+    g.textContent = '';
+    angulo = 0;
+    g.style.transition = 'none';
+    g.style.transform = 'rotate(0deg)';
+    premios.forEach(function(nombre, i){
+      var color = colores[i % 2 === 0 ? (i === n - 1 && n > 2 ? 2 : 0) : 1];
+      g.appendChild(nodo('path', {
+        d: 'M150 150L' + punto(i * paso) + 'A146 146 0 ' + (paso > 180 ? 1 : 0) + ' 1 ' + punto((i + 1) * paso) + 'Z',
+        fill: color, stroke: '#ff2d7a', 'stroke-width': 1.5
+      }));
+      /* El texto va a lo largo del radio, en hasta tres renglones. */
+      var lineas = [''];
+      nombre.split(' ').forEach(function(p){
+        var u = lineas.length - 1;
+        if (lineas[u] && (lineas[u] + ' ' + p).length > 16) lineas.push(p);
+        else lineas[u] = (lineas[u] + ' ' + p).trim();
+      });
+      if (lineas.length > 3) { lineas = lineas.slice(0, 3); lineas[2] += '…'; }
+      var t = nodo('text', {
+        fill: '#fff', 'font-size': n > 8 ? 10 : 12.5, 'font-family': "'DM Sans',sans-serif", 'font-weight': 500,
+        'text-anchor': 'middle', transform: 'rotate(' + ((i + .5) * paso - 90) + ' 150 150) translate(236 150)'
+      });
+      lineas.forEach(function(l, j){
+        var ts = nodo('tspan', {x: 0, y: (j - (lineas.length - 1) / 2) * 13.5 + 4});
+        ts.textContent = l;
+        t.appendChild(ts);
+      });
+      g.appendChild(t);
+    });
+  }
+
+  function mostrarTarjeta(r, aviso){
+    tarjeta = r;
+    token(r.token);
+    $('titulo').textContent = 'HOLA, ' + r.nombre.toUpperCase();
+    $('bajada').textContent = r.visitas === 1 ? 'Ya registramos una visita tuya.' : r.visitas > 1 ? 'Ya registramos ' + r.visitas + ' visitas tuyas.' : 'Esta es tu tarjeta del club.';
+    $('aviso').textContent = aviso || '';
+    $('aviso').hidden = !aviso;
+    pintarRuleta();
+    pintarRegalos();
+    ver('tarjeta');
+  }
+
+  function textoVisita(r){
+    return r.yaMarcada ? 'Tu visita de hoy ya estaba marcada.' : '¡Visita marcada! Gracias por venir.';
+  }
+
+  /* El premio ya viene decidido por el servidor: acá solo se anima la rueda. */
+  $('girar').addEventListener('click', function(){
+    var boton = this;
+    if (tarjeta.girada) { tarjeta.girada = false; pintarRuleta(); return; }
+    boton.disabled = true;
+    mostrarError($('giro-error'), '');
+    pedir({action:'club_girar', token: token() || tarjeta.token, giro: tarjeta.giros[0].clave}).then(function(r){
+      if (!r.ok) {
+        if (r.codigo === 'sin_giro') { cargarTarjeta(); return; }
+        mostrarError($('giro-error'), r.mensaje);
+        boton.disabled = false;
+        return;
+      }
+      /* Si Dorys cambió los premios recién, se redibuja con los del sorteo. */
+      if (r.ruleta.join('|') !== tarjeta.ruleta.join('|')) dibujarDisco(r.ruleta);
+      var quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var paso = 360 / r.ruleta.length, disco = $('disco');
+      angulo = 360 * 5 - (r.indice + .5) * paso;
+      disco.getBoundingClientRect();
+      disco.style.transition = quieta ? 'none' : 'transform 4.5s cubic-bezier(.12,.7,.1,1)';
+      disco.style.transform = 'rotate(' + angulo + 'deg)';
+      setTimeout(function(){
+        tarjeta = r;
+        var fuerte = document.createElement('strong');
+        fuerte.textContent = r.premio;
+        $('premio').textContent = r.gano ? '¡Ganaste!' : '';
+        $('premio').append(fuerte);
+        pintarRegalos();
+        if (r.giros.length) {
+          tarjeta.girada = true;
+          boton.textContent = 'Tenés otro giro';
+          boton.disabled = false;
+        } else {
+          boton.textContent = 'Ya giraste';
+        }
+      }, quieta ? 0 : 4700);
+    });
+  });
+
+  /* ---------- Formularios ---------- */
+  document.querySelectorAll('#cl-club select[name=dia]').forEach(function(s){
+    s.add(new Option('Día', ''));
+    for (var d = 1; d <= 31; d++) s.add(new Option(d, d));
+  });
+  document.querySelectorAll('#cl-club select[name=mes]').forEach(function(s){
+    s.add(new Option('Mes', ''));
+    MESES.forEach(function(m, i){ s.add(new Option(m, i + 1)); });
+  });
+
+  function alEnviar(vista, accion, exito){
+    var form = $('f-' + vista), boton = form.querySelector('.cl-btn'), error = form.querySelector('.cl-error');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      if (boton.disabled) return;
+      var datos = {action: accion};
+      new FormData(form).forEach(function(v, k){ datos[k] = v; });
+      if (vista === 'checkin') datos.k = claveQR;
+      telefono = datos.whatsapp;
+      var texto = boton.textContent;
+      boton.disabled = true;
+      boton.textContent = 'Un momento…';
+      mostrarError(error, '');
+      pedir(datos).then(function(r){
+        boton.disabled = false;
+        boton.textContent = texto;
+        if (r.ok) return exito(r);
+        if (r.codigo === 'cerrado') return ver('cerrado');
+        if (r.codigo === 'no_registrada') return abrirFormulario('registro', r.mensaje);
+        mostrarError(error, r.mensaje);
+      });
+    });
+  }
+
+  function alEntrar(r){
+    var aviso = r.nueva ? '¡Te damos la bienvenida! Tu regalo ya está guardado acá abajo.'
+      : r.yaEstaba ? 'Ya estabas en el club, así que te mostramos tu tarjeta.' : '';
+    /* Se anotó desde el QR del salón: de paso queda marcada la visita. */
+    if (!claveQR) return mostrarTarjeta(r, aviso);
+    token(r.token);
+    ver('cargando');
+    pedir({action:'club_checkin', k: claveQR, token: r.token}).then(function(c){
+      if (c.ok) mostrarTarjeta(c, (aviso + ' ' + textoVisita(c)).trim());
+      else mostrarTarjeta(r, (aviso + ' ' + c.mensaje).trim());
+    });
+  }
+
+  alEnviar('registro', 'club_registro', alEntrar);
+  alEnviar('recuperar', 'club_recuperar', alEntrar);
+  alEnviar('checkin', 'club_checkin', function(r){
+    $('visita-txt').textContent = textoVisita(r);
+    ver('visita');
+  });
+
+  document.querySelectorAll('#cl-club [data-ir]').forEach(function(b){
+    b.addEventListener('click', function(){ abrirFormulario(b.getAttribute('data-ir'), ''); });
+  });
+  $('salir').addEventListener('click', function(){ token(''); claveQR = ''; telefono = ''; abrirFormulario('recuperar', ''); });
+  $('reintentar').addEventListener('click', iniciar);
+
+  /* ---------- Arranque ---------- */
+  function cargarTarjeta(){
+    var guardado = token();
+    if (!guardado) return ver(claveQR ? 'checkin' : 'registro');
+    ver('cargando');
+    pedir(claveQR ? {action:'club_checkin', k: claveQR, token: guardado} : {action:'club_tarjeta', token: guardado}).then(function(r){
+      if (r.ok) return mostrarTarjeta(r, claveQR ? textoVisita(r) : '');
+      if (r.codigo === 'token') { token(''); return ver(claveQR ? 'checkin' : 'recuperar'); }
+      if (r.codigo === 'qr' || r.codigo === 'horario') {
+        /* La tarjeta se puede ver igual; solo se avisa que no se marcó la visita. */
+        return pedir({action:'club_tarjeta', token: guardado}).then(function(t){
+          if (t.ok) mostrarTarjeta(t, r.mensaje); else ver('falla');
+        });
+      }
+      ver(r.codigo === 'cerrado' ? 'cerrado' : 'falla');
+    });
+  }
+
+  /* Antes de mostrar un formulario se pregunta si el club ya está instalado y
+     abierto. Así nunca se mandan datos a un Apps Script que no los entiende. */
+  function iniciar(){
+    ver('cargando');
+    fetch(APPS_SCRIPT_URL + '?action=club_estado')
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var r = {};
+        try { r = JSON.parse(t); } catch(e){}
+        if (r.club && r.abierto) cargarTarjeta(); else ver('cerrado');
+      })
+      .catch(function(){ ver('falla'); });
+  }
+  iniciar();
+})();
+</script>
+<!-- ===== FIN DEL BLOQUE DEL CLUB ===== -->
+</body>
+</html>

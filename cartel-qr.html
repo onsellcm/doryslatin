@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Cartel con QR: Club Dorys Latin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#ddd;color:#0a0a0a}
+.barra{max-width:680px;margin:0 auto;padding:20px;display:grid;gap:12px}
+.barra p{line-height:1.6}
+.barra input{width:100%;min-height:48px;padding:10px 12px;font:16px 'DM Sans',sans-serif;border:1px solid #888}
+.barra button{min-height:52px;background:#e31463;color:#fff;border:0;font:500 1rem 'DM Sans',sans-serif;cursor:pointer}
+.hoja{background:#fff;width:min(100%,680px);aspect-ratio:210/297;margin:0 auto 30px;padding:7% 8%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;border-top:14px solid #e31463;container-type:inline-size}
+.logo{font-family:'Bebas Neue',Impact,sans-serif;font-size:9cqw;letter-spacing:.06em}
+.logo span,.hoja em{color:#e31463}
+h1{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:13cqw;line-height:.95}
+h1 em{font-family:'Playfair Display',serif;font-size:.85em}
+.qr{width:78%}
+.qr svg{display:block;width:100%;height:auto}
+.hoja p{font-size:4cqw;line-height:1.45}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .barra{display:none}
+  .hoja{width:210mm;height:296mm;aspect-ratio:auto;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="barra">
+  <p id="ayuda">Para que salga tu QR, copiá el "Link del QR" de la pestaña Club Config y pegalo acá.</p>
+  <label for="link">Link del QR</label>
+  <input id="link" type="url" placeholder="https://…">
+  <button type="button" id="imprimir" disabled>Imprimir el cartel</button>
+</div>
+<div class="hoja">
+  <div class="logo">DORYS <span>LATIN</span></div>
+  <h1>ESCANEÁ Y<br><em>marcá tu visita</em></h1>
+  <div class="qr" id="qr"></div>
+  <p>Abrí la cámara del celular y apuntá al código.<br><strong>¿Primera vez?</strong> Anotate gratis y llevate un regalo.</p>
+</div>
+<script src="vendor/qrcode-generator.js"></script>
+<script>
+/* El link llega después del # para que la clave del QR no viaje a ningún servidor. */
+var campo = document.getElementById('link');
+function dibujar(){
+  var link = campo.value.trim(), valido = /^https:\/\/\S+[?&]k=\S+$/.test(link);
+  var caja = document.getElementById('qr');
+  document.getElementById('imprimir').disabled = !valido;
+  caja.textContent = '';
+  if (!valido) return;
+  var qr = qrcode(0, 'M'); // elige solo el tamaño; tolera un 15% del código tapado o gastado
+  qr.addData(link);
+  qr.make();
+  caja.innerHTML = qr.createSvgTag({cellSize: 4, margin: 16, scalable: true});
+  document.getElementById('ayuda').textContent = 'Este es el cartel. Probá el QR con tu celular antes de imprimirlo.';
+}
+try { campo.value = decodeURIComponent(location.hash.slice(1)); } catch(e){}
+campo.addEventListener('input', dibujar);
+document.getElementById('imprimir').addEventListener('click', function(){ window.print(); });
+dibujar();
+</script>
+</body>
+</html>
