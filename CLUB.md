@@ -2,7 +2,7 @@
 
 | Archivo | Qué es |
 | --- | --- |
-| `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: registro, ruleta, tarjeta con sus regalos y check-in. |
+| `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: registro, ruleta, tarjeta con sus premios y check-in. |
 | `cartel-qr.html` | El cartel A4 con el QR, listo para imprimir. |
 | `apps-script/Club.gs` | El código que va en el Apps Script de las reservas. |
 | `test/` | Pruebas. Se corren con `node --test`. |
@@ -41,20 +41,19 @@
 
 1. Arriba, en el selector de funciones, elegí `clubInstalar` y tocá **Ejecutar**.
 2. Si Google pide permiso, aceptalo con la cuenta dueña de la hoja.
-3. En la hoja aparecen cinco pestañas nuevas al final: Club Config, Club Ruleta, Club Clientes, Club Regalos y Club Visitas.
+3. En la hoja aparecen cinco pestañas nuevas al final: Club Config, Club Premios, Club Clientes, Club Cupones y Club Visitas.
 
-### 4. Cargar el regalo y los premios
+### 4. Revisar los premios
 
-En **Club Config**, completá `Regalo de bienvenida`.
+La pestaña **Club Premios** ya viene cargada:
 
-En **Club Ruleta**, una fila por premio. Hacen falta al menos dos activos. Por ejemplo:
+| Premio | Chance | Chance en bienvenida | Activo |
+| --- | --- | --- | --- |
+| 5% de descuento | 50 | 50 | SI |
+| 10% de descuento | 40 | 40 | SI |
+| Servicio chico gratis | 10 | 0 | SI |
 
-| Premio | Peso | Da regalo | Días de validez | Activo |
-| --- | --- | --- | --- | --- |
-| 10% en un servicio | 30 | SI | 30 | SI |
-| Seguí participando | 70 | NO | | SI |
-
-`Peso` es la probabilidad: con 30 y 70, el premio sale 30 de cada 100 veces.
+Con `Chance en bienvenida` en 0, ese premio no sale en el giro de bienvenida. Con 50 y 40, en la bienvenida sale 5% en 56 de cada 100 giros y 10% en 44.
 
 ### 5. Actualizar la versión publicada
 
@@ -79,7 +78,7 @@ Si la dirección queda distinta, escribí la real en `Página del club` (Club Co
 ### 7. Abrir el club
 
 1. En **Club Config**, poné `SI` en `Club abierto`.
-2. Anotate con tu número, girá la ruleta y revisá Club Clientes y Club Regalos.
+2. Anotate con tu número, girá la ruleta y revisá Club Clientes y Club Cupones.
 
 Mientras diga `NO`, la página muestra "Muy pronto" y no guarda nada.
 
@@ -95,18 +94,20 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 
 ## Uso de todos los días
 
-- **Cuando alguien usa un regalo**, buscá su código en Club Regalos y cambiá `Estado` a `Usado`. Es el único paso manual.
+- **Cuando alguien usa un cupón**, buscá su código en Club Cupones y cambiá `Estado` a `Usado`. Es el único paso manual.
 - **Para una promo**, completá `Promo: nombre`, `Promo: desde` y `Promo: hasta`. Cada persona tiene un giro por nombre de promo.
 
 ## Reglas
 
-- Un regalo de bienvenida por WhatsApp, sin importar cómo se escriba el número (Uruguay, Brasil o Argentina).
-- Un giro al registrarse, uno por cumpleaños por año y uno por promo. El premio lo sortea el servidor.
-- El giro de cumpleaños dura 7 días y pide estar en el club desde antes de esa fecha.
+- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba el número (Uruguay, Brasil o Argentina). Da 5% o 10% para el primer turno. Giro y cupón vencen a los 30 días del registro.
+- Cumpleaños: un giro por año, durante todo el mes. Quien se anota en su mes de cumpleaños gira recién al año siguiente, para que nadie se anote diciendo que cumple ahora y gire dos veces.
+- Promo: un giro por persona, entre las fechas de la promo.
+- Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. Si se ganan sin haber venido después, se cuenta desde el día del giro. Cada check-in corre la fecha, pero no revive un cupón vencido.
+- El premio lo sortea el servidor.
 - Una visita por día, solo con la clave del QR y entre las 8:00 y las 21:00.
 - Después de 5 cumpleaños errados, ese WhatsApp queda bloqueado 6 horas.
 
 ## Límites
 
-- No se comprueba que el WhatsApp sea de quien lo escribe. Conviene mirar el nombre al entregar el regalo.
+- No se comprueba que el WhatsApp sea de quien lo escribe. Conviene mirar el nombre al aceptar el cupón.
 - Alguien podría guardar el link del QR y marcar una visita desde su casa en horario del salón. Por eso una visita sola no debería dar sellos ni cashback: eso tiene que salir de un servicio cobrado.

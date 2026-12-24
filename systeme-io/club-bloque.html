@@ -38,11 +38,11 @@
 .cl-nota{color:#9ca3af;font-size:.82rem;line-height:1.6}
 .cl-error{color:#ffb4c8;border-left:3px solid #ff2d7a;padding:8px 12px;line-height:1.5;font-size:.94rem}
 .cl-ok{border:1px solid rgba(80,200,120,.4);background:rgba(80,200,120,.08);color:#8ff0b8;padding:16px 18px;margin-bottom:22px;line-height:1.55}
-.cl-regalos{list-style:none;display:grid;gap:12px}
-.cl-regalos li{border:1px dashed rgba(255,45,122,.55);padding:16px 18px}
-.cl-regalos b{display:block;font-weight:500;font-size:1.08rem;line-height:1.4;overflow-wrap:anywhere}
-.cl-regalos span{display:block;color:#9ca3af;font-size:.86rem;margin-top:4px}
-.cl-regalos code{font:500 1rem 'DM Sans',sans-serif;letter-spacing:.12em;color:#ff6ba8}
+.cl-cupones{list-style:none;display:grid;gap:12px}
+.cl-cupones li{border:1px dashed rgba(255,45,122,.55);padding:16px 18px}
+.cl-cupones b{display:block;font-weight:500;font-size:1.08rem;line-height:1.4;overflow-wrap:anywhere}
+.cl-cupones span{display:block;color:#9ca3af;font-size:.86rem;margin-top:4px}
+.cl-cupones code{font:500 1rem 'DM Sans',sans-serif;letter-spacing:.12em;color:#ff6ba8}
 .cl-ruleta{position:relative;width:min(100%,330px);margin:6px auto 20px;padding-top:12px}
 .cl-ruleta svg{display:block;width:100%;height:auto}
 .cl-disco{transform-origin:150px 150px;transform-box:view-box}
@@ -58,7 +58,7 @@
     <div class="cl-hero-bg" aria-hidden="true">CLUB</div>
     <div class="cl-in">
       <span class="cl-label">Club Dorys Latin</span>
-      <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y llevate un regalo</em></h1>
+      <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un descuento</em></h1>
       <p class="cl-sub" id="cl-bajada">Anotarte es gratis, no necesitás tener una cita y lleva menos de un minuto.</p>
     </div>
   </header>
@@ -99,27 +99,27 @@
       <div class="cl-panel">
         <h2 class="cl-h2">¡LISTO!</h2>
         <p id="cl-visita-txt"></p>
-        <button class="cl-btn" type="button" data-ir="recuperar">Ver mis regalos</button>
+        <button class="cl-btn" type="button" data-ir="recuperar">Ver mis premios</button>
       </div>
     </section>
 
     <section id="cl-registro" hidden>
       <ul class="cl-lista">
-        <li><strong>Regalo de bienvenida</strong>Uno por WhatsApp, para usar en el salón.</li>
-        <li><strong>Un giro en la ruleta</strong>Girás apenas te anotás.</li>
-        <li><strong>Sorpresa de cumpleaños</strong>En tu cumple volvés a girar.</li>
+        <li><strong>Un giro de bienvenida</strong>Siempre ganás: es un descuento para tu primer turno.</li>
+        <li><strong>Otro giro en tu cumpleaños</strong>Lo tenés todo el mes de tu cumple.</li>
+        <li><strong>Giros en las promos</strong>Cuando el salón tenga una, la ves acá.</li>
       </ul>
       <div class="cl-panel">
         <h2 class="cl-h2">ANOTATE</h2>
-        <p>Con estos datos te guardamos los regalos.</p>
+        <p>Con estos datos te guardamos los premios.</p>
         <form class="cl-form" id="cl-f-registro" novalidate>
           <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60"></div>
           <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
           <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día"></select><select name="mes" aria-label="Mes"></select></div></fieldset>
           <div class="cl-campo"><label for="cl-r-email">Correo (opcional)</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com"></div>
           <p class="cl-error" role="alert" hidden></p>
-          <button class="cl-btn" type="submit">Quiero mi regalo</button>
-          <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus regalos. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
+          <button class="cl-btn" type="submit">Quiero mi giro</button>
+          <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus premios. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
         </form>
         <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
       </div>
@@ -149,9 +149,9 @@
         <button class="cl-btn" type="button" id="cl-girar">Girar la ruleta</button>
       </div>
       <div class="cl-panel">
-        <h2 class="cl-h2">TUS <em>regalos</em></h2>
-        <p id="cl-regalos-txt"></p>
-        <ul class="cl-regalos" id="cl-regalos"></ul>
+        <h2 class="cl-h2">TUS <em>premios</em></h2>
+        <p id="cl-cupones-txt"></p>
+        <ul class="cl-cupones" id="cl-cupones"></ul>
       </div>
       <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
       <button class="cl-link" type="button" id="cl-salir">Entrar con otro WhatsApp</button>
@@ -168,7 +168,7 @@
   var claveQR = new URLSearchParams(location.search).get('k') || '';
   var telefono = '';   // se recuerda al pasar de un formulario a otro
   var tarjeta = null;
-  var angulo = 0;
+  var dibujada = '', sectores = 0;
 
   function $(id){ return document.getElementById('cl-' + id); }
 
@@ -212,20 +212,20 @@
   /* ---------- Tarjeta ---------- */
   function fechaCorta(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
 
-  function pintarRegalos(){
-    var ul = $('regalos');
+  function pintarCupones(){
+    var ul = $('cupones');
     ul.textContent = '';
-    tarjeta.regalos.forEach(function(r){
+    tarjeta.cupones.forEach(function(r){
       var li = document.createElement('li');
-      var b = document.createElement('b'); b.textContent = r.regalo;
+      var b = document.createElement('b'); b.textContent = r.premio;
       var c = document.createElement('code'); c.textContent = r.codigo;
-      var s = document.createElement('span'); s.textContent = 'Vale hasta el ' + fechaCorta(r.vence);
+      var s = document.createElement('span'); s.textContent = (r.bienvenida ? 'Para tu primer turno. ' : '') + 'Vale hasta el ' + fechaCorta(r.vence);
       li.append(b, c, s);
       ul.appendChild(li);
     });
-    $('regalos-txt').textContent = tarjeta.regalos.length
+    $('cupones-txt').textContent = tarjeta.cupones.length
       ? 'Mostrale el código a Dorys cuando vayas. Se usa un solo descuento por turno.'
-      : 'Por ahora no tenés regalos para usar.';
+      : 'Por ahora no tenés premios para usar.';
   }
 
   function pintarRuleta(){
@@ -237,10 +237,15 @@
     mostrarError($('giro-error'), '');
     $('girar').textContent = 'Girar la ruleta';
     $('girar').disabled = false;
-    dibujarDisco(tarjeta.ruleta);
+    dibujarDisco(giro.ruleta);
   }
 
-  function dibujarDisco(premios){
+  function dibujarDisco(ruleta){
+    /* Con pocos premios se repiten, para que parezca una ruleta. */
+    var premios = ruleta;
+    while (premios.length < 5) premios = premios.concat(ruleta);
+    dibujada = ruleta.join('|');
+    sectores = premios.length;
     var NS = 'http://www.w3.org/2000/svg', g = $('disco'), n = premios.length, paso = 360 / n;
     var colores = ['#e31463', '#1a1a1a', '#8f0d3f'];
     function nodo(tipo, atributos){
@@ -253,7 +258,6 @@
       return (150 + 146 * Math.cos(r)).toFixed(2) + ' ' + (150 + 146 * Math.sin(r)).toFixed(2);
     }
     g.textContent = '';
-    angulo = 0;
     g.style.transition = 'none';
     g.style.transform = 'rotate(0deg)';
     premios.forEach(function(nombre, i){
@@ -291,7 +295,7 @@
     $('aviso').textContent = aviso || '';
     $('aviso').hidden = !aviso;
     pintarRuleta();
-    pintarRegalos();
+    pintarCupones();
     ver('tarjeta');
   }
 
@@ -313,20 +317,19 @@
         return;
       }
       /* Si Dorys cambió los premios recién, se redibuja con los del sorteo. */
-      if (r.ruleta.join('|') !== tarjeta.ruleta.join('|')) dibujarDisco(r.ruleta);
+      if (r.ruleta.join('|') !== dibujada) dibujarDisco(r.ruleta);
       var quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var paso = 360 / r.ruleta.length, disco = $('disco');
-      angulo = 360 * 5 - (r.indice + .5) * paso;
+      var paso = 360 / sectores, disco = $('disco');
       disco.getBoundingClientRect();
       disco.style.transition = quieta ? 'none' : 'transform 4.5s cubic-bezier(.12,.7,.1,1)';
-      disco.style.transform = 'rotate(' + angulo + 'deg)';
+      disco.style.transform = 'rotate(' + (360 * 5 - (r.indice + .5) * paso) + 'deg)';
       setTimeout(function(){
         tarjeta = r;
         var fuerte = document.createElement('strong');
         fuerte.textContent = r.premio;
-        $('premio').textContent = r.gano ? '¡Ganaste!' : '';
+        $('premio').textContent = '¡Ganaste!';
         $('premio').append(fuerte);
-        pintarRegalos();
+        pintarCupones();
         if (r.giros.length) {
           tarjeta.girada = true;
           boton.textContent = 'Tenés otro giro';
@@ -373,7 +376,7 @@
   }
 
   function alEntrar(r){
-    var aviso = r.nueva ? '¡Te damos la bienvenida! Tu regalo ya está guardado acá abajo.'
+    var aviso = r.nueva ? '¡Te damos la bienvenida! Girá la ruleta y ganá el descuento para tu primer turno.'
       : r.yaEstaba ? 'Ya estabas en el club, así que te mostramos tu tarjeta.' : '';
     /* Se anotó desde el QR del salón: de paso queda marcada la visita. */
     if (!claveQR) return mostrarTarjeta(r, aviso);

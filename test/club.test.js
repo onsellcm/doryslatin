@@ -7,14 +7,14 @@ const ANA = { action: 'club_registro', nombre: 'Ana Prueba', whatsapp: '099 123 
 
 test('las reservas siguen igual: el club ignora lo que no es suyo', () => {
   const e = crearEntorno().abrir();
-  const antes = JSON.stringify(['Club Clientes', 'Club Regalos', 'Club Visitas'].map(e.filas));
+  const antes = JSON.stringify(['Club Clientes', 'Club Cupones', 'Club Visitas'].map(e.filas));
   assert.equal(e.crudo({ action: 'reserva', nombre: 'Eva', whatsapp: '098111222' }), 'POST de reservas');
   assert.equal(JSON.stringify(e.filas('reservas')), '[["hoy","Eva","098111222"]]');
   assert.equal(e.ctx.doGet({ parameter: { action: 'disponibilidad' } }), 'GET de reservas');
   assert.equal(e.ctx.doGet({ parameter: {} }), 'GET de reservas');
   assert.equal(e.ctx.clubPost({ postData: { contents: 'esto no es json' } }), null);
   assert.equal(e.ctx.clubPost({}), null);
-  assert.equal(JSON.stringify(['Club Clientes', 'Club Regalos', 'Club Visitas'].map(e.filas)), antes);
+  assert.equal(JSON.stringify(['Club Clientes', 'Club Cupones', 'Club Visitas'].map(e.filas)), antes);
 });
 
 test('una reserva funciona aunque el club no esté instalado', () => {
@@ -35,31 +35,31 @@ test('instalar agrega pestañas al final y repetirlo no pisa nada', () => {
   assert.equal(decodeURIComponent(e.config('Cartel para imprimir').split('#')[1]), e.config('Link del QR'));
 });
 
-test('cerrado hasta que Dorys diga SI y haya regalo', () => {
+test('cerrado hasta que Dorys diga SI', () => {
   const e = crearEntorno();
   e.ctx.clubInstalar();
   assert.equal(e.post(ANA).codigo, 'cerrado');
   e.config('Club abierto', 'SI');
-  assert.equal(e.post(ANA).codigo, 'cerrado');
-  e.config('Regalo de bienvenida', 'Algo');
   assert.equal(e.post(ANA).ok, true);
 });
 
-test('un solo regalo por WhatsApp, lo escriban como lo escriban', () => {
+test('un solo giro de bienvenida por WhatsApp, lo escriban como lo escriban', () => {
   const e = crearEntorno().abrir();
   const primera = e.post(ANA);
   assert.equal(primera.nueva, true);
-  assert.equal(primera.regalos.length, 1);
+  assert.deepEqual(primera.giros.map(g => g.clave), ['bienvenida']);
+  assert.equal(e.post({ action: 'club_girar', token: primera.token, giro: 'bienvenida' }).cupones.length, 1);
   for (const whatsapp of ['099123456', '99123456', '+598 99 123 456', '00598 99-123-456', '598099123456', ' (099) 123.456 ']) {
     const r = e.post({ ...ANA, nombre: 'Otra', whatsapp });
     assert.equal(r.yaEstaba, true, whatsapp);
     assert.equal(r.token, primera.token);
+    assert.deepEqual(r.giros, []);
   }
   const otra = e.post({ ...ANA, whatsapp: '+59899123456', dia: '1', mes: '1' });
   assert.equal(otra.codigo, 'ya_registrada');
   assert.equal(otra.token, undefined);
   assert.equal(e.filas('Club Clientes').length, 1);
-  assert.equal(e.filas('Club Regalos').length, 1);
+  assert.equal(e.filas('Club Cupones').length, 1);
 });
 
 test('dos pedidos a la vez: se escribe solo con el candado tomado', () => {
@@ -68,7 +68,7 @@ test('dos pedidos a la vez: se escribe solo con el candado tomado', () => {
   e.ctx.clubAgregar_ = (...a) => { assert.equal(e.candado.tomado, true); return real(...a); };
   const r = e.post(ANA);
   e.post({ action: 'club_checkin', k: e.config('Clave del QR'), token: r.token });
-  e.post({ action: 'club_girar', token: r.token, giro: 'registro' });
+  e.post({ action: 'club_girar', token: r.token, giro: 'bienvenida' });
   assert.equal(e.candado.veces, 3);
   assert.equal(e.candado.tomado, false);
   e.candado.ocupado = true;
@@ -108,64 +108,77 @@ test('probar cumpleaños ajenos se bloquea', () => {
   assert.equal(e.post({ action: 'club_recuperar', whatsapp: ANA.whatsapp, dia: 20, mes: 3 }).codigo, 'bloqueado');
 });
 
-test('la ruleta la decide el servidor y se gira una vez por registro', () => {
+test('la ruleta la decide el servidor y la bienvenida se gira una vez', () => {
   const e = crearEntorno().abrir();
   const { token, giros } = e.post(ANA);
-  assert.deepEqual(giros.map(g => g.clave), ['registro']);
+  assert.deepEqual(giros[0].ruleta, ['5% de descuento', '10% de descuento']);
   e.azar = () => 0;
-  const r = e.post({ action: 'club_girar', token, giro: 'registro', indice: 1, premio: 'Un auto' });
-  assert.equal(r.premio, '10% de descuento');
+  const r = e.post({ action: 'club_girar', token, giro: 'bienvenida', indice: 1, premio: 'Un auto' });
+  assert.equal(r.premio, '5% de descuento');
   assert.equal(r.indice, 0);
-  assert.equal(r.regalos.length, 2);
+  assert.equal(r.cupones.length, 1);
+  assert.equal(r.cupones[0].bienvenida, true);
   assert.deepEqual(r.giros, []);
-  assert.equal(e.post({ action: 'club_girar', token, giro: 'registro' }).codigo, 'sin_giro');
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'bienvenida' }).codigo, 'sin_giro');
   assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).codigo, 'sin_giro');
-  assert.equal(e.post({ action: 'club_girar', token: 'x', giro: 'registro' }).codigo, 'token');
-  assert.equal(e.filas('Club Regalos').length, 2);
+  assert.equal(e.post({ action: 'club_girar', token: 'x', giro: 'bienvenida' }).codigo, 'token');
+  assert.equal(e.filas('Club Cupones').length, 1);
 });
 
-test('"Seguí participando" gasta el giro y no da regalo', () => {
+test('chances: 50, 40 y 10 en la ruleta; en la bienvenida nunca sale el servicio gratis', () => {
   const e = crearEntorno().abrir();
-  const { token } = e.post(ANA);
-  e.azar = () => 0.99;
-  const r = e.post({ action: 'club_girar', token, giro: 'registro' });
-  assert.equal(r.gano, false);
-  assert.equal(r.regalos.length, 1);
-  assert.deepEqual(r.giros, []);
+  const contar = columna => {
+    const premios = e.ctx.clubPremios_(columna), n = {};
+    for (let i = 0; i < 9000; i++) {
+      e.azar = () => (i + 0.5) / 9000;
+      const p = premios[e.ctx.clubSortear_(premios)].nombre;
+      n[p] = (n[p] || 0) + 1;
+    }
+    return n;
+  };
+  assert.deepEqual(contar('Chance'), { '5% de descuento': 4500, '10% de descuento': 3600, 'Servicio chico gratis': 900 });
+  assert.deepEqual(contar('Chance en bienvenida'), { '5% de descuento': 5000, '10% de descuento': 4000 });
+  e.filas('Club Premios')[0][3] = 'NO';
+  assert.deepEqual(contar('Chance en bienvenida'), { '10% de descuento': 9000 });
 });
 
-test('los pesos se respetan y los premios inactivos no salen', () => {
-  const e = crearEntorno().abrir([['A', '30', 'SI', '', 'SI'], ['B', '10', 'SI', '', 'SI'], ['C', '500', 'SI', '', 'NO']]);
-  const premios = e.ctx.clubPremios_();
-  assert.deepEqual(Array.from(premios, p => p.nombre), ['A', 'B']);
-  const n = [0, 0];
-  for (let i = 0; i < 1000; i++) { e.azar = () => i / 1000; n[e.ctx.clubSortear_(premios)]++; }
-  assert.deepEqual(n, [750, 250]);
-});
-
-test('giro de cumpleaños: solo en su semana, una vez por año', () => {
+test('bienvenida: giro y cupón vencen a los 30 días del registro, aunque haya visitas', () => {
   const e = crearEntorno().abrir();
+  const k = e.config('Clave del QR');
+  const { token } = e.post(ANA);                                                  // 10/03
+  const sinGirar = e.post({ ...ANA, whatsapp: '098111222', mes: 7 }).token;
+  e.ahora = new Date('2027-03-25T15:00:00Z');
+  const r = e.post({ action: 'club_girar', token, giro: 'bienvenida' });
+  assert.equal(r.cupones[0].vence, '2027-04-09');
+  e.ahora = new Date('2027-04-09T15:00:00Z');
+  assert.equal(e.post({ action: 'club_checkin', token, k }).cupones[0].vence, '2027-04-09');
+  assert.equal(e.post({ action: 'club_tarjeta', token: sinGirar }).giros.length, 1);
+  e.ahora = new Date('2027-04-10T15:00:00Z');
+  assert.equal(e.post({ action: 'club_tarjeta', token }).cupones.length, 0);
+  assert.equal(e.post({ action: 'club_tarjeta', token: sinGirar }).giros.length, 0);
+});
+
+test('cumpleaños: un giro en todo el mes, una vez por año', () => {
+  const e = crearEntorno({ ahora: '2027-01-05T15:00:00Z' }).abrir();
   const { token } = e.post(ANA);
-  e.post({ action: 'club_girar', token, giro: 'registro' });
   const giros = fecha => { e.ahora = new Date(fecha); return e.post({ action: 'club_tarjeta', token }).giros.map(g => g.clave); };
-  assert.deepEqual(giros('2027-03-20T02:59:00Z'), []);          // 19/03 a las 23:59 en Uruguay
-  assert.deepEqual(giros('2027-03-20T03:01:00Z'), ['cumple']);  // 20/03 a las 00:01
-  assert.deepEqual(giros('2027-03-26T15:00:00Z'), ['cumple']);
-  assert.deepEqual(giros('2027-03-27T15:00:00Z'), []);
+  assert.deepEqual(giros('2027-03-01T02:59:00Z'), []);          // 28/02 a las 23:59 en Uruguay
+  assert.deepEqual(giros('2027-03-01T03:01:00Z'), ['cumple']);  // 01/03 a las 00:01
+  assert.deepEqual(giros('2027-04-01T02:59:00Z'), ['cumple']);
+  assert.deepEqual(giros('2027-04-01T03:01:00Z'), []);
   e.ahora = new Date('2027-03-21T15:00:00Z');
-  assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).ok, true);
+  e.azar = () => 0.95;
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).premio, 'Servicio chico gratis');
   assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).codigo, 'sin_giro');
   assert.deepEqual(giros('2028-03-20T15:00:00Z'), ['cumple']);
 });
 
-test('cumpleaños: no vale anotarse ese mismo día; fin de año y 29 de febrero', () => {
-  const e = crearEntorno({ ahora: '2027-03-20T15:00:00Z' }).abrir();
-  assert.deepEqual(e.post(ANA).giros.map(g => g.clave), ['registro']);
-  const dic = e.post({ ...ANA, whatsapp: '098111222', dia: 30, mes: 12 });
-  e.ahora = new Date('2028-01-03T15:00:00Z');
-  assert.ok(e.post({ action: 'club_tarjeta', token: dic.token }).giros.some(g => g.clave === 'cumple'));
-  assert.equal(e.ctx.clubDiaCumple_('29/02', 2027), '2027-02-28');
-  assert.equal(e.ctx.clubDiaCumple_('29/02', 2028), '2028-02-29');
+test('cumpleaños: quien se anota en su mes gira recién al año siguiente', () => {
+  const e = crearEntorno().abrir();
+  const { token, giros } = e.post(ANA);
+  assert.deepEqual(giros.map(g => g.clave), ['bienvenida']);
+  e.ahora = new Date('2028-03-01T15:00:00Z');
+  assert.deepEqual(e.post({ action: 'club_tarjeta', token }).giros.map(g => g.clave), ['cumple']);
 });
 
 test('promo: un giro por persona, solo entre sus fechas', () => {
@@ -182,6 +195,23 @@ test('promo: un giro por persona, solo entre sus fechas', () => {
   assert.equal(tiene(), false);
   e.config('Promo: nombre', 'Otra promo');
   assert.equal(tiene(), true);
+  e.ahora = new Date('2027-03-13T15:00:00Z');
+  assert.equal(tiene(), false);
+});
+
+test('los cupones vencen a fin del mes siguiente y cada visita los corre', () => {
+  const e = crearEntorno({ ahora: '2027-01-05T15:00:00Z' }).abrir();
+  const k = e.config('Clave del QR');
+  const { token } = e.post(ANA);
+  e.ahora = new Date('2027-03-20T15:00:00Z');
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).cupones[0].vence, '2027-04-30');
+  e.ahora = new Date('2027-04-30T15:00:00Z');
+  assert.equal(e.post({ action: 'club_checkin', token, k }).cupones[0].vence, '2027-05-31');
+  e.ahora = new Date('2027-06-01T15:00:00Z');
+  assert.equal(e.post({ action: 'club_checkin', token, k }).cupones.length, 0); // vencido no revive
+  for (const [dia, fin] of [['2027-12-31', '2028-01-31'], ['2028-01-31', '2028-02-29'], ['2027-11-30', '2027-12-31']]) {
+    assert.equal(e.ctx.clubFinMesSiguiente_(dia), fin);
+  }
 });
 
 test('check-in: pide la clave del QR y cuenta una visita por día', () => {
@@ -205,17 +235,12 @@ test('check-in: pide la clave del QR y cuenta una visita por día', () => {
   assert.equal(e.post({ action: 'club_checkin', token, k }).codigo, 'horario');
 });
 
-test('un regalo usado o vencido deja de aparecer', () => {
+test('un cupón usado deja de aparecer', () => {
   const e = crearEntorno().abrir();
   const { token } = e.post(ANA);
-  const cuantos = () => e.post({ action: 'club_tarjeta', token }).regalos.length;
-  e.ahora = new Date('2027-04-09T15:00:00Z');
-  assert.equal(cuantos(), 1);
-  e.ahora = new Date('2027-04-10T15:00:00Z');
-  assert.equal(cuantos(), 0);
-  e.ahora = new Date('2027-03-11T15:00:00Z');
-  e.filas('Club Regalos')[0][7] = 'Usado';
-  assert.equal(cuantos(), 0);
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'bienvenida' }).cupones.length, 1);
+  e.filas('Club Cupones')[0][7] = 'Usado';
+  assert.equal(e.post({ action: 'club_tarjeta', token }).cupones.length, 0);
 });
 
 test('si algo falla se avisa sin romper, y queda anotado', () => {

@@ -1,5 +1,5 @@
 /**
- * CLUB DORYS LATIN: registro, regalo de bienvenida, ruleta y check-in por QR.
+ * CLUB DORYS LATIN: registro, giro de bienvenida, ruleta y check-in por QR.
  *
  * Este archivo va en el MISMO proyecto de Apps Script que las reservas, como un
  * archivo nuevo. No toca las pestañas "reservas" ni "Reseñas". Todo lo que
@@ -22,17 +22,15 @@ var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 var CLUB_HOJAS = {
   config: { nombre: 'Club Config', columnas: ['Dato', 'Valor', 'Qué es'] },
-  ruleta: { nombre: 'Club Ruleta', columnas: ['Premio', 'Peso', 'Da regalo', 'Días de validez', 'Activo'] },
+  premios: { nombre: 'Club Premios', columnas: ['Premio', 'Chance', 'Chance en bienvenida', 'Activo'] },
   clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token'] },
-  regalos: { nombre: 'Club Regalos', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Regalo', 'Vence', 'Estado'] },
+  cupones: { nombre: 'Club Cupones', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Premio', 'Vence', 'Estado'] },
   visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] }
 };
 
 var CLUB_CONFIG_INICIAL = [
-  ['Club abierto', 'NO', 'Poné SI cuando el regalo y los premios estén definidos. Con NO la página dice "Muy pronto".'],
-  ['Regalo de bienvenida', '', 'Lo que recibe cada persona al anotarse. Uno por WhatsApp. Si está vacío, el club no abre.'],
-  ['Bienvenida: días de validez', '30', 'Cuántos días tiene para usar el regalo de bienvenida.'],
-  ['Cumpleaños: días para girar', '7', 'Cuántos días tiene para girar la ruleta, contando el día del cumpleaños.'],
+  ['Club abierto', 'NO', 'Poné SI para abrir el club. Con NO la página dice "Muy pronto".'],
+  ['Bienvenida: días de validez', '30', 'Días desde el registro para girar y usar el descuento de bienvenida.'],
   ['Promo: nombre', '', 'Para habilitar un giro por promo. Un giro por persona y por nombre de promo. Vacío = sin promo.'],
   ['Promo: desde', '', 'Primer día de la promo, por ejemplo 01/03/2027.'],
   ['Promo: hasta', '', 'Último día de la promo, por ejemplo 08/03/2027.'],
@@ -42,6 +40,13 @@ var CLUB_CONFIG_INICIAL = [
   ['Clave del QR', '', 'Se crea sola. Si la borrás y corrés clubInstalar, se crea otra y el cartel viejo deja de servir.'],
   ['Link del QR', '', 'Se completa solo. Es lo que abre el QR del salón.'],
   ['Cartel para imprimir', '', 'Se completa solo. Abrilo y tocá Imprimir.']
+];
+
+/* Chance 0 en bienvenida = ese premio no sale en el giro de bienvenida. */
+var CLUB_PREMIOS_INICIALES = [
+  ['5% de descuento', '50', '50', 'SI'],
+  ['10% de descuento', '40', '40', 'SI'],
+  ['Servicio chico gratis', '10', '0', 'SI']
 ];
 
 /* ------------------------------------------------------------------
@@ -59,9 +64,12 @@ function clubInstalar() {
     hoja.getRange(1, 1, hoja.getMaxRows(), def.columnas.length).setNumberFormat('@');
     hoja.getRange(1, 1, 1, def.columnas.length).setValues([def.columnas]).setFontWeight('bold');
     hoja.setFrozenRows(1);
-    if (clave === 'regalos') {
+    if (clave === 'premios') {
+      hoja.getRange(2, 1, CLUB_PREMIOS_INICIALES.length, def.columnas.length).setValues(CLUB_PREMIOS_INICIALES);
+    }
+    if (clave === 'cupones') {
       hoja.getRange(2, def.columnas.indexOf('Estado') + 1, hoja.getMaxRows() - 1, 1).setDataValidation(
-        SpreadsheetApp.newDataValidation().requireValueInList(['Disponible', 'Usado', 'Sin premio'], true).build());
+        SpreadsheetApp.newDataValidation().requireValueInList(['Disponible', 'Usado'], true).build());
     }
   });
 
@@ -126,12 +134,12 @@ function clubRegistrar_(datos, config) {
 
   var existente = clubBuscarCliente_('WhatsApp', whatsapp);
   if (existente) {
-    // Mismo WhatsApp: nunca hay un segundo regalo. Si el cumpleaños coincide, es
+    // Mismo WhatsApp: nunca hay un segundo giro de bienvenida. Si el cumpleaños coincide, es
     // la misma persona y se le muestra la tarjeta que ya tenía.
     var fallo = clubVerificarCumple_(existente, cumple);
     if (!fallo) return clubTarjeta_(existente, config, { yaEstaba: true });
     if (fallo.codigo === 'bloqueado') return fallo;
-    return clubError_('ya_registrada', 'Ese WhatsApp ya está en el club y ya tuvo su regalo. Si es tuyo, revisá la fecha de cumpleaños.');
+    return clubError_('ya_registrada', 'Ese WhatsApp ya está en el club y ya tuvo su giro de bienvenida. Si es tuyo, revisá la fecha de cumpleaños.');
   }
 
   var cliente = {
@@ -139,7 +147,6 @@ function clubRegistrar_(datos, config) {
     'Email': email, 'Cumpleaños': cumple, 'Token': Utilities.getUuid()
   };
   clubAgregar_('clientes', cliente);
-  clubDarRegalo_(cliente, 'Bienvenida', config['Regalo de bienvenida'], clubEntero_(config['Bienvenida: días de validez'], 30));
   return clubTarjeta_(cliente, config, { nueva: true });
 }
 
@@ -175,7 +182,7 @@ function clubCheckin_(datos, config) {
     var whatsapp = clubWhatsapp_(datos.whatsapp);
     if (!whatsapp) return clubError_('whatsapp', 'Revisá el WhatsApp. Si no es de Uruguay, escribilo con el código de país.');
     cliente = clubBuscarCliente_('WhatsApp', whatsapp);
-    if (!cliente) return clubError_('no_registrada', 'Ese WhatsApp todavía no está en el club. ¡Anotate y llevate tu regalo!');
+    if (!cliente) return clubError_('no_registrada', 'Ese WhatsApp todavía no está en el club. ¡Anotate y girá la ruleta!');
   }
 
   var hoy = clubHoy_();
@@ -184,8 +191,9 @@ function clubCheckin_(datos, config) {
   });
   if (!yaMarcada) {
     clubAgregar_('visitas', { 'Fecha': hoy, 'Hora': hora, 'Nombre': cliente['Nombre'], 'WhatsApp': cliente['WhatsApp'] });
+    clubRenovarCupones_(cliente);
   }
-  // Solo con el número no se muestra el nombre ni los regalos de nadie.
+  // Solo con el número no se muestra el nombre ni los cupones de nadie.
   if (!datos.token) return { ok: true, yaMarcada: yaMarcada };
   return clubTarjeta_(cliente, config, { yaMarcada: yaMarcada });
 }
@@ -196,61 +204,84 @@ function clubGirar_(datos, config) {
   var disponible = clubGiros_(cliente, config).filter(function (g) { return g.clave === datos.giro; })[0];
   if (!disponible) return clubError_('sin_giro', 'Ese giro ya se usó o venció.');
 
-  var premios = clubPremios_();
-  var indice = clubSortear_(premios);
-  var premio = premios[indice];
-  clubDarRegalo_(cliente, disponible.origen, premio.nombre, premio.dias, premio.daRegalo ? 'Disponible' : 'Sin premio');
-  return clubTarjeta_(cliente, config, { indice: indice, premio: premio.nombre, gano: premio.daRegalo });
+  var indice = clubSortear_(disponible.premios);
+  var premio = disponible.premios[indice].nombre;
+  clubDarCupon_(cliente, disponible, premio);
+  return clubTarjeta_(cliente, config, { indice: indice, premio: premio, ruleta: clubNombres_(disponible.premios) });
 }
 
 /* ------------------------------------------------------------------
    Reglas
 ------------------------------------------------------------------ */
 function clubAbierto_(config) {
-  return clubSi_(config['Club abierto']) && !!config['Regalo de bienvenida'];
+  return clubSi_(config['Club abierto']) && clubPremios_('Chance en bienvenida').length > 0;
 }
 
-/** Giros que la persona tiene ahora: registro, cumpleaños y promo. Uno de cada uno. */
+/**
+ * Giros que la persona tiene ahora, uno de cada uno:
+ * - bienvenida: solo premios con chance en bienvenida. Giro y cupón vencen
+ *   juntos, a los 30 días del registro.
+ * - cumpleaños: durante todo el mes del cumpleaños, una vez por año.
+ * - promo: entre las fechas de la promo.
+ */
 function clubGiros_(cliente, config) {
-  if (clubPremios_().length < 2) return [];
   var hoy = clubHoy_();
-  var giros = [{ clave: 'registro', origen: 'Ruleta registro', titulo: 'Tu giro por anotarte' }];
+  var alta = clubFecha_(cliente['Fecha']);
+  var giros = [];
 
-  // Se mira también el año pasado, por los cumpleaños de fin de diciembre.
-  var anio = Number(hoy.slice(0, 4));
-  var dias = clubEntero_(config['Cumpleaños: días para girar'], 7);
-  [anio, anio - 1].forEach(function (a) {
-    var dia = clubDiaCumple_(cliente['Cumpleaños'], a);
-    // Tiene que estar anotada desde antes: si no, cualquiera dice "hoy cumplo".
-    if (dia && hoy >= dia && hoy < clubSumarDias_(dia, dias) && clubFecha_(cliente['Fecha']) < dia) {
-      giros.push({ clave: 'cumple', origen: 'Ruleta cumpleaños ' + a, titulo: '¡Feliz cumple! Girá la ruleta' });
-    }
-  });
+  var finBienvenida = clubSumarDias_(alta, clubEntero_(config['Bienvenida: días de validez'], 30));
+  if (hoy <= finBienvenida) {
+    giros.push({ clave: 'bienvenida', origen: 'Bienvenida', titulo: 'Tu giro de bienvenida', vence: finBienvenida, premios: clubPremios_('Chance en bienvenida') });
+  }
+
+  // Tiene que estar anotada desde antes de ese mes: si no, cualquiera podría
+  // anotarse diciendo que cumple ahora y girar dos veces.
+  var mes = hoy.slice(0, 7);
+  if (clubPartesCumple_(cliente['Cumpleaños']).slice(3) === hoy.slice(5, 7) && alta < mes + '-01') {
+    giros.push({ clave: 'cumple', origen: 'Cumpleaños ' + hoy.slice(0, 4), titulo: '¡Feliz cumple! Girá la ruleta', premios: clubPremios_('Chance') });
+  }
 
   var promo = config['Promo: nombre'];
   var desde = clubFecha_(config['Promo: desde']);
   var hasta = clubFecha_(config['Promo: hasta']);
   if (promo && desde && hasta && hoy >= desde && hoy <= hasta) {
-    giros.push({ clave: 'promo', origen: 'Ruleta promo ' + promo, titulo: promo });
+    giros.push({ clave: 'promo', origen: 'Promo ' + promo, titulo: promo, premios: clubPremios_('Chance') });
   }
 
-  var usados = clubRegalosDe_(cliente).map(function (r) { return r['Origen']; });
-  return giros.filter(function (g) { return usados.indexOf(g.origen) < 0; });
+  var usados = clubCuponesDe_(cliente).map(function (c) { return c['Origen']; });
+  return giros.filter(function (g) { return g.premios.length && usados.indexOf(g.origen) < 0; });
 }
 
-function clubPremios_() {
-  return clubFilas_('ruleta').map(function (f) {
-    return {
-      nombre: f['Premio'],
-      peso: Number(f['Peso'].replace(',', '.')) || 0,
-      daRegalo: clubSi_(f['Da regalo']),
-      dias: clubEntero_(f['Días de validez'], 30),
-      activo: clubSi_(f['Activo'])
-    };
-  }).filter(function (p) { return p.nombre && p.activo && p.peso > 0; });
+/** Premios activos, con la chance de la columna pedida. */
+function clubPremios_(columna) {
+  return clubFilas_('premios').filter(function (f) { return clubSi_(f['Activo']); }).map(function (f) {
+    return { nombre: f['Premio'], peso: Number(String(f[columna]).replace(',', '.').replace('%', '')) || 0 };
+  }).filter(function (p) { return p.nombre && p.peso > 0; });
 }
 
-/** Sorteo por peso: un premio con peso 30 sale el triple que uno con peso 10. */
+function clubNombres_(premios) { return premios.map(function (p) { return p.nombre; }); }
+
+/** Los cupones vencen el último día del mes siguiente. */
+function clubFinMesSiguiente_(fecha) {
+  var p = fecha.split('-').map(Number);
+  return new Date(Date.UTC(p[0], p[1] + 1, 0)).toISOString().slice(0, 10);
+}
+
+/** Cada visita corre el vencimiento de los cupones vigentes. El de bienvenida es fijo. */
+function clubRenovarCupones_(cliente) {
+  var hoy = clubHoy_();
+  var hoja = clubLibro_().getSheetByName(CLUB_HOJAS.cupones.nombre);
+  var columna = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0].indexOf('Vence') + 1;
+  clubCuponesDe_(cliente).filter(clubVigente_).forEach(function (c) {
+    if (c['Origen'] !== 'Bienvenida') hoja.getRange(c._fila, columna).setValue(clubFinMesSiguiente_(hoy));
+  });
+}
+
+function clubVigente_(cupon) {
+  return cupon['Estado'] === 'Disponible' && clubFecha_(cupon['Vence']) >= clubHoy_();
+}
+
+/** Sorteo por chance: con 50, 40 y 10 salen 50, 40 y 10 de cada 100 veces. */
 function clubSortear_(premios) {
   var total = premios.reduce(function (s, p) { return s + p.peso; }, 0);
   var tiro = clubAzar_() * total;
@@ -261,34 +292,32 @@ function clubSortear_(premios) {
   return premios.length - 1;
 }
 
-function clubDarRegalo_(cliente, origen, regalo, dias, estado) {
-  var usados = clubFilas_('regalos').map(function (r) { return r['Código']; });
+function clubDarCupon_(cliente, giro, premio) {
+  var usados = clubFilas_('cupones').map(function (r) { return r['Código']; });
   var codigo;
   do {
     codigo = 'DL-';
     for (var i = 0; i < 5; i++) codigo += '23456789ABCDEFGHJKMNPQRSTUVWXYZ'.charAt(Math.floor(clubAzar_() * 31));
   } while (usados.indexOf(codigo) >= 0);
   var hoy = clubHoy_();
-  clubAgregar_('regalos', {
+  clubAgregar_('cupones', {
     'Código': codigo, 'Fecha': hoy, 'Nombre': cliente['Nombre'], 'WhatsApp': cliente['WhatsApp'],
-    'Origen': origen, 'Regalo': regalo, 'Vence': clubSumarDias_(hoy, dias), 'Estado': estado || 'Disponible'
+    'Origen': giro.origen, 'Premio': premio, 'Vence': giro.vence || clubFinMesSiguiente_(hoy), 'Estado': 'Disponible'
   });
 }
 
 function clubTarjeta_(cliente, config, extra) {
-  var hoy = clubHoy_();
   var respuesta = {
     ok: true,
     token: cliente['Token'],
     nombre: cliente['Nombre'].split(' ')[0],
     visitas: clubFilas_('visitas').filter(function (v) { return v['WhatsApp'] === cliente['WhatsApp']; }).length,
-    regalos: clubRegalosDe_(cliente).filter(function (r) {
-      return r['Estado'] === 'Disponible' && clubFecha_(r['Vence']) >= hoy;
-    }).map(function (r) {
-      return { codigo: r['Código'], regalo: r['Regalo'], origen: r['Origen'], vence: clubFecha_(r['Vence']) };
+    cupones: clubCuponesDe_(cliente).filter(clubVigente_).map(function (c) {
+      return { codigo: c['Código'], premio: c['Premio'], bienvenida: c['Origen'] === 'Bienvenida', vence: clubFecha_(c['Vence']) };
     }),
-    giros: clubGiros_(cliente, config).map(function (g) { return { clave: g.clave, titulo: g.titulo }; }),
-    ruleta: clubPremios_().map(function (p) { return p.nombre; })
+    giros: clubGiros_(cliente, config).map(function (g) {
+      return { clave: g.clave, titulo: g.titulo, ruleta: clubNombres_(g.premios) };
+    })
   };
   Object.keys(extra || {}).forEach(function (k) { respuesta[k] = extra[k]; });
   return respuesta;
@@ -339,14 +368,6 @@ function clubCumple_(dia, mes) {
 function clubPartesCumple_(texto) {
   var p = String(texto).split('/');
   return clubCumple_(p[0], p[1]);
-}
-
-/** Día del cumpleaños en ese año. El 29/02 se festeja el 28 si no es bisiesto. */
-function clubDiaCumple_(texto, anio) {
-  var c = clubPartesCumple_(texto);
-  if (!c) return '';
-  if (c === '29/02' && new Date(Date.UTC(anio, 1, 29)).getUTCMonth() !== 1) c = '28/02';
-  return anio + '-' + c.slice(3) + '-' + c.slice(0, 2);
 }
 
 /** Saca lo que la hoja podría leer como fórmula. */
@@ -433,14 +454,14 @@ function clubBuscarCliente_(columna, valor) {
   return clubFilas_('clientes').filter(function (c) { return c[columna] === valor; })[0] || null;
 }
 function clubPorToken_(token) { return token ? clubBuscarCliente_('Token', String(token)) : null; }
-function clubRegalosDe_(cliente) {
-  return clubFilas_('regalos').filter(function (r) { return r['WhatsApp'] === cliente['WhatsApp']; });
+function clubCuponesDe_(cliente) {
+  return clubFilas_('cupones').filter(function (r) { return r['WhatsApp'] === cliente['WhatsApp']; });
 }
 
 /* ------------------------------------------------------------------
    Respuestas
 ------------------------------------------------------------------ */
-/** De a un pedido por vez: dos registros juntos no pueden sacar dos regalos. */
+/** De a un pedido por vez: dos registros juntos no pueden sacar dos giros. */
 function clubConCandado_(accion) {
   var candado = LockService.getScriptLock();
   if (!candado.tryLock(15000)) return clubError_('ocupado', 'Hay mucha gente a la vez. Probá de nuevo en unos segundos.');

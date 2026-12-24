@@ -97,11 +97,9 @@ function crearEntorno({ ahora = '2027-03-10T15:00:00Z' } = {}) {
   };
   env.crudo = cuerpo => ctx.doPost({ postData: { contents: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) } });
   env.post = cuerpo => JSON.parse(env.crudo(cuerpo).texto);
-  env.abrir = (premios = [['10% de descuento', '30', 'SI', '30', 'SI'], ['Seguí participando', '70', 'NO', '', 'SI']]) => {
+  env.abrir = () => {
     ctx.clubInstalar();
     env.config('Club abierto', 'SI');
-    env.config('Regalo de bienvenida', 'Regalo de prueba');
-    premios.forEach(p => env.hoja('Club Ruleta').appendRow(p));
     return env;
   };
   return env;
