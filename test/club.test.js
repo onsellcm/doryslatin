@@ -341,3 +341,113 @@ test('si algo falla se avisa sin romper, y queda anotado', () => {
   assert.equal(e.candado.tomado, false);
   assert.match(e.errores[0], /hoja caída/);
 });
+
+/* ---------- Pantalla de Dorys ---------- */
+function conPremio(opciones) {
+  const e = crearEntorno(opciones).abrir();
+  const { token } = e.post(ANA);
+  e.post({ action: 'club_girar', token, giro: 'bienvenida' });
+  const clave = e.config('Clave de Dorys');
+  const dorys = (accion, datos) => e.post({ action: 'club_dorys_' + accion, clave, ...datos });
+  return { e, token, dorys, codigo: e.filas('Club Cupones')[0][0] };
+}
+
+test('Dorys: sin la clave de su link no se ve ni se cambia nada', () => {
+  const { e, codigo } = conPremio();
+  const antes = JSON.stringify(e.hojas);
+  for (const accion of ['hoy', 'buscar', 'usar', 'deshacer']) {
+    for (const clave of [undefined, '', 'otra', e.config('Clave del QR')]) {
+      const r = e.post({ action: 'club_dorys_' + accion, clave, texto: codigo, codigo });
+      assert.deepEqual(Object.keys(r), ['ok', 'codigo', 'mensaje']);
+      assert.equal(r.codigo, 'clave');
+    }
+  }
+  assert.equal(JSON.stringify(e.hojas), antes);
+  e.config('Clave de Dorys', '');
+  assert.equal(e.post({ action: 'club_dorys_hoy', clave: '' }).codigo, 'clave');
+  e.ctx.clubInstalar();
+  assert.equal(e.config('Link de Dorys'), 'https://doryslatin.systeme.io/dorys#dorys-' + e.config('Clave de Dorys'));
+  assert.equal(e.config('Clave de Dorys').length, 32);
+});
+
+test('Dorys: encuentra el premio lo escriba como lo escriba, y también por WhatsApp', () => {
+  const { dorys, codigo } = conPremio();
+  const corto = codigo.slice(3);
+  for (const texto of [codigo, codigo.toLowerCase(), corto, ' dl ' + corto, 'DL' + corto]) {
+    const r = dorys('buscar', { texto });
+    assert.equal(r.clienta.nombre, 'Ana Prueba', texto);
+    assert.equal(r.clienta.cumple, '20/03');
+    assert.equal(r.premio.estado, 'vale');
+  }
+  const porTel = dorys('buscar', { texto: '099 123 456' });
+  assert.equal(porTel.premio, null);
+  assert.equal(porTel.premios.length, 1);
+  for (const texto of ['', 'DL-22222', '098 000 111', '=1+1']) assert.equal(dorys('buscar', { texto }).codigo, 'no_existe');
+});
+
+test('Dorys: usa un premio una sola vez, y puede deshacerlo el mismo día', () => {
+  const { e, token, dorys, codigo } = conPremio();
+  assert.equal(dorys('usar', { codigo }).recienUsado, true);
+  assert.deepEqual(e.filas('Club Cupones')[0].slice(7), ['Usado', '2027-03-10']);
+  assert.equal(e.post({ action: 'club_tarjeta', token }).cupones.length, 0);
+  const otra = dorys('usar', { codigo });
+  assert.equal(otra.recienUsado, undefined);
+  assert.equal(otra.premio.estado, 'usado');
+  assert.equal(dorys('deshacer', { codigo }).premio.estado, 'vale');
+  assert.equal(e.post({ action: 'club_tarjeta', token }).cupones.length, 1);
+  dorys('usar', { codigo });
+  e.ahora = new Date('2027-03-11T15:00:00Z');
+  assert.equal(dorys('deshacer', { codigo }).codigo, 'tarde');
+  // El giro usado no vuelve aunque se haya deshecho.
+  assert.deepEqual(e.post({ action: 'club_tarjeta', token }).giros, []);
+});
+
+test('Dorys: un premio vencido no se puede usar', () => {
+  const { e, dorys, codigo } = conPremio();
+  e.ahora = new Date('2027-04-10T15:00:00Z');
+  const r = dorys('usar', { codigo });
+  assert.equal(r.recienUsado, undefined);
+  assert.equal(r.premio.estado, 'vencido');
+  assert.equal(e.filas('Club Cupones')[0][7], 'Disponible');
+});
+
+test('Dorys: un solo descuento por día para cada clienta', () => {
+  const { e, token, dorys, codigo } = conPremio();
+  e.config('Promo: nombre', 'Verano');
+  e.config('Promo: desde', '01/03/2027');
+  e.config('Promo: hasta', '30/03/2027');
+  e.post({ action: 'club_girar', token, giro: 'promo' });
+  const segundo = e.filas('Club Cupones')[1][0];
+  dorys('usar', { codigo });
+  const r = dorys('usar', { codigo: segundo });
+  assert.equal(r.recienUsado, undefined);
+  assert.equal(r.usadoHoy.codigo, codigo);
+  assert.equal(e.filas('Club Cupones')[1][7], 'Disponible');
+  e.ahora = new Date('2027-03-11T15:00:00Z');
+  assert.equal(dorys('usar', { codigo: segundo }).recienUsado, true);
+});
+
+test('Dorys: ve a las que vinieron hoy, aunque el club esté cerrado', () => {
+  const { e, token, dorys } = conPremio();
+  assert.deepEqual(dorys('hoy').clientas, []);
+  e.post({ action: 'club_checkin', token, k: e.config('Clave del QR') });
+  e.config('Club abierto', 'NO');
+  assert.deepEqual(dorys('hoy').clientas, [{ nombre: 'Ana Prueba', whatsapp: '59899123456', premios: 1 }]);
+  e.ahora = new Date('2027-03-11T15:00:00Z');
+  assert.deepEqual(dorys('hoy').clientas, []);
+});
+
+test('actualizar: una hoja ya instalada suma "Usado el" sin perder cupones', () => {
+  const { e, codigo } = conPremio();
+  const hoja = e.hoja('Club Cupones');
+  hoja.filas.forEach(f => f.length = 8);
+  const filaVieja = [...hoja.filas[1]];
+  const config = e.hoja('Club Config');
+  config.filas = config.filas.filter(f => !/Dorys/.test(f[0]));
+  const qr = e.config('Clave del QR');
+  e.ctx.clubInstalar();
+  assert.equal(hoja.filas[0][8], 'Usado el');
+  assert.deepEqual(hoja.filas[1].slice(0, 8), filaVieja);
+  assert.equal(e.config('Clave del QR'), qr);
+  assert.equal(e.post({ action: 'club_dorys_usar', clave: e.config('Clave de Dorys'), codigo }).recienUsado, true);
+});

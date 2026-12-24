@@ -1,0 +1,343 @@
+<!-- PANTALLA DE DORYS: copiar TODO este archivo y pegarlo en un bloque de código HTML de systeme.io, en una página en blanco -->
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Mismos colores y letras que la web, pero todo más grande: es para usar parada, con el celular en la mano. */
+section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!important}
+.pd-wrap *{margin:0;padding:0;box-sizing:border-box}
+.pd-wrap{box-sizing:border-box;font:400 20px/1.5 'DM Sans',sans-serif;background:#0a0a0a;color:#fff;width:100%;min-height:100vh;padding:28px 20px 120px}
+.pd-wrap main{max-width:520px;margin:0 auto}
+.pd-wrap [hidden]{display:none!important}
+.pd-wrap :focus-visible{outline:3px solid #ff6ba8;outline-offset:3px}
+.pd-wrap h1,.pd-wrap h2{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.03em;line-height:1.05;overflow-wrap:anywhere}
+.pd-wrap h1{font-size:46px;margin-bottom:22px}
+.pd-wrap h1 span{color:#ff2d7a}
+.pd-wrap h2{font-size:30px;margin:44px 0 14px}
+.pd-wrap label{display:block;font-size:22px;margin-bottom:10px}
+.pd-wrap input{display:block;width:100%;min-height:76px;background:#fff;color:#0a0a0a;border:0;border-radius:0;padding:10px 16px;font:700 34px 'DM Sans',sans-serif;letter-spacing:.08em;text-align:center;text-transform:uppercase}
+.pd-wrap input::placeholder{color:#8b8b8b;font-weight:400}
+.pd-btn{display:block;width:100%;min-height:76px;margin-top:16px;background:#e31463;color:#fff;border:0;padding:16px;font:700 24px/1.25 'DM Sans',sans-serif;cursor:pointer}
+.pd-btn[disabled]{background:#4a4a4a}
+.pd-btn2{display:block;width:100%;min-height:64px;margin-top:16px;background:none;color:#fff;border:2px solid #8b8b8b;padding:12px;font:500 21px/1.25 'DM Sans',sans-serif;cursor:pointer}
+.pd-error{background:#3a0a1c;border-left:8px solid #ff2d7a;padding:16px 18px;margin-top:16px}
+.pd-lista{list-style:none;display:grid;gap:12px}
+.pd-lista button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:72px;background:#1f1f1f;color:#fff;border:1px solid #4a4a4a;padding:12px 18px;font:500 22px/1.25 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.pd-lista span{overflow-wrap:anywhere;min-width:0}
+.pd-lista em{font-style:normal;font-size:18px;color:#ff8fbd;flex:none;max-width:45%}
+.pd-lista .pd-sin{color:#b5b5b5}
+.pd-cartel{padding:22px 20px;margin-bottom:8px}
+.pd-cartel b{display:block;font-size:21px;font-weight:700}
+.pd-cartel strong{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:44px;line-height:1.05;letter-spacing:.02em;margin:4px 0 8px}
+.pd-si{background:#0d6b3a}
+.pd-no{background:#8f1212}
+.pd-gris{background:#2b2b2b}
+.pd-datos{display:grid;gap:14px}
+.pd-datos div{border-bottom:1px solid #333;padding-bottom:12px}
+.pd-datos dt{color:#b5b5b5;font-size:18px}
+.pd-datos dd{font-size:22px;overflow-wrap:anywhere}
+.pd-datos a{color:#ff8fbd}
+.pd-carga{font-size:24px;padding:60px 0;text-align:center}
+</style>
+
+<div class="pd-wrap" id="pd-app">
+  <main>
+    <p class="pd-carga" id="pd-carga" role="status">Un momento…</p>
+
+    <section id="pd-inicio" hidden>
+      <h1>PREMIOS DEL <span>CLUB</span></h1>
+      <form id="pd-form" novalidate>
+        <label for="pd-codigo">Escribí el código de la clienta</label>
+        <input id="pd-codigo" type="text" placeholder="DL-" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="24">
+        <p class="pd-error" id="pd-error" role="alert" hidden></p>
+        <button class="pd-btn" type="submit">Buscar</button>
+      </form>
+      <div id="pd-hoy" hidden>
+        <h2>O tocá su nombre</h2>
+        <ul class="pd-lista" id="pd-hoy-lista"></ul>
+      </div>
+    </section>
+
+    <section id="pd-ficha" hidden>
+      <h1 id="pd-nombre" tabindex="-1"></h1>
+      <div class="pd-cartel" id="pd-cartel" role="status"><b id="pd-cartel-1"></b><strong id="pd-cartel-2"></strong><span id="pd-cartel-3"></span></div>
+      <p class="pd-error" id="pd-ficha-error" role="alert" hidden></p>
+      <button class="pd-btn" type="button" id="pd-usar">Usar este premio</button>
+      <button class="pd-btn2" type="button" id="pd-volver">Volver</button>
+      <button class="pd-btn2" type="button" id="pd-deshacer">Me equivoqué, no lo usó</button>
+      <div id="pd-otros">
+        <h2 id="pd-otros-titulo"></h2>
+        <ul class="pd-lista" id="pd-otros-lista"></ul>
+      </div>
+      <div id="pd-info">
+        <h2>Sus datos</h2>
+        <dl class="pd-datos" id="pd-datos"></dl>
+      </div>
+    </section>
+
+    <section id="pd-aviso" hidden>
+      <h1 id="pd-aviso-titulo"></h1>
+      <p id="pd-aviso-txt"></p>
+      <button class="pd-btn" type="button" id="pd-reintentar">Probar de nuevo</button>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  /* La misma dirección que usan las reservas de la web. La clave de Dorys NO va
+     acá: viene en su link privado, después del #. */
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyaGl8oHQXMBdv_ri12oCAvDWHYzm3141Sh348fL9jDruaY_lAWlkKiS3r672UyZOJW/exec';
+  var ICONO = 'data:image/png;base64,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';
+  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+  var ficha = null;
+
+  function $(id){ return document.getElementById('pd-' + id); }
+  /* systeme.io puede ejecutar el bloque más de una vez: se arranca una sola. */
+  if ($('app').getAttribute('data-listo')) return;
+  $('app').setAttribute('data-listo', '1');
+
+  /* ---------- Nombre e ícono para la pantalla de inicio ---------- */
+  function cabecera(tipo, atributos){
+    var e = document.createElement(tipo);
+    Object.keys(atributos).forEach(function(k){ e.setAttribute(k, atributos[k]); });
+    document.head.appendChild(e);
+  }
+  document.title = 'Premios Dorys';
+  document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"],link[rel="manifest"]').forEach(function(l){ l.remove(); });
+  cabecera('link', {rel: 'icon', type: 'image/png', sizes: '192x192', href: ICONO});
+  cabecera('link', {rel: 'apple-touch-icon', href: ICONO});
+  cabecera('meta', {name: 'apple-mobile-web-app-title', content: 'Premios Dorys'});
+  cabecera('meta', {name: 'application-name', content: 'Premios Dorys'});
+  cabecera('meta', {name: 'robots', content: 'noindex'});
+
+  /* ---------- Clave ----------
+     Queda en el link, para que también la lleve el ícono, y guardada en el
+     celular por si algún día se abre la página sin ella. */
+  function clave(){
+    var m = location.hash.match(/^#dorys-([a-z0-9]+)$/i), guardada = '';
+    try {
+      if (m) localStorage.setItem('clubDorysClave', m[1]);
+      guardada = localStorage.getItem('clubDorysClave') || '';
+    } catch(e){}
+    if (!m && guardada) history.replaceState(history.state, '', location.pathname + location.search + '#dorys-' + guardada);
+    return m ? m[1] : guardada;
+  }
+
+  function pedir(accion, datos){
+    var corte = window.AbortController ? new AbortController() : null;
+    if (corte) setTimeout(function(){ corte.abort(); }, 40000);
+    datos = datos || {};
+    datos.action = 'club_dorys_' + accion;
+    datos.clave = clave();
+    return fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      signal: corte ? corte.signal : undefined,
+      headers: {'Content-Type': 'text/plain;charset=utf-8'}, // evita el preflight de CORS
+      body: JSON.stringify(datos)
+    }).then(function(r){ return r.json(); }).catch(function(){
+      return {ok:false, codigo:'red', mensaje:'No hay conexión. Revisá internet y probá de nuevo.'};
+    });
+  }
+
+  /* ---------- Pantallas ---------- */
+  function ver(cual){
+    ['carga','inicio','ficha','aviso'].forEach(function(v){ $(v).hidden = v !== cual; });
+    window.scrollTo(0, 0);
+  }
+  function error(id, texto){ $(id).textContent = texto || ''; $(id).hidden = !texto; }
+  function avisar(titulo, texto, reintentar){
+    $('aviso-titulo').textContent = titulo;
+    $('aviso-txt').textContent = texto;
+    $('reintentar').hidden = !reintentar;
+    ver('aviso');
+  }
+  function sinPermiso(){
+    avisar('ABRÍ TU LINK', 'Para entrar, tocá el link privado que te mandaron por WhatsApp.', false);
+  }
+
+  function boton(ul, texto, detalle, apagado, alTocar){
+    var li = document.createElement('li'), b = document.createElement('button');
+    var s = document.createElement('span'), d = document.createElement('em');
+    b.type = 'button';
+    s.textContent = texto;
+    d.textContent = detalle;
+    if (apagado) d.className = 'pd-sin';
+    b.append(s, d);
+    b.addEventListener('click', alTocar);
+    li.appendChild(b);
+    ul.appendChild(li);
+  }
+
+  function pintarHoy(clientas){
+    var ul = $('hoy-lista');
+    ul.textContent = '';
+    clientas.forEach(function(c){
+      boton(ul, c.nombre, c.premios ? '🎁 ' + (c.premios === 1 ? '1 premio' : c.premios + ' premios') : 'Sin premios', !c.premios, function(){ buscar('+' + c.whatsapp); });
+    });
+    $('hoy').hidden = !clientas.length;
+  }
+
+  /* Al volver, la lista se actualiza sola sin tapar la pantalla. */
+  function inicio(){
+    ficha = null;
+    $('codigo').value = '';
+    error('error', '');
+    ver('inicio');
+    pedir('hoy').then(function(r){
+      if (r.ok) pintarHoy(r.clientas);
+      else if (r.codigo === 'clave') sinPermiso();
+    });
+  }
+
+  function buscar(texto){
+    ver('carga');
+    pedir('buscar', {texto: texto}).then(function(r){
+      if (r.ok) {
+        /* Con un solo premio no hace falta elegir. */
+        if (!r.premio && r.premios.length === 1) r.premio = r.premios[0];
+        return abrirFicha(r);
+      }
+      if (r.codigo === 'clave') return sinPermiso();
+      ver('inicio');
+      error('error', r.mensaje);
+    });
+  }
+
+  /* El botón "atrás" del celular vuelve al inicio en vez de cerrar la pantalla. */
+  function abrirFicha(r){
+    if (history.state !== 'ficha') history.pushState('ficha', '');
+    pintarFicha(r);
+  }
+  window.addEventListener('popstate', function(){ if (clave()) inicio(); else sinPermiso(); });
+
+  /* ---------- Ficha ---------- */
+  function fecha(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+  function queCobrar(premio){
+    var m = premio.nombre.match(/(\d+)\s*%/);
+    if (m) return 'Descontale el ' + m[1] + '%. Si el servicio sale $1.000, cobrale $' + (1000 - 10 * Number(m[1])) + '.';
+    if (/gratis/i.test(premio.nombre)) return 'Ese servicio no se lo cobres.';
+    return '';
+  }
+
+  function cartel(color, uno, dos, tres){
+    $('cartel').className = 'pd-cartel ' + color;
+    $('cartel-1').textContent = uno;
+    $('cartel-2').textContent = dos;
+    $('cartel-3').textContent = tres;
+  }
+
+  function pintarFicha(r){
+    ficha = r;
+    var p = r.premio, c = r.clienta, usadoHoy = r.usadoHoy;
+    var sePuede = !!p && p.estado === 'vale' && !usadoHoy;
+    $('nombre').textContent = c.nombre;
+    error('ficha-error', '');
+
+    if (r.recienUsado) cartel('pd-si', '✓ Listo, premio usado', p.nombre, queCobrar(p));
+    else if (p && p.estado === 'usado') cartel('pd-no', '✗ No vale: ya se usó', p.nombre, p.usadoEl ? 'Lo usó el ' + fecha(p.usadoEl) + '.' : '');
+    else if (p && p.estado === 'vencido') cartel('pd-no', '✗ No vale: está vencido', p.nombre, p.vence ? 'Venció el ' + fecha(p.vence) + '.' : '');
+    else if (usadoHoy) cartel('pd-no', '✗ Hoy ya usó un premio', usadoHoy.nombre, 'Es uno solo por turno. Los otros le quedan para la próxima.');
+    else if (sePuede) cartel('pd-si', '✓ Vale', p.nombre, queCobrar(p));
+    else if (r.premios.length) cartel('pd-gris', 'Tiene ' + r.premios.length + ' premios', 'Elegí uno', 'Es uno solo por turno.');
+    else cartel('pd-gris', '', 'No tiene premios', 'Por ahora no hay nada para descontar.');
+
+    $('usar').hidden = !sePuede;
+    $('usar').disabled = false;
+    $('usar').textContent = 'Usar este premio';
+    /* Solo el que se usó hoy se puede deshacer. */
+    $('deshacer').hidden = !usadoHoy;
+    $('deshacer').disabled = false;
+
+    var otros = r.premios.filter(function(o){ return !p || o.codigo !== p.codigo; });
+    /* Después de usar uno, no se ofrecen los demás: es uno por turno. */
+    $('otros').hidden = !otros.length || !!usadoHoy;
+    $('otros-titulo').textContent = p ? 'También tiene' : 'Sus premios';
+    $('otros-lista').textContent = '';
+    otros.forEach(function(o){
+      boton($('otros-lista'), o.nombre, 'Hasta el ' + fecha(o.vence), false, function(){
+        ficha.premio = o;
+        ficha.recienUsado = false;
+        pintarFicha(ficha);
+      });
+    });
+
+    $('info').hidden = !!r.recienUsado;
+    var dl = $('datos');
+    dl.textContent = '';
+    function dato(nombre, valor, enlace){
+      if (!valor) return;
+      var div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = nombre;
+      if (enlace) {
+        var a = document.createElement('a');
+        a.href = enlace;
+        a.textContent = valor;
+        dd.appendChild(a);
+      } else dd.textContent = valor;
+      div.append(dt, dd);
+      dl.appendChild(div);
+    }
+    if (p) {
+      dato('Código', p.codigo);
+      if (p.estado === 'vale' && p.vence) dato('El premio vence el', fecha(p.vence));
+      dato('Lo ganó por', p.origen);
+    }
+    dato('WhatsApp', '+' + c.whatsapp, 'https://wa.me/' + c.whatsapp);
+    if (c.cumple) dato('Cumpleaños', Number(c.cumple.slice(0, 2)) + ' de ' + MESES[Number(c.cumple.slice(3)) - 1]);
+    dato('Correo', c.email);
+    dato('Visitas al salón', c.visitas ? c.visitas + (c.ultima ? ' (la última, el ' + fecha(c.ultima) + ')' : '') : 'Ninguna todavía');
+    if (c.desde) dato('Está en el club desde el', fecha(c.desde));
+    ver('ficha');
+  }
+
+  function alTocar(id, accion, codigo){
+    $(id).addEventListener('click', function(){
+      var b = this, texto = b.textContent;
+      if (b.disabled) return;
+      b.disabled = true;
+      b.textContent = 'Un momento…';
+      error('ficha-error', '');
+      pedir(accion, {codigo: codigo()}).then(function(r){
+        b.disabled = false;
+        b.textContent = texto;
+        if (!ficha) return; // ya volvió al inicio
+        if (r.ok) return pintarFicha(r);
+        if (r.codigo === 'clave') return sinPermiso();
+        error('ficha-error', r.codigo === 'red' ? 'Se cortó internet. Tocá de nuevo para confirmar que quedó.' : r.mensaje);
+      });
+    });
+  }
+  alTocar('usar', 'usar', function(){ return ficha.premio.codigo; });
+  alTocar('deshacer', 'deshacer', function(){ return ficha.usadoHoy.codigo; });
+
+  $('volver').addEventListener('click', function(){ history.back(); });
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var texto = $('codigo').value.trim();
+    $('codigo').blur();
+    if (!texto) return error('error', 'Escribí el código que te muestra la clienta.');
+    buscar(texto);
+  });
+
+  /* ---------- Arranque ---------- */
+  function iniciar(){
+    if (!clave()) return sinPermiso();
+    ver('carga');
+    pedir('hoy').then(function(r){
+      if (r.ok) { pintarHoy(r.clientas); return ver('inicio'); }
+      if (r.codigo === 'clave') return avisar('PEDÍ EL LINK NUEVO', r.mensaje, false);
+      avisar('NO SE PUDO ABRIR', r.codigo === 'red' ? r.mensaje : 'Probá de nuevo en un ratito.', true);
+    });
+  }
+  $('reintentar').addEventListener('click', iniciar);
+  /* Si la dejó abierta en la ficha y recarga, arranca de cero. */
+  if (history.state === 'ficha') history.replaceState(null, '');
+  /* Al volver a la pantalla después de un rato, la lista de hoy se pone al día. */
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden || $('inicio').hidden) return;
+    pedir('hoy').then(function(r){ if (r.ok) pintarHoy(r.clientas); });
+  });
+  iniciar();
+})();
+</script>
+<!-- FIN DE LA PANTALLA DE DORYS -->

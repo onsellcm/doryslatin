@@ -1,5 +1,6 @@
 /**
- * CLUB DORYS LATIN: registro, giro de bienvenida, ruleta y check-in por QR.
+ * CLUB DORYS LATIN: registro, giro de bienvenida, ruleta, check-in por QR y
+ * pantalla de Dorys para usar los premios.
  *
  * Este archivo va en el MISMO proyecto de Apps Script que las reservas, como un
  * archivo nuevo. No toca las pestañas "reservas" ni "Reseñas". Todo lo que
@@ -19,13 +20,14 @@ var CLUB_AVISO_WHATSAPP = 'Revisá el WhatsApp. Si no es de Uruguay, escribilo c
 var CLUB_MAX_FALLOS = 5;            // intentos de cumpleaños errado por WhatsApp
 var CLUB_BLOQUEO_SEGUNDOS = 6 * 60 * 60;
 var CLUB_PAGINA_INICIAL = 'https://doryslatin.systeme.io/club';
+var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 var CLUB_HOJAS = {
   config: { nombre: 'Club Config', columnas: ['Dato', 'Valor', 'Qué es'] },
   premios: { nombre: 'Club Premios', columnas: ['Premio', 'Chance', 'Chance en bienvenida', 'Chance en cumpleaños', 'Activo'] },
   clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token'] },
-  cupones: { nombre: 'Club Cupones', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Premio', 'Vence', 'Estado'] },
+  cupones: { nombre: 'Club Cupones', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Premio', 'Vence', 'Estado', 'Usado el'] },
   visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] }
 };
 
@@ -40,7 +42,10 @@ var CLUB_CONFIG_INICIAL = [
   ['Página del club', CLUB_PAGINA_INICIAL, 'Dirección de la página del club. Si la cambiás, corré clubInstalar otra vez y reimprimí el QR.'],
   ['Clave del QR', '', 'Se crea sola. Si la borrás y corrés clubInstalar, se crea otra y el cartel viejo deja de servir.'],
   ['Link del QR', '', 'Se completa solo. Es lo que abre el QR del salón.'],
-  ['Cartel para imprimir', '', 'Se completa solo. Abrilo y tocá Imprimir.']
+  ['Cartel para imprimir', '', 'Se completa solo. Abrilo y tocá Imprimir.'],
+  ['Página de Dorys', CLUB_PAGINA_DORYS, 'Dirección de la pantalla de Dorys. Si la cambiás, corré clubInstalar otra vez.'],
+  ['Clave de Dorys', '', 'Se crea sola. Si Dorys pierde el celular, borrala y corré clubInstalar: el link viejo deja de servir.'],
+  ['Link de Dorys', '', 'Se completa solo. PRIVADO: abre los datos de las clientas. Mandáselo solo a Dorys.']
 ];
 
 /* "Chance" es la de las promos; bienvenida y cumpleaños tienen la suya.
@@ -79,6 +84,7 @@ function clubInstalar() {
   });
 
   clubActualizarPremios_();
+  clubActualizarCupones_();
 
   var config = clubConfig_();
   CLUB_CONFIG_INICIAL.forEach(function (fila) {
@@ -92,6 +98,23 @@ function clubInstalar() {
   var link = pagina + (pagina.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(config['Clave del QR']);
   clubGuardarConfig_('Link del QR', link);
   clubGuardarConfig_('Cartel para imprimir', CLUB_CARTEL + '#' + encodeURIComponent(link));
+
+  if (!config['Clave de Dorys']) clubGuardarConfig_('Clave de Dorys', Utilities.getUuid().replace(/-/g, ''));
+  config = clubConfig_();
+  // Va después del #: así el navegador no se la manda a systeme.io.
+  clubGuardarConfig_('Link de Dorys', config['Página de Dorys'] + '#dorys-' + config['Clave de Dorys']);
+}
+
+/** Las primeras instalaciones no anotaban qué día se usó cada cupón. */
+function clubActualizarCupones_() {
+  var columnas = clubColumnas_('cupones');
+  if (columnas.indexOf('Usado el') >= 0) return;
+  var hoja = clubLibro_().getSheetByName(CLUB_HOJAS.cupones.nombre);
+  hoja.insertColumnAfter(columnas.length);
+  hoja.getRange(1, columnas.length + 1, hoja.getMaxRows(), 1).setNumberFormat('@');
+  hoja.getRange(1, columnas.length + 1).setValue('Usado el');
+  SpreadsheetApp.flush();
+  clubOlvidar_();
 }
 
 /**
@@ -153,6 +176,8 @@ function clubPost(e) {
 
   return clubResponder_(function () {
     var config = clubConfig_();
+    // La pantalla de Dorys anda siempre: un premio ganado vale aunque el club esté cerrado.
+    if (datos.action.indexOf('club_dorys_') === 0) return clubDorys_(datos, config);
     if (!clubAbierto_(config)) return clubError_('cerrado', 'El club todavía no abrió. ¡Muy pronto!');
     switch (datos.action) {
       case 'club_registro': return clubConCandado_(function () { return clubRegistrar_(datos, config); });
@@ -257,6 +282,112 @@ function clubGirar_(datos, config) {
   var premio = disponible.premios[indice].nombre;
   clubDarCupon_(cliente, disponible, premio);
   return clubTarjeta_(cliente, config, { indice: indice, premio: premio, ruleta: clubNombres_(disponible.premios) });
+}
+
+/* ------------------------------------------------------------------
+   Pantalla de Dorys: muestra datos de las clientas, así que cada pedido
+   tiene que traer la clave que va en su link privado.
+------------------------------------------------------------------ */
+function clubDorys_(datos, config) {
+  var clave = config['Clave de Dorys'];
+  if (!clave || String(datos.clave || '') !== clave) {
+    return clubError_('clave', 'Este link ya no sirve. Pedí que te manden el nuevo.');
+  }
+  switch (datos.action) {
+    case 'club_dorys_hoy': return clubDorysHoy_();
+    case 'club_dorys_buscar': return clubDorysBuscar_(datos);
+    case 'club_dorys_usar': return clubConCandado_(function () { return clubDorysUsar_(datos); });
+    case 'club_dorys_deshacer': return clubConCandado_(function () { return clubDorysDeshacer_(datos); });
+    default: return clubError_('accion', 'No entendí el pedido.');
+  }
+}
+
+/** Las que marcaron su visita hoy, la última primero. */
+function clubDorysHoy_() {
+  var hoy = clubHoy_();
+  var clientas = clubFilas_('visitas').filter(function (v) { return clubFecha_(v['Fecha']) === hoy; }).reverse();
+  return { ok: true, clientas: clientas.map(function (v) {
+    return { nombre: v['Nombre'], whatsapp: v['WhatsApp'], premios: clubCuponesDe_(v).filter(clubVigente_).length };
+  }) };
+}
+
+/** Busca por código o, si la clienta no lo tiene a mano, por su WhatsApp. */
+function clubDorysBuscar_(datos) {
+  var cupon = clubCuponPorCodigo_(datos.texto);
+  if (cupon) return clubDorysFicha_(cupon['WhatsApp'], cupon);
+  var whatsapp = clubWhatsapp_(datos.texto);
+  if (whatsapp && clubBuscarCliente_('WhatsApp', whatsapp)) return clubDorysFicha_(whatsapp);
+  return clubError_('no_existe', whatsapp ? 'Ese WhatsApp no está en el club.' : 'No encontré ese código. Miralo bien y escribilo de nuevo.');
+}
+
+function clubDorysUsar_(datos) {
+  var cupon = clubCuponPorCodigo_(datos.codigo);
+  if (!cupon) return clubError_('no_existe', 'No encontré ese código.');
+  // Si ya se usó, si venció o si hoy ya usó otro, la ficha lo explica.
+  if (!clubVigente_(cupon) || clubUsadoHoy_(cupon['WhatsApp'])) return clubDorysFicha_(cupon['WhatsApp'], cupon);
+  clubEscribir_('cupones', cupon, 'Usado el', clubHoy_());
+  clubEscribir_('cupones', cupon, 'Estado', 'Usado');
+  SpreadsheetApp.flush();
+  var ficha = clubDorysFicha_(cupon['WhatsApp'], cupon);
+  ficha.recienUsado = true;
+  return ficha;
+}
+
+/** Para un toque sin querer: solo el mismo día. */
+function clubDorysDeshacer_(datos) {
+  var cupon = clubCuponPorCodigo_(datos.codigo);
+  if (!cupon) return clubError_('no_existe', 'No encontré ese código.');
+  if (cupon['Estado'] === 'Usado') {
+    if (clubFecha_(cupon['Usado el']) !== clubHoy_()) return clubError_('tarde', 'Ese premio se usó otro día y ya no se puede deshacer.');
+    clubEscribir_('cupones', cupon, 'Estado', 'Disponible');
+    clubEscribir_('cupones', cupon, 'Usado el', '');
+    SpreadsheetApp.flush();
+  }
+  return clubDorysFicha_(cupon['WhatsApp'], cupon);
+}
+
+function clubDorysFicha_(whatsapp, cupon) {
+  var cliente = clubBuscarCliente_('WhatsApp', whatsapp) || {};
+  var visitas = clubFilas_('visitas').filter(function (v) { return v['WhatsApp'] === whatsapp; });
+  var usadoHoy = clubUsadoHoy_(whatsapp);
+  return {
+    ok: true,
+    clienta: {
+      nombre: cliente['Nombre'] || (cupon && cupon['Nombre']) || '',
+      whatsapp: whatsapp,
+      email: cliente['Email'] || '',
+      cumple: clubPartesCumple_(cliente['Cumpleaños']),
+      desde: clubFecha_(cliente['Fecha']),
+      visitas: visitas.length,
+      ultima: visitas.length ? clubFecha_(visitas[visitas.length - 1]['Fecha']) : ''
+    },
+    premio: cupon ? clubDorysPremio_(cupon) : null,
+    usadoHoy: usadoHoy ? clubDorysPremio_(usadoHoy) : null,
+    premios: clubCuponesDe_({ 'WhatsApp': whatsapp }).filter(clubVigente_).map(clubDorysPremio_)
+  };
+}
+
+function clubDorysPremio_(cupon) {
+  return {
+    codigo: cupon['Código'], nombre: cupon['Premio'], origen: cupon['Origen'],
+    vence: clubFecha_(cupon['Vence']), usadoEl: clubFecha_(cupon['Usado el']),
+    estado: clubVigente_(cupon) ? 'vale' : cupon['Estado'] === 'Disponible' ? 'vencido' : 'usado'
+  };
+}
+
+/** Un descuento por turno: el cupón que esa clienta ya usó hoy, si hay. */
+function clubUsadoHoy_(whatsapp) {
+  var hoy = clubHoy_();
+  return clubCuponesDe_({ 'WhatsApp': whatsapp }).filter(function (c) {
+    return c['Estado'] === 'Usado' && clubFecha_(c['Usado el']) === hoy;
+  })[0] || null;
+}
+
+/** Acepta el código en minúsculas, con espacios, sin guion o sin el DL. */
+function clubCuponPorCodigo_(texto) {
+  var codigo = String(texto || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^DL/, '');
+  if (codigo.length !== 5) return null;
+  return clubFilas_('cupones').filter(function (c) { return c['Código'] === 'DL-' + codigo; })[0] || null;
 }
 
 /* ------------------------------------------------------------------
@@ -527,6 +658,14 @@ function clubAgregar_(clave, datos) {
     .setValues([columnas.map(function (c) { return nueva[c]; })]);
   SpreadsheetApp.flush(); // que el próximo pedido ya la vea
   clubFilas_(clave).push(nueva);
+}
+
+/** Cambia un dato de una fila. Si la hoja no tiene esa columna, no hace nada. */
+function clubEscribir_(clave, fila, columna, valor) {
+  var c = clubColumnas_(clave).indexOf(columna);
+  if (c < 0) return;
+  clubLibro_().getSheetByName(CLUB_HOJAS[clave].nombre).getRange(fila._fila, c + 1).setValue(valor);
+  fila[columna] = valor;
 }
 
 function clubConfig_() {
