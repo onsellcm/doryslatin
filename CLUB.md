@@ -62,8 +62,10 @@ La pestaña **Club Premios** ya viene cargada:
 
 ### 5. Actualizar la versión publicada
 
+Hacelo con la cuenta de Dorys: los correos salen de la cuenta que creó la implementación, y esa es la de Dorys. Si el navegador tiene varias cuentas abiertas, usá una ventana privada y entrá solo con la suya.
+
 1. **Implementar > Administrar implementaciones**.
-2. En la implementación que ya usa la web, tocá el **lápiz**.
+2. Elegí la implementación que usa la web: su dirección empieza con `AKfycbw7orv7` y termina en `l1AwebgZ/exec`. Tocá el **lápiz**.
 3. En **Versión** elegí **Versión nueva** y tocá **Implementar**.
 
 No uses "Nueva implementación": crea otra dirección y la web seguiría usando la vieja.
