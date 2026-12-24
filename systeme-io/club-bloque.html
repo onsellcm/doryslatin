@@ -447,6 +447,19 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     else if (tocada && vista !== 'cargando') $(vista === 'registro' ? 'anotate' : vista).scrollIntoView();
   }
 
+  /* La clave del cartel se saca de la dirección apenas deja de hacer falta,
+     para que nadie la comparta sin querer. Mientras la visita no tenga
+     respuesta se deja: si se corta internet, recargar vuelve a intentar. */
+  function soltarClave(){
+    claveQR = '';
+    try {
+      var u = new URL(location.href);
+      if (!u.searchParams.has('k')) return;
+      u.searchParams.delete('k');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch(e){}
+  }
+
   /* El token queda en el teléfono para no pedir los datos cada vez.
      Si el navegador no deja guardar, funciona igual y los vuelve a pedir. */
   function token(valor){
@@ -788,6 +801,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     avisarVisita('espera');
     ver('cargando');
     pedir({action:'club_checkin', k: claveQR, token: r.token}).then(function(c){
+      if (c.codigo !== 'red') soltarClave();
       avisarVisita(c.ok ? 'si' : 'no', c);
       mostrarTarjeta(c.ok ? c : r, aviso);
     });
@@ -796,6 +810,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   alEnviar('registro', 'club_registro', alEntrar);
   alEnviar('recuperar', 'club_recuperar', alEntrar);
   alEnviar('checkin', 'club_checkin', function(r){
+    soltarClave();
     avisarVisita('si', r);
     ver('visita');
   });
@@ -804,11 +819,11 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     b.addEventListener('click', function(){ abrirFormulario(b.getAttribute('data-ir'), ''); });
   });
   $('marca-boton').addEventListener('click', function(){
-    if ($('tarjeta').hidden) { claveQR = marca = ''; return abrirFormulario('recuperar', ''); }
+    if ($('tarjeta').hidden) { marca = ''; return abrirFormulario('recuperar', ''); }
     $(tarjeta.giros.length ? 'tarjeta' : 'tablero').scrollIntoView();
   });
   $('ir-qr').addEventListener('click', function(){ $('qr-caja').scrollIntoView(); });
-  $('salir').addEventListener('click', function(){ token(''); claveQR = ''; marca = ''; telefono = ''; abrirFormulario('recuperar', ''); });
+  $('salir').addEventListener('click', function(){ token(''); soltarClave(); marca = ''; telefono = ''; abrirFormulario('recuperar', ''); });
   $('reintentar').addEventListener('click', iniciar);
 
   /* ---------- Arranque ---------- */
@@ -821,7 +836,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     ver('cargando');
     pedir(marcar ? {action:'club_checkin', k: claveQR, token: guardado} : {action:'club_tarjeta', token: guardado}).then(function(r){
       if (r.ok) {
-        if (marcar) avisarVisita('si', r);
+        if (marcar) { soltarClave(); avisarVisita('si', r); }
         return mostrarTarjeta(r, aviso);
       }
       if (r.codigo === 'token') { token(''); return ver(claveQR ? 'checkin' : 'recuperar'); }
@@ -829,6 +844,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         /* La tarjeta se puede ver igual; solo se avisa que no se marcó la visita. */
         return pedir({action:'club_tarjeta', token: guardado}).then(function(t){
           if (!t.ok) return ver('falla');
+          soltarClave();
           avisarVisita('no', r);
           mostrarTarjeta(t, '');
         });
