@@ -28,6 +28,17 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-sub{font-size:.95rem;line-height:1.85;color:#9ca3af;max-width:560px;font-weight:300}
 .cl-hero .cl-label,.cl-hero .cl-title,.cl-hero .cl-sub{position:relative}
 
+/* AVISO DE VISITA: lo primero que se ve al escanear el cartel del salón */
+.cl-marca{min-height:78vh;min-height:78svh;padding:70px 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#e31463}
+.cl-marca svg{width:112px;height:112px;margin-bottom:24px}
+.cl-marca h2{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:clamp(3.6rem,17vw,7rem);line-height:.95;letter-spacing:.03em;color:#fff;margin-bottom:20px;max-width:11em}
+.cl-marca p{font-size:1.25rem;line-height:1.5;color:#fff;max-width:24em}
+.cl-marca .cl-btn{background:#fff;color:#a50c45;margin-top:32px}
+.cl-marca .cl-btn:hover{background:#ffe0ee}
+.cl-marca-no,.cl-marca-espera{background:#1a1a1a;border-bottom:3px solid #ff2d7a}
+.cl-marca-no svg,.cl-marca-espera svg,.cl-marca-espera .cl-btn{display:none}
+.cl-marca-no h2,.cl-marca-espera h2{font-size:clamp(2.8rem,12vw,5rem)}
+
 /* CINTA */
 .cl-ticker{background:#e31463;padding:12px 0;overflow:hidden;display:flex}
 .cl-ticker-track{display:flex;white-space:nowrap;animation:cl-tick 24s linear infinite}
@@ -177,7 +188,14 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 </style>
 
 <div class="cl-wrap" id="cl-club">
-  <header class="cl-hero">
+  <section class="cl-marca" id="cl-marca" role="status" hidden>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M28 52l15 15 30-33" fill="none" stroke="#e31463" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 id="cl-marca-tit"></h2>
+    <p id="cl-marca-txt"></p>
+    <button class="cl-btn" type="button" id="cl-marca-boton"></button>
+  </section>
+
+  <header class="cl-hero" id="cl-portada">
     <div class="cl-hero-bg" aria-hidden="true">CLUB</div>
     <span class="cl-label">Club Dorys Latin</span>
     <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un premio</em></h1>
@@ -189,7 +207,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     <div class="cl-acciones" id="cl-portada-qr" hidden><button class="cl-btn" type="button" id="cl-ir-qr">Mostrar mi QR</button></div>
   </header>
 
-  <div class="cl-ticker" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span></div></div>
+  <div class="cl-ticker" id="cl-cinta" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span></div></div>
 
   <main>
     <div class="cl-solo" id="cl-cargando" role="status"><p>Cargando el club…</p></div>
@@ -204,12 +222,6 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       <h2 class="cl-tit2">NO PUDIMOS<br><em>cargar el club</em></h2>
       <p>Revisá tu conexión y probá de nuevo.</p>
       <button class="cl-btn" type="button" id="cl-reintentar">Probar de nuevo</button>
-    </section>
-
-    <section class="cl-solo" id="cl-visita" hidden>
-      <h2 class="cl-tit2">¡TODO <em>listo!</em></h2>
-      <p id="cl-visita-txt"></p>
-      <button class="cl-btn" type="button" data-ir="recuperar">Ver mi tarjeta</button>
     </section>
 
     <section id="cl-checkin" hidden>
@@ -393,10 +405,11 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   /* Lo que abre el QR de la clienta: la pantalla de Dorys. */
   var PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
   var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
-  var VISTAS = ['cargando','cerrado','falla','checkin','visita','registro','recuperar','tarjeta'];
+  var VISTAS = ['cargando','cerrado','falla','checkin','registro','recuperar','tarjeta'];
   var claveQR = new URLSearchParams(location.search).get('k') || '';
   var telefono = '';   // se recuerda al pasar de un formulario a otro
   var tarjeta = null;
+  var marca = '';      // aviso grande de la visita: '', 'espera', 'si' o 'no'
   var dibujada = '', sectores = 0;
 
   function $(id){ return document.getElementById('cl-' + id); }
@@ -413,6 +426,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   $('club').addEventListener('click', function(){ tocada = true; }, true);
   $('club').addEventListener('submit', function(){ tocada = true; }, true);
 
+  /* 'visita' no tiene pantalla propia: es solo el aviso grande, para quien
+     marcó con su número y no entró a su tarjeta. */
   function ver(vista){
     /* Fuera de la tarjeta no puede quedar el nombre de quien entró antes. */
     if (vista !== 'tarjeta' && vista !== 'cargando') {
@@ -420,11 +435,16 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       $('bajada').textContent = PORTADA.bajada;
     }
     VISTAS.forEach(function(v){ $(v).hidden = v !== vista; });
+    var conAviso = !!marca && (vista === 'visita' || vista === 'tarjeta' || vista === 'cargando');
+    $('marca').hidden = !conAviso;
+    $('portada').hidden = $('cinta').hidden = conAviso && vista !== 'tarjeta';
+    if (conAviso && vista === 'cargando') $('cargando').hidden = true;
     $('portada-botones').hidden = vista !== 'registro';
     $('portada-qr').hidden = vista !== 'tarjeta' || !tarjeta.qr;
     var form = $('f-' + vista);
     if (form && telefono) form.elements.whatsapp.value = telefono;
-    if (tocada && vista !== 'cargando') $(vista === 'registro' ? 'anotate' : vista).scrollIntoView();
+    if (conAviso) window.scrollTo(0, 0);
+    else if (tocada && vista !== 'cargando') $(vista === 'registro' ? 'anotate' : vista).scrollIntoView();
   }
 
   /* El token queda en el teléfono para no pedir los datos cada vez.
@@ -620,6 +640,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 
   function mostrarTarjeta(r, aviso){
     tarjeta = completar(r);
+    $('marca-boton').textContent = tarjeta.giros.length ? 'Girar la ruleta' : 'Ver mi tarjeta';
     token(r.token);
     $('titulo').textContent = 'HOLA, ' + r.nombre.toUpperCase();
     $('bajada').textContent = 'Esta es tu tarjeta del club: tus sellos, tu saldo y tus premios.';
@@ -631,8 +652,16 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     ver('tarjeta');
   }
 
-  function textoVisita(r){
-    return r.yaMarcada ? 'Tu visita de hoy ya estaba marcada.' : '¡Visita marcada! Dorys te suma el sello y el saldo cuando pagás.';
+  /* El check-in solo marca la visita: el sello y el saldo salen del cobro. */
+  function avisarVisita(estado, r){
+    marca = estado;
+    $('marca').className = 'cl-marca' + (estado === 'si' ? '' : ' cl-marca-' + estado);
+    $('marca-tit').textContent = estado === 'espera' ? 'Marcando tu visita…'
+      : estado === 'no' ? 'No se marcó tu visita'
+      : r.yaMarcada ? 'Ya marcaste tu visita de hoy' : '¡Visita marcada!';
+    $('marca-txt').textContent = estado === 'espera' ? 'Un momento, por favor.'
+      : estado === 'no' ? r.mensaje : 'Tu sello y tu saldo se suman cuando le pagás a Dorys.';
+    $('marca-boton').textContent = 'Ver mi tarjeta';
   }
 
   /* La rueda arranca apenas se toca el botón y sigue girando pareja mientras
@@ -756,39 +785,52 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     /* Se anotó desde el QR del salón: de paso queda marcada la visita. */
     if (!claveQR) return mostrarTarjeta(r, aviso);
     token(r.token);
+    avisarVisita('espera');
     ver('cargando');
     pedir({action:'club_checkin', k: claveQR, token: r.token}).then(function(c){
-      if (c.ok) mostrarTarjeta(c, (aviso + ' ' + textoVisita(c)).trim());
-      else mostrarTarjeta(r, (aviso + ' ' + c.mensaje).trim());
+      avisarVisita(c.ok ? 'si' : 'no', c);
+      mostrarTarjeta(c.ok ? c : r, aviso);
     });
   }
 
   alEnviar('registro', 'club_registro', alEntrar);
   alEnviar('recuperar', 'club_recuperar', alEntrar);
   alEnviar('checkin', 'club_checkin', function(r){
-    $('visita-txt').textContent = textoVisita(r);
+    avisarVisita('si', r);
     ver('visita');
   });
 
   document.querySelectorAll('#cl-club [data-ir]').forEach(function(b){
     b.addEventListener('click', function(){ abrirFormulario(b.getAttribute('data-ir'), ''); });
   });
+  $('marca-boton').addEventListener('click', function(){
+    if ($('tarjeta').hidden) { claveQR = marca = ''; return abrirFormulario('recuperar', ''); }
+    $(tarjeta.giros.length ? 'tarjeta' : 'tablero').scrollIntoView();
+  });
   $('ir-qr').addEventListener('click', function(){ $('qr-caja').scrollIntoView(); });
-  $('salir').addEventListener('click', function(){ token(''); claveQR = ''; telefono = ''; abrirFormulario('recuperar', ''); });
+  $('salir').addEventListener('click', function(){ token(''); claveQR = ''; marca = ''; telefono = ''; abrirFormulario('recuperar', ''); });
   $('reintentar').addEventListener('click', iniciar);
 
   /* ---------- Arranque ---------- */
   function cargarTarjeta(aviso){
     var guardado = token();
     if (!guardado) return ver(claveQR ? 'checkin' : 'registro');
+    /* Si ya hay otro aviso para mostrar, la visita se marcó antes. */
+    var marcar = claveQR && !aviso;
+    if (marcar) avisarVisita('espera'); else marca = '';
     ver('cargando');
-    pedir(claveQR ? {action:'club_checkin', k: claveQR, token: guardado} : {action:'club_tarjeta', token: guardado}).then(function(r){
-      if (r.ok) return mostrarTarjeta(r, aviso || (claveQR ? textoVisita(r) : ''));
+    pedir(marcar ? {action:'club_checkin', k: claveQR, token: guardado} : {action:'club_tarjeta', token: guardado}).then(function(r){
+      if (r.ok) {
+        if (marcar) avisarVisita('si', r);
+        return mostrarTarjeta(r, aviso);
+      }
       if (r.codigo === 'token') { token(''); return ver(claveQR ? 'checkin' : 'recuperar'); }
       if (r.codigo === 'qr' || r.codigo === 'horario') {
         /* La tarjeta se puede ver igual; solo se avisa que no se marcó la visita. */
         return pedir({action:'club_tarjeta', token: guardado}).then(function(t){
-          if (t.ok) mostrarTarjeta(t, r.mensaje); else ver('falla');
+          if (!t.ok) return ver('falla');
+          avisarVisita('no', r);
+          mostrarTarjeta(t, '');
         });
       }
       ver(r.codigo === 'cerrado' ? 'cerrado' : 'falla');
@@ -798,6 +840,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   /* Antes de mostrar un formulario se pregunta si el club ya está instalado y
      abierto. Así nunca se mandan datos a un Apps Script que no los entiende. */
   function iniciar(){
+    if (claveQR && token()) avisarVisita('espera');
     ver('cargando');
     fetch(APPS_SCRIPT_URL + '?action=club_estado')
       .then(function(r){ return r.text(); })
