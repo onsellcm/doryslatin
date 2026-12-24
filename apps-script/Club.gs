@@ -15,7 +15,7 @@
  */
 
 var CLUB_ZONA = 'America/Montevideo';
-var CLUB_AVISO_WHATSAPP = 'Revisá el WhatsApp. Tiene que ser un celular de Uruguay (099 123 456) o de Brasil, con el código de área (55 99999 1234).';
+var CLUB_AVISO_WHATSAPP = 'Revisá el WhatsApp. Si no es de Uruguay, escribilo con el código de país. Por ejemplo, +53 para Cuba.';
 var CLUB_MAX_FALLOS = 5;            // intentos de cumpleaños errado por WhatsApp
 var CLUB_BLOQUEO_SEGUNDOS = 6 * 60 * 60;
 var CLUB_PAGINA_INICIAL = 'https://doryslatin.systeme.io/club';
@@ -341,21 +341,48 @@ function clubVerificarCumple_(cliente, cumple) {
    Datos: validar y normalizar
 ------------------------------------------------------------------ */
 /**
- * Solo celulares de Uruguay y de Brasil. Lleva el número a una sola forma (solo
- * dígitos, con país), para que "099 123 456" y "+598 99 123 456" sean la misma
- * persona. Cualquier otro número devuelve vacío y no se puede anotar.
+ * Acepta celulares de cualquier país y los lleva a una sola forma (solo dígitos,
+ * con país), para que "099 123 456" y "+598 99 123 456" sean la misma persona.
+ * Sin código de país se entienden los de Uruguay, los de Brasil con código de
+ * área y los de Venezuela que empiezan con 04. Si no se entiende, devuelve vacío.
  */
 function clubWhatsapp_(valor) {
   var texto = String(valor || '').trim();
-  var n = texto.replace(/\D/g, '').replace(/^00/, '');
-  if (/^(\+|00)/.test(texto) && !/^(598|55)/.test(n)) return '';
+  var n = texto.replace(/\D/g, '');
+  if (/^(\+|00)/.test(texto)) return clubConPais_(n.replace(/^00/, ''));
   var m;
-  if ((m = n.match(/^(?:598)?0?(9\d{7})$/))) return '598' + m[1];
-  // Brasil: código de área real + 9 + 8 dígitos. Con o sin el 9 es el mismo celular.
-  if ((m = n.match(/^(?:55)?0?(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|[89][1-9])9?([6-9]\d{7})$/))) {
-    return '55' + m[1] + '9' + m[2];
-  }
+  if ((m = n.match(/^0?(9\d{7})$/))) return clubConPais_('598' + m[1]);
+  if (/^0?[1-9]{2}9\d{8}$/.test(n)) return clubConPais_('55' + n);
+  // Sin el 9 solo se adivina en las áreas de Rio Grande do Sul, que son las de la
+  // frontera. En las otras se confunde con celulares de Colombia o de Venezuela.
+  if (/^0?5[1345][7-9]\d{7}$/.test(n)) return clubConPais_('55' + n);
+  if ((m = n.match(/^0(4\d{9})$/))) return clubConPais_('58' + m[1]);
+  // Puso el código de país y se olvidó del +.
+  if (/^(598|5[34578])/.test(n)) return clubConPais_(n);
   return '';
+}
+
+/** Recibe los dígitos con código de país. Un mismo WhatsApp sale siempre igual. */
+function clubConPais_(n) {
+  // El 0 que se marca dentro del país no va después del código.
+  n = n.replace(/^(598|59[1357]|5[34578])0/, '$1');
+  var m;
+  if (/^598/.test(n)) return /^5989\d{7}$/.test(n) ? n : '';
+  if (/^55/.test(n)) { // Brasil: con o sin el 9 es el mismo celular
+    m = n.match(/^55(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|[89][1-9])(?:9(\d{8})|([6-9]\d{7}))$/);
+    return m ? '55' + m[1] + '9' + (m[2] || m[3]) : '';
+  }
+  if (/^54/.test(n)) { // Argentina: con o sin el 9, y con el 15 después del área
+    m = n.match(/^549?0?(11|[23]\d{2,3}?)15(\d{6,8})$/);
+    if (m && (m[1] + m[2]).length === 10) return '549' + m[1] + m[2];
+    m = n.match(/^549?(\d{10})$/);
+    return m ? '549' + m[1] : '';
+  }
+  if (/^53/.test(n)) return /^53[56]\d{7}$/.test(n) ? n : '';  // Cuba
+  if (/^57/.test(n)) return /^573\d{9}$/.test(n) ? n : '';     // Colombia
+  if (/^58/.test(n)) return /^584\d{9}$/.test(n) ? n : '';     // Venezuela
+  n = n.replace(/^521(\d{10})$/, '52$1');                      // México: con o sin el 1
+  return /^[1-9]\d{8,14}$/.test(n) ? n : '';
 }
 
 function clubCumple_(dia, mes) {
