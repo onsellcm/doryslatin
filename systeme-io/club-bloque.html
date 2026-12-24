@@ -327,8 +327,12 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   }
 
   function pedir(datos){
+    /* Sin este corte, con mala señal la espera podría no terminar nunca. */
+    var corte = window.AbortController ? new AbortController() : null;
+    if (corte) setTimeout(function(){ corte.abort(); }, 40000);
     return fetch(APPS_SCRIPT_URL, {
       method: 'POST',
+      signal: corte ? corte.signal : undefined,
       headers: {'Content-Type': 'text/plain;charset=utf-8'}, // evita el preflight de CORS
       body: JSON.stringify(datos)
     }).then(function(r){ return r.json(); }).catch(function(){
@@ -438,27 +442,68 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     return r.yaMarcada ? 'Tu visita de hoy ya estaba marcada.' : '¡Visita marcada! Gracias por venir.';
   }
 
-  /* El premio ya viene decidido por el servidor: acá solo se anima la rueda. */
+  /* La rueda arranca apenas se toca el botón y sigue girando pareja mientras
+     el servidor sortea. Después frena justo en el premio que salió. */
+  var VUELTA = 900; // milisegundos por vuelta mientras espera
+  var giroLibre = null;
+
+  function sinAnimacion(){
+    return !$('disco').animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function empezarAGirar(){
+    var disco = $('disco');
+    disco.style.transition = 'none';
+    disco.style.transform = 'rotate(0deg)';
+    if (sinAnimacion()) return;
+    giroLibre = disco.animate([{transform: 'rotate(0deg)'}, {transform: 'rotate(360deg)'}], {duration: VUELTA, iterations: Infinity});
+  }
+  /* Deja la rueda quieta donde está y devuelve en qué ángulo quedó. */
+  function soltar(){
+    if (!giroLibre) return 0;
+    var angulo = ((giroLibre.currentTime || 0) % VUELTA) / VUELTA * 360;
+    $('disco').style.transform = 'rotate(' + angulo + 'deg)';
+    giroLibre.cancel();
+    giroLibre = null;
+    return angulo;
+  }
+  function frenarEn(indice, alTerminar){
+    var disco = $('disco'), destino = 360 - (indice + .5) * 360 / sectores;
+    var girando = !!giroLibre, desde = soltar();
+    if (!girando) { disco.style.transform = 'rotate(' + destino + 'deg)'; alTerminar(); return; }
+    var recorrido = 360 + (destino - desde + 360) % 360;
+    /* La curva arranca 3 veces más rápido que su promedio: con esta duración
+       empieza a la misma velocidad que traía y no se nota el cambio. */
+    var duracion = 3 * recorrido / (360 / VUELTA);
+    var freno = disco.animate(
+      [{transform: 'rotate(' + desde + 'deg)'}, {transform: 'rotate(' + (desde + recorrido) + 'deg)'}],
+      {duration: duracion, easing: 'cubic-bezier(.2,.6,.3,1)'}
+    );
+    disco.style.transform = 'rotate(' + destino + 'deg)';
+    freno.onfinish = alTerminar;
+  }
+
   $('girar').addEventListener('click', function(){
     var boton = this;
+    if (boton.disabled) return;
     if (tarjeta.girada) { tarjeta.girada = false; pintarRuleta(); return; }
     boton.disabled = true;
+    boton.textContent = 'Girando…';
     mostrarError($('giro-error'), '');
+    empezarAGirar();
     pedir({action:'club_girar', token: token() || tarjeta.token, giro: tarjeta.giros[0].clave}).then(function(r){
       if (!r.ok) {
-        if (r.codigo === 'sin_giro') { cargarTarjeta(); return; }
-        mostrarError($('giro-error'), r.mensaje);
+        soltar();
+        /* Si el giro anterior llegó pero se cortó la respuesta, el premio ya
+           está guardado: se muestra en la tarjeta. */
+        if (r.codigo === 'sin_giro') return cargarTarjeta('Ese giro ya se había usado. Acá están tus premios.');
+        mostrarError($('giro-error'), r.codigo === 'red' ? 'Se cortó la conexión. No perdés el giro: tocá de nuevo y, si ya había salido un premio, te lo mostramos.' : r.mensaje);
+        boton.textContent = 'Probar de nuevo';
         boton.disabled = false;
         return;
       }
       /* Si Dorys cambió los premios recién, se redibuja con los del sorteo. */
       if (r.ruleta.join('|') !== dibujada) dibujarDisco(r.ruleta);
-      var quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var paso = 360 / sectores, disco = $('disco');
-      disco.getBoundingClientRect();
-      disco.style.transition = quieta ? 'none' : 'transform 4.5s cubic-bezier(.12,.7,.1,1)';
-      disco.style.transform = 'rotate(' + (360 * 5 - (r.indice + .5) * paso) + 'deg)';
-      setTimeout(function(){
+      frenarEn(r.indice, function(){
         tarjeta = r;
         var fuerte = document.createElement('strong');
         fuerte.textContent = r.premio;
@@ -472,7 +517,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         } else {
           boton.textContent = 'Ya giraste';
         }
-      }, quieta ? 0 : 4700);
+      });
     });
   });
 
@@ -537,12 +582,12 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   $('reintentar').addEventListener('click', iniciar);
 
   /* ---------- Arranque ---------- */
-  function cargarTarjeta(){
+  function cargarTarjeta(aviso){
     var guardado = token();
     if (!guardado) return ver(claveQR ? 'checkin' : 'registro');
     ver('cargando');
     pedir(claveQR ? {action:'club_checkin', k: claveQR, token: guardado} : {action:'club_tarjeta', token: guardado}).then(function(r){
-      if (r.ok) return mostrarTarjeta(r, claveQR ? textoVisita(r) : '');
+      if (r.ok) return mostrarTarjeta(r, aviso || (claveQR ? textoVisita(r) : ''));
       if (r.codigo === 'token') { token(''); return ver(claveQR ? 'checkin' : 'recuperar'); }
       if (r.codigo === 'qr' || r.codigo === 'horario') {
         /* La tarjeta se puede ver igual; solo se avisa que no se marcó la visita. */
