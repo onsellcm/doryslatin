@@ -6,6 +6,8 @@
 .cl-wrap *{margin:0;padding:0;box-sizing:border-box}
 .cl-wrap{font-family:'DM Sans',sans-serif;background:#0a0a0a;color:#fff;width:100%;overflow-x:hidden}
 .cl-wrap [hidden]{display:none!important}
+/* Lugar para el encabezado del sitio, que queda fijo arriba. */
+.cl-wrap main>*{scroll-margin-top:110px}
 .cl-wrap :focus-visible{outline:2px solid #ff6ba8;outline-offset:2px}
 
 /* TÍTULOS */
@@ -294,6 +296,12 @@
 
   var PORTADA = {titulo: $('titulo').innerHTML, bajada: $('bajada').textContent};
 
+  /* Al cambiar de pantalla por un toque, se sube al comienzo de la nueva.
+     En la primera carga no, para que se vea la portada. */
+  var tocada = false;
+  $('club').addEventListener('click', function(){ tocada = true; }, true);
+  $('club').addEventListener('submit', function(){ tocada = true; }, true);
+
   function ver(vista){
     /* Fuera de la tarjeta no puede quedar el nombre de quien entró antes. */
     if (vista !== 'tarjeta' && vista !== 'cargando') {
@@ -303,6 +311,7 @@
     VISTAS.forEach(function(v){ $(v).hidden = v !== vista; });
     var form = $('f-' + vista);
     if (form && telefono) form.elements.whatsapp.value = telefono;
+    if (tocada && vista !== 'cargando') $(vista).scrollIntoView();
   }
 
   /* El token queda en el teléfono para no pedir los datos cada vez.
