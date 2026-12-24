@@ -384,11 +384,9 @@ function clubHoy_() { return Utilities.formatDate(clubReloj_(), CLUB_ZONA, 'yyyy
    Hoja
 ------------------------------------------------------------------ */
 function clubLibro_() {
-  // Si el script de las reservas no está pegado a la hoja, se guarda el ID de la
-  // hoja en Configuración del proyecto > Propiedades del script > CLUB_HOJA_ID.
-  var id = PropertiesService.getScriptProperties().getProperty('CLUB_HOJA_ID');
-  var libro = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
-  if (!libro) throw new Error('No encuentro la hoja: guardá su ID en la propiedad del script CLUB_HOJA_ID.');
+  // La misma hoja de las reservas: SHEET_ID ya está definido en Code.gs.
+  var libro = typeof SHEET_ID === 'string' && SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!libro) throw new Error('No encuentro la hoja de las reservas: revisá SHEET_ID en Code.gs.');
   return libro;
 }
 

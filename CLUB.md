@@ -16,20 +16,22 @@
 
 ### 2. Agregar el código
 
-1. En la hoja original: **Extensiones > Apps Script**. Tiene que abrir el proyecto que tiene el código de las reservas (`Code.gs`).
+1. Abrí el proyecto de Apps Script que tiene el código de las reservas (`Code.gs`). El club usa la misma hoja que figura ahí en `SHEET_ID`, así que no hay que cargar nada más.
 2. Al lado de **Archivos**, tocá **+ > Secuencia de comandos** y ponele `Club`.
 3. Borrá lo que trae y pegá todo el contenido de `apps-script/Club.gs`.
-4. Abrí `Code.gs`. Al principio de `doGet` y de `doPost` agregá una línea en cada una, sin borrar nada. La `e` tiene que ser el mismo nombre que está entre paréntesis en la función:
+4. Abrí `Code.gs`. Agregá la línea de `club` como primera línea de `doGet` y de `doPost`, sin borrar nada. En `doPost` tiene que quedar arriba de `var lock`:
 
    ```js
    function doGet(e) {
      var club = clubGet(e); if (club) return club;
-     // ...lo que ya estaba...
+     var resultado;
+     // ...sigue lo que ya estaba...
    }
 
    function doPost(e) {
      var club = clubPost(e); if (club) return club;
-     // ...lo que ya estaba...
+     var lock = LockService.getScriptLock();
+     // ...sigue lo que ya estaba...
    }
    ```
 
@@ -40,8 +42,6 @@
 1. Arriba, en el selector de funciones, elegí `clubInstalar` y tocá **Ejecutar**.
 2. Si Google pide permiso, aceptalo con la cuenta dueña de la hoja.
 3. En la hoja aparecen cinco pestañas nuevas al final: Club Config, Club Ruleta, Club Clientes, Club Regalos y Club Visitas.
-
-Si dice que no encuentra la hoja: **Configuración del proyecto > Propiedades del script**, agregá `CLUB_HOJA_ID` con el ID de la hoja (lo que está entre `/d/` y `/edit` en su dirección) y ejecutá de nuevo.
 
 ### 4. Cargar el regalo y los premios
 

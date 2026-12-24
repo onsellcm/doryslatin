@@ -51,8 +51,8 @@ function crearEntorno({ ahora = '2027-03-10T15:00:00Z' } = {}) {
   const validacion = { requireValueInList: () => validacion, build: () => ({}) };
   const ctx = vm.createContext({
     console: { error: m => env.errores.push(m), log() {} },
-    SpreadsheetApp: { getActiveSpreadsheet: () => libro, flush() {}, newDataValidation: () => validacion },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: () => null }) },
+    SHEET_ID: 'hoja-de-reservas',
+    SpreadsheetApp: { getActiveSpreadsheet: () => null, openById: id => (id === 'hoja-de-reservas' ? libro : null), flush() {}, newDataValidation: () => validacion },
     CacheService: { getScriptCache: () => ({ get: k => cache.get(k) ?? null, put: (k, v) => cache.set(k, v) }) },
     LockService: { getScriptLock: () => ({
       tryLock() { if (env.candado.ocupado) return false; env.candado.tomado = true; env.candado.veces++; return true; },
@@ -80,7 +80,7 @@ function crearEntorno({ ahora = '2027-03-10T15:00:00Z' } = {}) {
     function doPost(e) {
       var club = clubPost(e); if (club) return club;
       var d = JSON.parse(e.postData.contents);
-      SpreadsheetApp.getActiveSpreadsheet().getSheetByName('reservas').appendRow(['hoy', d.nombre, d.whatsapp]);
+      SpreadsheetApp.openById(SHEET_ID).getSheetByName('reservas').appendRow(['hoy', d.nombre, d.whatsapp]);
       return 'POST de reservas';
     }`, ctx);
   ctx.clubReloj_ = () => env.ahora;
