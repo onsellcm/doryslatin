@@ -132,6 +132,7 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 - **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande.
 - **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
 - El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.
+- Para anotarse hacen falta nombre y apellido, WhatsApp, cumpleaños y correo. Quien se anotó antes sin correo entra igual a su tarjeta.
 - Se anotan celulares de cualquier país. Los que no son de Uruguay van con el código de país, por ejemplo +53 para Cuba.
 - Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, para el primer turno. Giro y cupón vencen a los 30 días del registro.
 - Cumpleaños: un giro por año, durante todo el mes, con sus propias chances. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.

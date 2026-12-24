@@ -210,7 +210,7 @@ function clubRegistrar_(datos, config) {
   var cumple = clubCumple_(datos.dia, datos.mes);
   var email = String(datos.email || '').trim().toLowerCase();
 
-  if (nombre.length < 2) return clubError_('nombre', 'Escribí tu nombre.');
+  if (nombre.length < 2) return clubError_('nombre', 'Escribí tu nombre y apellido.');
   if (!whatsapp) return clubError_('whatsapp', CLUB_AVISO_WHATSAPP);
   if (!cumple) return clubError_('cumple', 'Elegí el día y el mes de tu cumpleaños.');
   if (email && !/^[a-z0-9][^\s@<>"',;]*@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email)) {
@@ -226,6 +226,11 @@ function clubRegistrar_(datos, config) {
     if (fallo.codigo === 'bloqueado') return fallo;
     return clubError_('ya_registrada', 'Ese WhatsApp ya está en el club y ya tuvo su giro de bienvenida. Si es tuyo, revisá la fecha de cumpleaños.');
   }
+
+  // Va después de buscarla: quien se anotó antes de esta regla entra igual a su tarjeta.
+  var palabras = nombre.split(/\s+/).filter(function (p) { return /\p{L}.*\p{L}/u.test(p); });
+  if (palabras.length < 2) return clubError_('nombre', 'Nos falta tu apellido. Escribí tu nombre y apellido.');
+  if (!email) return clubError_('email', 'Escribí tu correo, así te avisamos de tus premios.');
 
   var cliente = {
     'Fecha': clubHoy_(), 'Nombre': nombre, 'WhatsApp': whatsapp,

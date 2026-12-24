@@ -120,9 +120,22 @@ test('datos inválidos no crean nada', () => {
   assert.equal(e.post({ ...ANA, dia: '31', mes: '2' }).codigo, 'cumple');
   assert.equal(e.post({ ...ANA, dia: '' }).codigo, 'cumple');
   assert.equal(e.post({ ...ANA, email: 'ana@' }).codigo, 'email');
+  assert.equal(e.post({ ...ANA, email: ' ' }).codigo, 'email');
+  for (const nombre of ['Ana', 'Ana P', 'Ana 22', 'Ana .']) assert.equal(e.post({ ...ANA, nombre }).codigo, 'nombre', nombre);
   assert.equal(e.filas('Club Clientes').length, 0);
-  e.post({ ...ANA, nombre: '=HYPERLINK("x")', email: '' });
-  assert.equal(e.filas('Club Clientes')[0][1], 'HYPERLINK("x")');
+  e.post({ ...ANA, nombre: '=HYPERLINK("xx") Pérez' });
+  assert.equal(e.filas('Club Clientes')[0][1], 'HYPERLINK("xx") Pérez');
+});
+
+test('quien se anotó sin apellido ni correo sigue entrando a su tarjeta', () => {
+  const e = crearEntorno().abrir();
+  const { token } = e.post(ANA);
+  e.filas('Club Clientes')[0][1] = 'Ana';
+  e.filas('Club Clientes')[0][3] = '';
+  assert.ok(e.post({ action: 'club_tarjeta', token }).ok);
+  assert.ok(e.post({ ...ANA, action: 'club_recuperar' }).ok);
+  assert.ok(e.post({ ...ANA, nombre: 'Ana', email: '' }).yaEstaba);
+  assert.equal(e.filas('Club Clientes').length, 1);
 });
 
 test('probar cumpleaños ajenos se bloquea', () => {

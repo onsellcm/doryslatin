@@ -83,7 +83,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-campo legend{margin-bottom:6px}
 /* 16px en el celular: con menos, el iPhone hace zoom al tocar el campo */
 .cl-wrap input,.cl-wrap select{width:100%;min-height:46px;background-color:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:0;color:#fff;font:400 16px 'DM Sans',sans-serif;padding:12px 15px;appearance:none;-webkit-appearance:none;transition:border-color .3s}
-.cl-wrap input:focus,.cl-wrap select:focus{border-color:#ff2d7a}
+.cl-wrap input:focus,.cl-wrap select:focus,.cl-wrap [aria-invalid=true]{border-color:#ff2d7a}
 .cl-wrap select{color:#9ca3af;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%23ff2d7a' d='M5.5 7L0 0h11z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
 .cl-wrap select:valid{color:#fff}
 .cl-wrap select option{background:#1a1a1a;color:#fff}
@@ -291,10 +291,10 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <h2 class="cl-h2">ANOTATE EN EL CLUB</h2>
           <p>Con estos datos te guardamos los premios, los sellos y el saldo.</p>
           <form class="cl-form" id="cl-f-registro" novalidate>
-            <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Tu nombre"></div>
-            <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
+            <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ana Pérez" required></div>
+            <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" required aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
             <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
-            <div class="cl-campo"><label for="cl-r-email">Correo (opcional)</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com"></div>
+            <div class="cl-campo"><label for="cl-r-email">Correo</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required aria-describedby="cl-r-email-nota"><p class="cl-nota" id="cl-r-email-nota">Lo usamos solo para avisarte de tus premios del club.</p></div>
             <p class="cl-error" role="alert" hidden></p>
             <button class="cl-btn" type="submit">Quiero mi giro ✦</button>
             <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus premios. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
@@ -775,6 +775,20 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     MESES.forEach(function(m, i){ s.add(new Option(m, i + 1)); });
   });
 
+  /* Lo que falta en el registro, en el orden del formulario. El formato del
+     WhatsApp y la fecha los revisa el Apps Script. */
+  function revisarRegistro(d){
+    var palabras = d.nombre.trim().split(/\s+/).filter(function(p){ return /\p{L}.*\p{L}/u.test(p); });
+    if (!palabras.length) return ['nombre', 'Escribí tu nombre y apellido.'];
+    if (palabras.length < 2) return ['nombre', 'Nos falta tu apellido. Escribí tu nombre y apellido.'];
+    if (!d.whatsapp.trim()) return ['whatsapp', 'Escribí tu WhatsApp.'];
+    if (!d.dia) return ['dia', 'Elegí el día y el mes de tu cumpleaños.'];
+    if (!d.mes) return ['mes', 'Elegí el día y el mes de tu cumpleaños.'];
+    if (!d.email.trim()) return ['email', 'Escribí tu correo, así te avisamos de tus premios.'];
+    if (!/^[a-z0-9][^\s@<>"',;]*@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(d.email.trim())) return ['email', 'Revisá el correo, parece que le falta algo.'];
+    return null;
+  }
+
   function alEnviar(vista, accion, exito){
     var form = $('f-' + vista), boton = form.querySelector('.cl-btn'), error = form.querySelector('.cl-error');
     form.addEventListener('submit', function(e){
@@ -784,6 +798,12 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       new FormData(form).forEach(function(v, k){ datos[k] = v; });
       if (vista === 'checkin') datos.k = claveQR;
       telefono = datos.whatsapp;
+      var falta = vista === 'registro' ? revisarRegistro(datos) : null;
+      Array.prototype.forEach.call(form.elements, function(c){ c.removeAttribute('aria-invalid'); });
+      if (falta) {
+        form.elements[falta[0]].setAttribute('aria-invalid', 'true');
+        return mostrarError(error, falta[1]);
+      }
       var texto = boton.textContent;
       boton.disabled = true;
       boton.textContent = 'Un momento…';
