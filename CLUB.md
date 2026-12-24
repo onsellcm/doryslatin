@@ -104,6 +104,17 @@ Si la dirección queda distinta, escribí la real en `Página de Dorys` (Club Co
 
 **Si Dorys pierde o cambia el celular:** borrá el valor de `Clave de Dorys`, ejecutá `clubInstalar` y mandale el link nuevo. El anterior deja de servir.
 
+### 9. Activar el correo de cumpleaños
+
+Se hace una sola vez y con la cuenta de Dorys, porque los correos salen de la cuenta que lo activa.
+
+1. En Apps Script, con `Club.gs` ya actualizado, elegí `clubActivarCorreos` y tocá **Ejecutar**. Incluye lo que hace `clubInstalar`.
+2. Aceptá los permisos con la cuenta de Dorys y dejá **todos** marcados. Son dos nuevos: ejecutarse sin que nadie esté presente y ver la dirección de correo de la cuenta.
+3. Tiene que llegarle a Dorys un correo que empieza con `[Prueba]`.
+4. Recién ahí publicá una versión nueva (paso 5). Si se publica antes de aceptar los permisos, pueden dejar de andar las reservas y el club.
+
+Para mandarte una prueba a vos, escribí tu correo en `Correo de prueba` (Club Config) y ejecutá `clubProbarCorreo`. No gasta el giro de nadie.
+
 ## Generar e imprimir el QR
 
 1. En **Club Config**, abrí el enlace de `Cartel para imprimir`. El QR ya sale armado. El cartel se publica en GitHub Pages al fusionar el pull request, así que fusionalo antes.
@@ -136,6 +147,9 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 - Se anotan celulares de cualquier país. Los que no son de Uruguay van con el código de país, por ejemplo +53 para Cuba.
 - Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, para el primer turno. Giro y cupón vencen a los 30 días del registro.
 - Cumpleaños: un giro por año, durante todo el mes, con sus propias chances. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
+- Correo de cumpleaños: uno por clienta y por año, el día 1 de su mes entre las 10 y las 11. Sale solo si tiene el giro disponible. Si se anotó sin correo o ya giró, no se le manda.
+- Si un envío falla, se intenta de nuevo al otro día, durante todo ese mes. Google deja mandar unos 100 correos por día: se guardan 40 para las reservas y, si no alcanza, el resto sale al otro día.
+- En Club Clientes, `Correo de cumpleaños` tiene el año del último que se mandó y `Recibe correos` dice `NO` si la clienta pidió no recibir más. Para que vuelva a recibirlos, borrá ese `NO`.
 - Promo: un giro por persona, entre las fechas de la promo.
 - Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. La última visita es el último cobro; si no hubo, se cuenta desde el día en que ganó el premio. Marcar la visita con el QR del salón no corre la fecha, y un cupón vencido no revive.
 - El premio lo sortea el servidor, que también controla que cada giro se use una sola vez.

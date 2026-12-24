@@ -654,3 +654,105 @@ test('el QR de la clienta abre su ficha a Dorys y no sirve para entrar a la tarj
   assert.equal(e.post({ action: 'club_tarjeta', token: qr }).codigo, 'token');
   assert.equal(e.post({ action: 'club_tarjeta', token: token.slice(0, 8) }).codigo, 'token');
 });
+
+/* ---------- Correo de cumpleaños ---------- */
+/** Ana, Bea y Caro cumplen en marzo y se anotaron en febrero. */
+function conCumples() {
+  const e = crearEntorno({ ahora: '2027-02-10T15:00:00Z' }).abrir();
+  const tokens = ['ana', 'bea', 'caro'].map((n, i) =>
+    e.post({ ...ANA, nombre: n + ' Prueba', email: n + '@ejemplo.com', whatsapp: '09912345' + i }).token);
+  const correr = fecha => {
+    e.ahora = new Date(fecha + 'T13:10:00Z');
+    const antes = e.correos.length;
+    e.ctx.clubCorreoDiario();
+    return e.correos.slice(antes).map(m => m.to.split('@')[0]);
+  };
+  return { e, tokens, correr };
+}
+
+test('correo: uno por clienta y por año, el día que empieza su mes', () => {
+  const { e, correr } = conCumples();
+  assert.deepEqual(correr('2027-02-28'), []);
+  assert.deepEqual(correr('2027-03-01'), ['ana', 'bea', 'caro']);
+  assert.deepEqual(correr('2027-03-02'), []);
+  assert.deepEqual(correr('2027-04-01'), []);
+  assert.deepEqual(correr('2028-03-01'), ['ana', 'bea', 'caro']);
+  const m = e.correos[0];
+  assert.match(m.subject, /^ana, tenés un giro/);
+  for (const texto of [m.body, m.htmlBody]) {
+    assert.ok(texto.includes('31 de marzo') && texto.includes('30 de abril'));
+    assert.ok(texto.includes('https://doryslatin.systeme.io/club#entrar'));
+    assert.ok(texto.includes('20% de descuento') && !texto.includes('>5% de descuento') && !texto.includes('- 5% de'));
+    assert.ok(!texto.includes(e.filas('Club Clientes')[0][5]), 'el correo no lleva el token');
+  }
+});
+
+test('correo: si el script estuvo parado o falló un envío, sale otro día y no se repite', () => {
+  const { e, correr } = conCumples();
+  e.fallaCorreo = m => m.to.startsWith('bea');
+  assert.deepEqual(correr('2027-03-05'), ['ana', 'caro']);
+  assert.equal(e.errores.length, 1);
+  assert.ok(!e.errores[0].includes('@'), 'el registro no guarda correos');
+  e.fallaCorreo = () => false;
+  assert.deepEqual(correr('2027-03-06'), ['bea']);
+  assert.deepEqual(correr('2027-03-07'), []);
+});
+
+test('correo: deja cupo para las reservas y sigue al otro día', () => {
+  const { e, correr } = conCumples();
+  e.cupo = 42;
+  assert.deepEqual(correr('2027-03-01'), ['ana', 'bea']);
+  assert.equal(e.cupo, 40);
+  e.cupo = 100;
+  assert.deepEqual(correr('2027-03-02'), ['caro']);
+});
+
+test('correo: no le escribe a quien ya giró, no tiene correo, se anotó este mes o pidió no recibir', () => {
+  const { e, tokens, correr } = conCumples();
+  e.ahora = new Date('2027-03-01T12:00:00Z');
+  e.post({ action: 'club_girar', token: tokens[0], giro: 'cumple' });
+  e.filas('Club Clientes')[1][3] = '';
+  e.post({ ...ANA, nombre: 'Dani Prueba', whatsapp: '099777777' });
+  assert.deepEqual(e.post({ action: 'club_baja', codigo: tokens[2].slice(-12) }), { ok: true });
+  assert.deepEqual(correr('2027-03-01'), []);
+  assert.equal(e.post({ action: 'club_tarjeta', token: tokens[2] }).giros.some(g => g.clave === 'cumple'), true);
+});
+
+test('correo: con el club cerrado o el candado ocupado no manda, y después se pone al día', () => {
+  const { e, correr } = conCumples();
+  e.config('Club abierto', 'NO');
+  assert.deepEqual(correr('2027-03-01'), []);
+  e.config('Club abierto', 'SI');
+  e.candado.ocupado = true;
+  assert.deepEqual(correr('2027-03-02'), []);
+  e.candado.ocupado = false;
+  assert.deepEqual(correr('2027-03-03'), ['ana', 'bea', 'caro']);
+});
+
+test('correo: la baja del correo anda con el club cerrado y no acepta códigos inventados', () => {
+  const { e, tokens } = conCumples();
+  e.config('Club abierto', 'NO');
+  for (const codigo of ['', undefined, 'abc', '000000000000', tokens[0]]) assert.equal(e.post({ action: 'club_baja', codigo }).ok, false);
+  assert.equal(e.post({ action: 'club_baja', codigo: 'prueba' }).ok, true);
+  assert.ok(e.filas('Club Clientes').every(f => !f[7]));
+});
+
+test('activar: solo con la cuenta de Dorys, un solo envío diario y una prueba que no toca nada', () => {
+  const { e } = conCumples();
+  const hoja = e.hoja('Club Clientes');
+  hoja.filas.forEach(f => f.length = 6); // instalada antes de los correos
+  assert.throws(() => e.ctx.clubCorreoDiario(), /clubInstalar/);
+  e.cuenta = 'otra@ejemplo.com';
+  assert.throws(() => e.ctx.clubActivarCorreos(), /cuenta de Dorys/);
+  assert.equal(e.activadores.length, 0);
+  e.cuenta = 'Dorys@ejemplo.com';
+  e.ctx.clubActivarCorreos();
+  e.config('Correo de prueba', 'yo@ejemplo.com');
+  e.ctx.clubActivarCorreos();
+  assert.deepEqual(e.activadores.map(t => [t.funcion, t.cada, t.hora, t.zona]), [['clubCorreoDiario', 1, 10, 'America/Montevideo']]);
+  assert.deepEqual(hoja.filas[0].slice(6), ['Correo de cumpleaños', 'Recibe correos']);
+  assert.ok(hoja.filas.slice(1).every(f => !f[6] && !f[7]));
+  assert.deepEqual(e.correos.map(m => m.to), ['Dorys@ejemplo.com', 'yo@ejemplo.com']);
+  assert.match(e.correos[0].subject, /^\[Prueba\]/);
+  assert.equal(e.filas('Club Cupones').length, 0);
+});

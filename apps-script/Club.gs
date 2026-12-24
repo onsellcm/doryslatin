@@ -1,6 +1,7 @@
 /**
  * CLUB DORYS LATIN: registro, giro de bienvenida, ruleta, check-in por QR,
- * tarjeta de sellos, cashback y pantalla de Dorys para cobrar y usar premios.
+ * tarjeta de sellos, cashback, pantalla de Dorys para cobrar y usar premios, y
+ * correo automático de cumpleaños.
  *
  * Este archivo va en el MISMO proyecto de Apps Script que las reservas, como un
  * archivo nuevo. No toca las pestañas "reservas" ni "Reseñas". Todo lo que
@@ -33,10 +34,17 @@ var CLUB_ORIGEN_TARJETA = 'Tarjeta de sellos ';
 var CLUB_ORIGEN_MAYOR = 'Tres tarjetas ';
 var CLUB_PRECIO_MAXIMO = 500000;    // para frenar un cero de más
 
+/* Correo de cumpleaños. Google deja mandar unos 100 por día y las reservas usan
+   la misma cuenta: siempre se les guarda un resto, y lo que falte sale al otro día. */
+var CLUB_CORREO_HORA = 10;          // sale entre las 10 y las 11
+var CLUB_CORREOS_RESERVADOS = 40;
+var CLUB_CORREO_MINUTOS = 4;        // Google corta a los 6
+var CLUB_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+
 var CLUB_HOJAS = {
   config: { nombre: 'Club Config', columnas: ['Dato', 'Valor', 'Qué es'] },
   premios: { nombre: 'Club Premios', columnas: ['Premio', 'Chance', 'Chance en bienvenida', 'Chance en cumpleaños', 'Activo'] },
-  clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token'] },
+  clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token', 'Correo de cumpleaños', 'Recibe correos'] },
   cupones: { nombre: 'Club Cupones', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Premio', 'Vence', 'Estado', 'Usado el'] },
   visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] },
   // El saldo y los sellos no se guardan: se calculan siempre a partir de estas filas.
@@ -57,7 +65,8 @@ var CLUB_CONFIG_INICIAL = [
   ['Cartel para imprimir', '', 'Se completa solo. Abrilo y tocá Imprimir.'],
   ['Página de Dorys', CLUB_PAGINA_DORYS, 'Dirección de la pantalla de Dorys. Si la cambiás, corré clubInstalar otra vez.'],
   ['Clave de Dorys', '', 'Se crea sola. Si Dorys pierde el celular, borrala y corré clubInstalar: el link viejo deja de servir.'],
-  ['Link de Dorys', '', 'Se completa solo. PRIVADO: abre los datos de las clientas. Mandáselo solo a Dorys.']
+  ['Link de Dorys', '', 'Se completa solo. PRIVADO: abre los datos de las clientas. Mandáselo solo a Dorys.'],
+  ['Correo de prueba', '', 'A quién le llega clubProbarCorreo. Vacío = a la cuenta de Dorys.']
 ];
 
 /* "Chance" es la de las promos; bienvenida y cumpleaños tienen la suya.
@@ -92,7 +101,8 @@ function clubInstalar() {
   });
 
   clubActualizarPremios_();
-  clubActualizarCupones_();
+  clubSumarColumnas_('cupones');
+  clubSumarColumnas_('clientes');
   var cupones = libro.getSheetByName(CLUB_HOJAS.cupones.nombre);
   cupones.getRange(2, clubColumnas_('cupones').indexOf('Estado') + 1, cupones.getMaxRows() - 1, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['Disponible', 'Usado', 'Anulado'], true).build());
@@ -116,14 +126,18 @@ function clubInstalar() {
   clubGuardarConfig_('Link de Dorys', config['Página de Dorys'] + '#dorys-' + config['Clave de Dorys']);
 }
 
-/** Las primeras instalaciones no anotaban qué día se usó cada cupón. */
-function clubActualizarCupones_() {
-  var columnas = clubColumnas_('cupones');
-  if (columnas.indexOf('Usado el') >= 0) return;
-  var hoja = clubLibro_().getSheetByName(CLUB_HOJAS.cupones.nombre);
-  hoja.insertColumnAfter(columnas.length);
-  hoja.getRange(1, columnas.length + 1, hoja.getMaxRows(), 1).setNumberFormat('@');
-  hoja.getRange(1, columnas.length + 1).setValue('Usado el');
+/** Agrega al final las columnas que no existían cuando se instaló. */
+function clubSumarColumnas_(clave) {
+  var columnas = clubColumnas_(clave);
+  var faltan = CLUB_HOJAS[clave].columnas.filter(function (c) { return columnas.indexOf(c) < 0; });
+  if (!faltan.length) return;
+  var hoja = clubLibro_().getSheetByName(CLUB_HOJAS[clave].nombre);
+  faltan.forEach(function (nombre, i) {
+    var ultima = columnas.length + i;
+    hoja.insertColumnAfter(ultima);
+    hoja.getRange(1, ultima + 1, hoja.getMaxRows(), 1).setNumberFormat('@');
+    hoja.getRange(1, ultima + 1).setValue(nombre);
+  });
   SpreadsheetApp.flush();
   clubOlvidar_();
 }
@@ -189,6 +203,8 @@ function clubPost(e) {
     var config = clubConfig_();
     // La pantalla de Dorys anda siempre: un premio ganado vale aunque el club esté cerrado.
     if (datos.action.indexOf('club_dorys_') === 0) return clubDorys_(datos, config);
+    // Dejar de recibir correos también anda siempre.
+    if (datos.action === 'club_baja') return clubConCandado_(function () { return clubBaja_(datos); });
     if (!clubAbierto_(config)) return clubError_('cerrado', 'El club todavía no abrió. ¡Muy pronto!');
     switch (datos.action) {
       case 'club_registro': return clubConCandado_(function () { return clubRegistrar_(datos, config); });
@@ -523,6 +539,161 @@ function clubCuponPorCodigo_(texto) {
   var codigo = String(texto || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^DL/, '');
   if (codigo.length !== 5) return null;
   return clubFilas_('cupones').filter(function (c) { return c['Código'] === 'DL-' + codigo; })[0] || null;
+}
+
+/* ------------------------------------------------------------------
+   Correo de cumpleaños. Sale de la cuenta que activa el envío, así que
+   clubActivarCorreos se ejecuta una sola vez, con la cuenta de Dorys.
+------------------------------------------------------------------ */
+function clubActivarCorreos() {
+  var cuenta = Session.getEffectiveUser().getEmail();
+  var dorys = typeof CALENDAR_ID === 'string' ? CALENDAR_ID : '';
+  if (dorys && cuenta.toLowerCase() !== dorys.toLowerCase()) {
+    throw new Error('Esta función se ejecuta con la cuenta de Dorys (' + dorys + ') y ahora estás en ' + cuenta + '. No se activó nada.');
+  }
+  clubInstalar();
+  // Si se ejecuta de nuevo, no queda un segundo envío por día.
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'clubCorreoDiario') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('clubCorreoDiario').timeBased().everyDays(1).atHour(CLUB_CORREO_HORA).inTimezone(CLUB_ZONA).create();
+  console.log('Listo: el correo de cumpleaños quedó activado y sale solo, todos los días a las ' + CLUB_CORREO_HORA + '.');
+  clubProbarCorreo();
+}
+
+/** Manda un correo de ejemplo. No usa el giro de nadie ni anota nada. */
+function clubProbarCorreo() {
+  clubOlvidar_();
+  var config = clubConfig_();
+  var para = config['Correo de prueba'] || Session.getEffectiveUser().getEmail();
+  var correo = clubCorreoCumple_({ 'Nombre': 'Ana Prueba', 'Email': para }, config, 'prueba');
+  correo.subject = '[Prueba] ' + correo.subject;
+  MailApp.sendEmail(correo);
+  console.log('Se mandó un correo de prueba a ' + para + '.');
+}
+
+/**
+ * La ejecuta Google todos los días. Le escribe a quien tiene disponible el giro
+ * de cumpleaños y todavía no recibió el correo de este año. Como mira todo el
+ * mes, lo que no salió un día sale al siguiente.
+ */
+function clubCorreoDiario() {
+  var limite = Date.now() + CLUB_CORREO_MINUTOS * 60 * 1000;
+  clubOlvidar_();
+  var config = clubConfig_();
+  if (!clubAbierto_(config)) return;
+  // Sin la columna no se podría anotar a quién ya se le mandó, y se repetiría.
+  if (clubColumnas_('clientes').indexOf('Correo de cumpleaños') < 0) throw new Error('Falta ejecutar clubInstalar.');
+
+  var pendientes = clubFilas_('clientes').filter(function (c) { return clubFaltaCorreo_(c, config); });
+  var enviados = 0;
+  for (var i = 0; i < pendientes.length; i++) {
+    if (Date.now() > limite || MailApp.getRemainingDailyQuota() <= CLUB_CORREOS_RESERVADOS) break;
+    if (clubMandarCumple_(pendientes[i]['Token'], config)) enviados++;
+  }
+  console.log('Correos de cumpleaños: ' + enviados + ' enviados de ' + pendientes.length + ' pendientes.');
+}
+
+function clubFaltaCorreo_(cliente, config) {
+  return !!cliente['Email'] && !/^no$/i.test(cliente['Recibe correos'] || '') &&
+    cliente['Correo de cumpleaños'] !== clubHoy_().slice(0, 4) &&
+    clubGiros_(cliente, config).some(function (g) { return g.clave === 'cumple'; });
+}
+
+/**
+ * Primero anota y después manda, así un corte nunca repite un correo. Si el
+ * envío da error, borra la anotación y se intenta de nuevo al otro día.
+ * El candado se suelta antes de mandar, para no hacer esperar a las reservas.
+ */
+function clubMandarCumple_(token, config) {
+  var cliente = null;
+  clubConCandado_(function () {
+    var c = clubPorToken_(token);
+    if (!c || !clubFaltaCorreo_(c, config)) return;
+    clubEscribir_('clientes', c, 'Correo de cumpleaños', clubHoy_().slice(0, 4));
+    SpreadsheetApp.flush();
+    cliente = c;
+  });
+  if (!cliente) return false;
+  try {
+    MailApp.sendEmail(clubCorreoCumple_(cliente, config, clubCodigoBaja_(cliente)));
+    return true;
+  } catch (err) {
+    console.error('Club, correo a la fila ' + cliente._fila + ': ' + (err && err.message || err));
+    clubConCandado_(function () {
+      var c = clubPorToken_(token);
+      if (c) clubEscribir_('clientes', c, 'Correo de cumpleaños', '');
+      SpreadsheetApp.flush();
+    });
+    return false;
+  }
+}
+
+function clubCorreoCumple_(cliente, config, codigoBaja) {
+  var hoy = clubHoy_();
+  var pagina = config['Página del club'] || CLUB_PAGINA_INICIAL;
+  var link = pagina + '#entrar';
+  var baja = pagina + '#baja-' + codigoBaja;
+  var nombre = clubLimpiar_(cliente['Nombre'], 60).split(' ')[0];
+  var p = hoy.split('-').map(Number);
+  var hasta = clubFechaLarga_(new Date(Date.UTC(p[0], p[1], 0)).toISOString().slice(0, 10));
+  var vence = clubFechaLarga_(clubFinMesSiguiente_(hoy));
+  var premios = clubNombres_(clubPremios_('Chance en cumpleaños'));
+  var claro = 'color:#c9c9c9;line-height:1.6;font-size:15px;margin:0 0 16px;';
+
+  return {
+    to: cliente['Email'],
+    name: 'Club Dorys Latin',
+    subject: nombre + ', tenés un giro de regalo por tu cumpleaños',
+    body:
+      '¡Feliz mes de cumpleaños, ' + nombre + '!\n\n' +
+      'En el Club Dorys Latin tenés un giro de regalo en la ruleta. Siempre ganás.\n\n' +
+      'Podés ganar:\n' + premios.map(function (x) { return '- ' + x; }).join('\n') + '\n\n' +
+      'Girá la ruleta acá: ' + link + '\n' +
+      'Entrás con tu WhatsApp y la fecha de tu cumpleaños.\n\n' +
+      'Tenés tiempo de girar hasta el ' + hasta + '. El premio que te toque lo podés usar hasta el ' + vence + '.\n\n' +
+      '¿Dudas? Escribinos por WhatsApp al +598 95 449 893.\n\n' +
+      'Te escribimos porque te anotaste en el Club Dorys Latin. Si no querés recibir más correos del club: ' + baja,
+    htmlBody:
+      '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;background:#0a0a0a;color:#ffffff;padding:32px 28px;border-radius:4px;">' +
+        '<p style="color:#ff2d7a;font-size:12px;letter-spacing:.15em;text-transform:uppercase;margin:0 0 12px;">Club Dorys Latin</p>' +
+        '<h2 style="margin:0 0 20px;font-size:24px;color:#ffffff;">¡Feliz mes de cumpleaños, ' + clubHtml_(nombre) + '!</h2>' +
+        '<p style="' + claro + '">Tenés <strong style="color:#ffffff;">un giro de regalo en la ruleta</strong>. Siempre ganás.</p>' +
+        '<div style="background:#1a1a1a;border:1px solid #4a1a2c;border-radius:4px;padding:20px;margin:20px 0;">' +
+          '<p style="margin:0 0 10px;font-size:14px;color:#ff2d7a;"><strong>Podés ganar</strong></p>' +
+          premios.map(function (x) { return '<p style="margin:0 0 6px;font-size:15px;color:#ffffff;">' + clubHtml_(x) + '</p>'; }).join('') +
+        '</div>' +
+        '<p style="margin:28px 0 14px;text-align:center;"><a href="' + clubHtml_(link) + '" style="display:inline-block;background:#e31463;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:15px 32px;border-radius:4px;">Girar la ruleta</a></p>' +
+        '<p style="color:#a0a0a0;line-height:1.6;font-size:13px;margin:0 0 24px;text-align:center;">Entrás con tu WhatsApp y la fecha de tu cumpleaños.</p>' +
+        '<p style="' + claro + '">Tenés tiempo de girar hasta el <strong style="color:#ffffff;">' + hasta + '</strong>. El premio que te toque lo podés usar hasta el <strong style="color:#ffffff;">' + vence + '</strong>.</p>' +
+        '<p style="color:#a0a0a0;font-size:13px;line-height:1.6;margin:24px 0 0;">¿Dudas? Escribinos por WhatsApp al +598 95 449 893.</p>' +
+        '<p style="color:#8a8a8a;font-size:12px;line-height:1.6;margin:20px 0 0;border-top:1px solid #2a2a2a;padding-top:16px;">Te escribimos porque te anotaste en el Club Dorys Latin. <a href="' + clubHtml_(baja) + '" style="color:#b0b0b0;">No quiero recibir más correos</a></p>' +
+      '</div>'
+  };
+}
+
+/** El link del final del correo. No hace falta entrar a la tarjeta. */
+function clubBaja_(datos) {
+  var codigo = String(datos.codigo || '').toLowerCase();
+  if (codigo === 'prueba') return { ok: true };
+  var cliente = codigo.length === 12 && clubFilas_('clientes').filter(function (c) { return clubCodigoBaja_(c) === codigo; })[0];
+  if (!cliente) return clubError_('no_existe', 'Este link no es válido. Escribile a Dorys por WhatsApp y lo resuelve.');
+  if (clubColumnas_('clientes').indexOf('Recibe correos') < 0) throw new Error('Falta ejecutar clubInstalar.');
+  clubEscribir_('clientes', cliente, 'Recibe correos', 'NO');
+  SpreadsheetApp.flush();
+  return { ok: true };
+}
+
+/** El final del token: alcanza para dejar de recibir correos, no para entrar a la tarjeta. */
+function clubCodigoBaja_(cliente) { return cliente['Token'].slice(-12).toLowerCase(); }
+
+function clubFechaLarga_(fecha) {
+  var p = fecha.split('-').map(Number);
+  return p[2] + ' de ' + CLUB_MESES[p[1] - 1];
+}
+
+function clubHtml_(texto) {
+  return String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 /* ------------------------------------------------------------------

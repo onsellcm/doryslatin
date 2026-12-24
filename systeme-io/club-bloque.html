@@ -224,6 +224,13 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       <button class="cl-btn" type="button" id="cl-reintentar">Probar de nuevo</button>
     </section>
 
+    <section class="cl-solo" id="cl-baja" hidden>
+      <h2 class="cl-tit2">CORREOS <em>del club</em></h2>
+      <p id="cl-baja-txt" role="status">Si confirmás, no te mandamos más correos del club. Tu tarjeta, tus sellos y tus premios siguen igual.</p>
+      <button class="cl-btn" type="button" id="cl-baja-boton">No quiero recibir más correos</button>
+      <p><button class="cl-link" type="button" id="cl-baja-club">Ir al club</button></p>
+    </section>
+
     <section id="cl-checkin" hidden>
       <div class="cl-main">
         <div class="cl-side">
@@ -407,7 +414,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   /* Lo que abre el QR de la clienta: la pantalla de Dorys. */
   var PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
   var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
-  var VISTAS = ['cargando','cerrado','falla','checkin','registro','recuperar','tarjeta'];
+  var VISTAS = ['cargando','cerrado','falla','baja','checkin','registro','recuperar','tarjeta'];
   var claveQR = new URLSearchParams(location.search).get('k') || '';
   var telefono = '';   // se recuerda al pasar de un formulario a otro
   var tarjeta = null;
@@ -439,7 +446,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     VISTAS.forEach(function(v){ $(v).hidden = v !== vista; });
     var conAviso = !!marca && (vista === 'visita' || vista === 'tarjeta' || vista === 'cargando');
     $('marca').hidden = !conAviso;
-    $('portada').hidden = $('cinta').hidden = conAviso && vista !== 'tarjeta';
+    $('portada').hidden = $('cinta').hidden = vista === 'baja' || (conAviso && vista !== 'tarjeta');
     if (conAviso && vista === 'cargando') $('cargando').hidden = true;
     /* La explicación acompaña a todos los formularios. En la portada va antes;
        si vino a hacer algo puntual, primero el formulario y después se explica. */
@@ -860,10 +867,28 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   });
   $('reintentar').addEventListener('click', iniciar);
 
+  /* El link del final del correo. Se confirma con un toque, porque algunos
+     correos abren los links solos para revisarlos. */
+  var baja = (location.hash.match(/^#baja-(\w+)$/) || [])[1];
+  $('baja-boton').addEventListener('click', function(){
+    var boton = this;
+    boton.disabled = true;
+    pedir({action:'club_baja', codigo: baja}).then(function(r){
+      boton.disabled = false;
+      boton.hidden = r.ok || r.codigo === 'no_existe';
+      $('baja-txt').textContent = r.ok ? 'Listo, no te mandamos más correos del club. Tu tarjeta sigue igual.' : r.mensaje;
+    });
+  });
+  $('baja-club').addEventListener('click', function(){
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch(e){}
+    iniciar();
+  });
+
   /* ---------- Arranque ---------- */
   function cargarTarjeta(aviso){
     var guardado = token();
-    if (!guardado) return ver(claveQR ? 'checkin' : 'registro');
+    /* Desde el correo de cumpleaños ya es del club: entra, no se anota. */
+    if (!guardado) return ver(claveQR ? 'checkin' : location.hash === '#entrar' ? 'recuperar' : 'registro');
     /* Si ya hay otro aviso para mostrar, la visita se marcó antes. */
     var marcar = claveQR && !aviso;
     if (marcar) avisarVisita('espera'); else marca = '';
@@ -901,7 +926,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       })
       .catch(function(){ ver('falla'); });
   }
-  iniciar();
+  if (baja) ver('baja'); else iniciar();
 })();
 </script>
 <!-- FIN DEL BLOQUE DEL CLUB -->
