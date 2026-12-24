@@ -76,16 +76,36 @@ test('dos pedidos a la vez: se escribe solo con el candado tomado', () => {
   assert.equal(e.filas('Club Clientes').length, 1);
 });
 
-test('números de Uruguay, Brasil y Argentina', () => {
+test('solo celulares de Uruguay y de Brasil, siempre en una sola forma', () => {
   const { ctx } = crearEntorno();
-  const casos = {
-    '099 123 456': '59899123456', '+55 55 99999-1234': '5555999991234', '55 99999-1234': '5555999991234',
-    '55 9999-1234': '5555999991234', '+55 (55) 9999-1234': '5555999991234', '+54 9 11 1234 5678': '5491112345678',
-    '+54 11 1234 5678': '5491112345678', '+34 612 345 678': '34612345678',
-    '+54 11 15 1234 5678': '', '+54 011 1234 5678': '', '+55 55 0 99999 1234': '',
-    '': '', '123': '', '4622 1234': '', '59832456226': '', 'hola': '',
+  const formas = {
+    '59899123456': ['099 123 456', '99123456', '+598 99 123 456', '00598 99123456', '598 099 123 456'],
+    '5555999991234': ['55 99999-1234', '55 9999-1234', '055 99999 1234', '+55 55 99999-1234', '+55 (55) 9999-1234', '5555999991234', '555599991234', '0055 55 99999 1234', '+55 055 99999 1234'],
+    '5511987654321': ['11 98765-4321', '+55 11 98765 4321', '+55 11 8765 4321'],
+    '': ['', '123', 'hola', '4622 1234', '+598 4622 1234', '59832456226', '+55 55 3242 1234', '+55 20 99999 1234',
+      '+54 9 11 1234 5678', '5491112345678', '+54 11 1234 5678', '541112345678', '+54 11 15 1234 5678',
+      '+1 305 987 6543', '+34 612 345 678', '0034 612345678', '+595 981 123456', '+53 5 1234567', '+99 123 456'],
   };
-  for (const [entrada, salida] of Object.entries(casos)) assert.equal(ctx.clubWhatsapp_(entrada), salida, entrada);
+  for (const [salida, entradas] of Object.entries(formas)) {
+    for (const entrada of entradas) assert.equal(ctx.clubWhatsapp_(entrada), salida, entrada);
+  }
+});
+
+test('un número de otro país no se anota; el mismo de Brasil cuenta una vez', () => {
+  const e = crearEntorno().abrir();
+  for (const whatsapp of ['+54 9 11 1234 5678', '+34 612 345 678']) {
+    const r = e.post({ ...ANA, whatsapp });
+    assert.equal(r.codigo, 'whatsapp');
+    assert.match(r.mensaje, /Uruguay.*Brasil/);
+  }
+  assert.equal(e.filas('Club Clientes').length, 0);
+  assert.equal(e.post({ ...ANA, whatsapp: '55 99999-1234' }).nueva, true);
+  for (const whatsapp of ['55 9999-1234', '+55 55 99999-1234', '+55 55 9999-1234']) {
+    assert.equal(e.post({ ...ANA, whatsapp }).yaEstaba, true, whatsapp);
+  }
+  assert.equal(e.filas('Club Clientes').length, 1);
+  // Las reservas no tienen este límite.
+  assert.equal(e.crudo({ action: 'reserva', nombre: 'Eva', whatsapp: '+54 9 11 1234 5678' }), 'POST de reservas');
 });
 
 test('datos inválidos no crean nada', () => {

@@ -15,6 +15,7 @@
  */
 
 var CLUB_ZONA = 'America/Montevideo';
+var CLUB_AVISO_WHATSAPP = 'Revisá el WhatsApp. Tiene que ser un celular de Uruguay (099 123 456) o de Brasil, con el código de área (55 99999 1234).';
 var CLUB_MAX_FALLOS = 5;            // intentos de cumpleaños errado por WhatsApp
 var CLUB_BLOQUEO_SEGUNDOS = 6 * 60 * 60;
 var CLUB_PAGINA_INICIAL = 'https://doryslatin.systeme.io/club';
@@ -126,7 +127,7 @@ function clubRegistrar_(datos, config) {
   var email = String(datos.email || '').trim().toLowerCase();
 
   if (nombre.length < 2) return clubError_('nombre', 'Escribí tu nombre.');
-  if (!whatsapp) return clubError_('whatsapp', 'Revisá el WhatsApp. Si no es de Uruguay, escribilo con el código de país.');
+  if (!whatsapp) return clubError_('whatsapp', CLUB_AVISO_WHATSAPP);
   if (!cumple) return clubError_('cumple', 'Elegí el día y el mes de tu cumpleaños.');
   if (email && !/^[a-z0-9][^\s@<>"',;]*@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email)) {
     return clubError_('email', 'Revisá el correo, parece que le falta algo.');
@@ -153,7 +154,7 @@ function clubRegistrar_(datos, config) {
 function clubRecuperar_(datos, config) {
   var whatsapp = clubWhatsapp_(datos.whatsapp);
   var cumple = clubCumple_(datos.dia, datos.mes);
-  if (!whatsapp) return clubError_('whatsapp', 'Revisá el WhatsApp. Si no es de Uruguay, escribilo con el código de país.');
+  if (!whatsapp) return clubError_('whatsapp', CLUB_AVISO_WHATSAPP);
   if (!cumple) return clubError_('cumple', 'Elegí el día y el mes de tu cumpleaños.');
   var cliente = clubBuscarCliente_('WhatsApp', whatsapp);
   if (!cliente) return clubError_('no_registrada', 'Ese WhatsApp todavía no está en el club. ¡Anotate!');
@@ -180,7 +181,7 @@ function clubCheckin_(datos, config) {
     if (!cliente) return clubTokenInvalido_();
   } else {
     var whatsapp = clubWhatsapp_(datos.whatsapp);
-    if (!whatsapp) return clubError_('whatsapp', 'Revisá el WhatsApp. Si no es de Uruguay, escribilo con el código de país.');
+    if (!whatsapp) return clubError_('whatsapp', CLUB_AVISO_WHATSAPP);
     cliente = clubBuscarCliente_('WhatsApp', whatsapp);
     if (!cliente) return clubError_('no_registrada', 'Ese WhatsApp todavía no está en el club. ¡Anotate y girá la ruleta!');
   }
@@ -340,24 +341,20 @@ function clubVerificarCumple_(cliente, cumple) {
    Datos: validar y normalizar
 ------------------------------------------------------------------ */
 /**
- * Lleva el número a una sola forma (solo dígitos, con país), para que
- * "099 123 456" y "+598 99 123 456" sean la misma persona.
- * Sin código de país se toma como celular de Uruguay o de Brasil.
+ * Solo celulares de Uruguay y de Brasil. Lleva el número a una sola forma (solo
+ * dígitos, con país), para que "099 123 456" y "+598 99 123 456" sean la misma
+ * persona. Cualquier otro número devuelve vacío y no se puede anotar.
  */
 function clubWhatsapp_(valor) {
-  var n = String(valor || '').replace(/\D/g, '').replace(/^00/, '');
-  var conPais = /^\s*(\+|00)/.test(String(valor || ''));
+  var texto = String(valor || '').trim();
+  var n = texto.replace(/\D/g, '').replace(/^00/, '');
+  if (/^(\+|00)/.test(texto) && !/^(598|55)/.test(n)) return '';
   var m;
   if ((m = n.match(/^(?:598)?0?(9\d{7})$/))) return '598' + m[1];
-  if (/^598/.test(n)) return '';
-  // Brasil: DDD + 9 + 8 dígitos. A los números viejos se les agrega el 9.
-  if ((!conPais || /^55/.test(n)) && (m = n.match(/^(?:55)?0?([1-9]\d)9?([6-9]\d{7})$/))) return '55' + m[1] + '9' + m[2];
-  // Argentina: con o sin el 9 de celular es el mismo WhatsApp.
-  if ((m = n.match(/^549?(\d{10})$/))) return '549' + m[1];
-  // De estos países ya se aceptaron arriba todas las formas válidas. Dejar pasar
-  // otra (por ejemplo, con el 15 argentino) anotaría dos veces al mismo WhatsApp.
-  if (/^5[45]/.test(n)) return '';
-  if (conPais && /^[1-9]\d{9,14}$/.test(n)) return n;
+  // Brasil: código de área real + 9 + 8 dígitos. Con o sin el 9 es el mismo celular.
+  if ((m = n.match(/^(?:55)?0?(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|[89][1-9])9?([6-9]\d{7})$/))) {
+    return '55' + m[1] + '9' + m[2];
+  }
   return '';
 }
 

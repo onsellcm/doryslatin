@@ -99,7 +99,8 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 
 ## Reglas
 
-- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba el número (Uruguay, Brasil o Argentina). Da 5% o 10% para el primer turno. Giro y cupón vencen a los 30 días del registro.
+- Solo se anotan celulares de Uruguay y de Brasil. Las reservas siguen aceptando cualquier número.
+- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5% o 10% para el primer turno. Giro y cupón vencen a los 30 días del registro.
 - Cumpleaños: un giro por año, durante todo el mes. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
 - Promo: un giro por persona, entre las fechas de la promo.
 - Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. Si se ganan sin haber venido después, se cuenta desde el día del giro. Cada check-in corre la fecha, pero no revive un cupón vencido.
