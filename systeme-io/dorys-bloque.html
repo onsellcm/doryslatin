@@ -12,6 +12,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 .pd-wrap h1{font-size:46px;margin-bottom:22px}
 .pd-wrap h1 span{color:#ff2d7a}
 .pd-wrap h2{font-size:30px;margin:44px 0 14px}
+.pd-wrap form{margin-top:28px}
 .pd-wrap label{display:block;font-size:22px;margin-bottom:10px}
 .pd-wrap input{display:block;width:100%;min-height:76px;background:#fff;color:#0a0a0a;border:0;border-radius:0;padding:10px 16px;font:700 34px 'DM Sans',sans-serif;letter-spacing:.08em;text-align:center;text-transform:uppercase}
 .pd-wrap input::placeholder{color:#8b8b8b;font-weight:400}
@@ -35,6 +36,10 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 .pd-datos dt{color:#b5b5b5;font-size:18px}
 .pd-datos dd{font-size:22px;overflow-wrap:anywhere}
 .pd-datos a{color:#ff8fbd}
+.pd-camara{position:relative;background:#000;overflow:hidden}
+.pd-camara video{display:block;width:100%;height:min(62vh,520px);object-fit:cover}
+.pd-camara::after{content:'';position:absolute;top:50%;left:50%;width:min(66%,260px);aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid #ff2d7a;pointer-events:none}
+.pd-ayuda{font-size:22px;margin-bottom:16px}
 .pd-carga{font-size:24px;padding:60px 0;text-align:center}
 </style>
 
@@ -44,16 +49,26 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 
     <section id="pd-inicio" hidden>
       <h1>PREMIOS DEL <span>CLUB</span></h1>
-      <form id="pd-form" novalidate>
-        <label for="pd-codigo">Escribí el código de la clienta</label>
+      <button class="pd-btn" type="button" id="pd-escanear">Escanear el QR</button>
+      <p class="pd-error" id="pd-error" role="alert" hidden></p>
+      <button class="pd-btn2" type="button" id="pd-escribir">Escribir el código</button>
+      <form id="pd-form" novalidate hidden>
+        <label for="pd-codigo">Escribí el código que está debajo del QR</label>
         <input id="pd-codigo" type="text" placeholder="DL-" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="24">
-        <p class="pd-error" id="pd-error" role="alert" hidden></p>
         <button class="pd-btn" type="submit">Buscar</button>
       </form>
       <div id="pd-hoy" hidden>
         <h2>O tocá su nombre</h2>
         <ul class="pd-lista" id="pd-hoy-lista"></ul>
       </div>
+    </section>
+
+    <section id="pd-camara" hidden>
+      <h1>ESCANEÁ EL <span>QR</span></h1>
+      <p class="pd-ayuda">Apuntá al QR que te muestra la clienta en su celular.</p>
+      <div class="pd-camara"><video id="pd-video" playsinline muted></video></div>
+      <p class="pd-error" id="pd-camara-error" role="alert" hidden></p>
+      <button class="pd-btn2" type="button" id="pd-camara-volver">Volver</button>
     </section>
 
     <section id="pd-ficha" hidden>
@@ -140,7 +155,8 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 
   /* ---------- Pantallas ---------- */
   function ver(cual){
-    ['carga','inicio','ficha','aviso'].forEach(function(v){ $(v).hidden = v !== cual; });
+    if (cual !== 'camara') apagarCamara();
+    ['carga','inicio','camara','ficha','aviso'].forEach(function(v){ $(v).hidden = v !== cual; });
     window.scrollTo(0, 0);
   }
   function error(id, texto){ $(id).textContent = texto || ''; $(id).hidden = !texto; }
@@ -150,8 +166,9 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     $('reintentar').hidden = !reintentar;
     ver('aviso');
   }
+  /* Acá cae cualquiera que escanee el QR de un premio sin ser Dorys: no ve nada. */
   function sinPermiso(){
-    avisar('ABRÍ TU LINK', 'Para entrar, tocá el link privado que te mandaron por WhatsApp.', false);
+    avisar('ES PARA DORYS', 'Este QR lo escanea Dorys en el salón, el día de la cita. Si sos Dorys, entrá desde tu ícono y tocá "Escanear el QR".', false);
   }
 
   function boton(ul, texto, detalle, apagado, alTocar){
@@ -180,6 +197,8 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   function inicio(){
     ficha = null;
     $('codigo').value = '';
+    $('form').hidden = true;
+    $('escribir').hidden = false;
     error('error', '');
     ver('inicio');
     pedir('hoy').then(function(r){
@@ -187,6 +206,94 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       else if (r.codigo === 'clave') sinPermiso();
     });
   }
+
+  /* ---------- Cámara ----------
+     El lector se baja una sola vez. La huella (integrity) hace que el celular
+     lo rechace si alguien lo cambia. */
+  var LECTOR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  var HUELLA = 'sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx';
+  var bajada = null, camara = null, turno = 0;
+
+  function bajarLector(){
+    if (window.jsQR) return Promise.resolve();
+    if (!bajada) bajada = new Promise(function(listo, falla){
+      var s = document.createElement('script');
+      s.src = LECTOR;
+      s.integrity = HUELLA;
+      s.crossOrigin = 'anonymous';
+      s.onload = listo;
+      s.onerror = function(){ bajada = null; s.remove(); falla(new Error('lector')); };
+      document.head.appendChild(s);
+    });
+    return bajada;
+  }
+
+  function apagarCamara(){
+    turno++;
+    if (camara) camara.getTracks().forEach(function(t){ t.stop(); });
+    camara = null;
+    $('video').srcObject = null;
+  }
+
+  /* Del QR de un premio sale su código; de cualquier otro, vacío. */
+  function codigoDelQR(texto){
+    var m = String(texto).match(/^https:\/\/[^?#]+\?c=(DL-[A-Z0-9]{5})$/i);
+    return m ? m[1] : '';
+  }
+
+  function escanear(){
+    apagarCamara();
+    var mio = turno, video = $('video'), lienzo = document.createElement('canvas'), pincel = lienzo.getContext('2d', {willReadFrequently: true});
+    error('camara-error', '');
+    ver('camara');
+    if (history.state !== 'camara') history.pushState('camara', '');
+    var pedida = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+      ? navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: 'environment', width: {ideal: 1280}, height: {ideal: 720}}})
+      : Promise.reject(new Error('sin cámara'));
+    pedida.then(function(flujo){
+      /* Tocó "Volver" antes de dar el permiso. */
+      if (mio !== turno) return flujo.getTracks().forEach(function(t){ t.stop(); });
+      camara = flujo;
+      video.srcObject = flujo;
+      return Promise.all([video.play(), bajarLector()]).then(function(){ if (mio === turno) mirar(); });
+    }).catch(function(e){
+      if (mio !== turno) return;
+      apagarCamara();
+      error('camara-error', e.message === 'lector'
+        ? 'No hay conexión. Revisá internet, tocá "Volver" y probá de nuevo.'
+        : 'No pude abrir la cámara. Si el celular pregunta, tocá "Permitir". También podés tocar "Volver" y escribir el código que está debajo del QR.');
+    });
+
+    function mirar(){
+      if (mio !== turno) return;
+      var an = video.videoWidth, al = video.videoHeight;
+      if (an) {
+        var escala = Math.min(1, 800 / Math.max(an, al));
+        lienzo.width = Math.round(an * escala);
+        lienzo.height = Math.round(al * escala);
+        pincel.drawImage(video, 0, 0, lienzo.width, lienzo.height);
+        var leido = window.jsQR(pincel.getImageData(0, 0, lienzo.width, lienzo.height).data, lienzo.width, lienzo.height, {inversionAttempts: 'dontInvert'});
+        if (leido && leido.data) {
+          var codigo = codigoDelQR(leido.data);
+          if (codigo) {
+            if (navigator.vibrate) navigator.vibrate(120);
+            return buscar(codigo);
+          }
+          error('camara-error', /[?&]k=/.test(leido.data)
+            ? 'Ese es el cartel del salón. Escaneá el QR que está en el celular de la clienta.'
+            : 'Ese QR no es de un premio del club.');
+        }
+      }
+      setTimeout(mirar, 150);
+    }
+  }
+  $('escanear').addEventListener('click', escanear);
+  $('camara-volver').addEventListener('click', function(){ history.back(); });
+  $('escribir').addEventListener('click', function(){
+    this.hidden = true;
+    $('form').hidden = false;
+    $('codigo').focus();
+  });
 
   function buscar(texto){
     ver('carga');
@@ -197,6 +304,8 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
         return abrirFicha(r);
       }
       if (r.codigo === 'clave') return sinPermiso();
+      /* Si venía de la cámara, se sale de ese paso para que "atrás" ande bien. */
+      if (history.state) history.replaceState(null, '');
       ver('inicio');
       error('error', r.mensaje);
     });
@@ -204,7 +313,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 
   /* El botón "atrás" del celular vuelve al inicio en vez de cerrar la pantalla. */
   function abrirFicha(r){
-    if (history.state !== 'ficha') history.pushState('ficha', '');
+    if (!history.state) history.pushState('ficha', ''); else history.replaceState('ficha', '');
     pintarFicha(r);
   }
   window.addEventListener('popstate', function(){ if (clave()) inicio(); else sinPermiso(); });
@@ -315,26 +424,38 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     e.preventDefault();
     var texto = $('codigo').value.trim();
     $('codigo').blur();
-    if (!texto) return error('error', 'Escribí el código que te muestra la clienta.');
+    if (!texto) return error('error', 'Escribí el código que está debajo del QR.');
     buscar(texto);
   });
 
   /* ---------- Arranque ---------- */
   function iniciar(){
     if (!clave()) return sinPermiso();
+    /* Vino de la cámara común del celular: el link del QR trae el código. */
+    var codigo = codigoDelQR(location.href.split('#')[0]);
+    if (codigo) history.replaceState(null, '', location.pathname + location.hash);
+    bajarLector().catch(function(){});
     ver('carga');
     pedir('hoy').then(function(r){
-      if (r.ok) { pintarHoy(r.clientas); return ver('inicio'); }
+      if (r.ok) {
+        pintarHoy(r.clientas);
+        return codigo ? buscar(codigo) : ver('inicio');
+      }
       if (r.codigo === 'clave') return avisar('PEDÍ EL LINK NUEVO', r.mensaje, false);
       avisar('NO SE PUDO ABRIR', r.codigo === 'red' ? r.mensaje : 'Probá de nuevo en un ratito.', true);
     });
   }
   $('reintentar').addEventListener('click', iniciar);
-  /* Si la dejó abierta en la ficha y recarga, arranca de cero. */
-  if (history.state === 'ficha') history.replaceState(null, '');
+  /* Si la dejó abierta en otro paso y recarga, arranca de cero. */
+  if (history.state) history.replaceState(null, '');
   /* Al volver a la pantalla después de un rato, la lista de hoy se pone al día. */
   document.addEventListener('visibilitychange', function(){
-    if (document.hidden || $('inicio').hidden) return;
+    if (document.hidden) {
+      /* La cámara no queda prendida con el celular guardado. */
+      if (!$('camara').hidden) history.back();
+      return;
+    }
+    if ($('inicio').hidden) return;
     pedir('hoy').then(function(r){ if (r.ok) pintarHoy(r.clientas); });
   });
   iniciar();

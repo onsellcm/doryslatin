@@ -3,7 +3,7 @@
 | Archivo | Qué es |
 | --- | --- |
 | `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: registro, ruleta, tarjeta con sus premios y check-in. |
-| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: busca un código, muestra a la clienta y marca el premio como usado. |
+| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: escanea el QR del premio, muestra a la clienta y marca el premio como usado. |
 | `cartel-qr.html` | El cartel A4 con el QR, listo para imprimir. |
 | `apps-script/Club.gs` | El código que va en el Apps Script de las reservas. |
 | `test/` | Pruebas. Se corren con `node --test`. |
@@ -96,9 +96,9 @@ Mientras diga `NO`, la página muestra "Muy pronto" y no guarda nada.
 5. Poné el ícono en la pantalla de inicio:
    - **Android (Chrome):** los tres puntitos de arriba > **Agregar a la pantalla principal**. Si pregunta, elegí **Crear acceso directo**.
    - **iPhone (Safari):** el botón de compartir > **Agregar a inicio**.
-6. Arrastrá el ícono al lado del de WhatsApp y abrilo una vez para probar.
+6. Arrastrá el ícono al lado del de WhatsApp. Abrilo, tocá **Escanear el QR** y, cuando pregunte por la cámara, tocá **Permitir**.
 
-Si la dirección queda distinta, escribí la real en `Página de Dorys` (Club Config) y ejecutá `clubInstalar` antes de copiar el link.
+Si la dirección queda distinta, escribí la real en `Página de Dorys` (Club Config), ejecutá `clubInstalar` antes de copiar el link y cambiala también en `PAGINA_DORYS`, dentro de `club-bloque.html`.
 
 **Si Dorys pierde o cambia el celular:** borrá el valor de `Clave de Dorys`, ejecutá `clubInstalar` y mandale el link nuevo. El anterior deja de servir.
 
@@ -114,7 +114,7 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 
 ## Uso de todos los días
 
-- **Cuando alguien usa un premio**, Dorys abre su ícono, escribe el código (o toca el nombre, si la clienta marcó su visita hoy) y toca **Usar este premio**. Si se equivoca, lo puede deshacer ese mismo día. También sirve el WhatsApp de la clienta en lugar del código. No hace falta abrir la hoja.
+- **Cuando alguien usa un premio**, la clienta muestra el QR de su tarjeta. Dorys abre su ícono, toca **Escanear el QR** y después **Usar este premio**. Si la clienta marcó su visita ese día, también puede tocar su nombre en la lista. Si se equivoca, lo puede deshacer ese mismo día. Si la cámara falla, puede escribir el código que está debajo del QR, o el WhatsApp de la clienta. No hace falta abrir la hoja.
 - **Para una promo**, completá `Promo: nombre`, `Promo: desde` y `Promo: hasta`. Cada persona tiene un giro por nombre de promo.
 
 ## Reglas
@@ -126,6 +126,7 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 - Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. Si se ganan sin haber venido después, se cuenta desde el día del giro. Cada check-in corre la fecha, pero no revive un cupón vencido.
 - El premio lo sortea el servidor, que también controla que cada giro se use una sola vez.
 - No borres filas de Club Cupones: ahí queda anotado quién ya giró. Si borrás una, esa persona puede girar de nuevo.
+- El QR de un premio lleva solo su código, sin datos de la clienta. Si lo escanea otra persona, no ve nada ni lo puede usar. Cada premio se usa una sola vez.
 - Un solo premio por día para cada clienta: si ya usó uno, la pantalla de Dorys no deja usar otro.
 - Una visita por día, solo con la clave del QR y entre las 8:00 y las 21:00.
 - Después de 5 cumpleaños errados, ese WhatsApp queda bloqueado 6 horas.
