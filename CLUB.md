@@ -1,0 +1,150 @@
+# Club Dorys Latin: ruleta, sellos, cashback y check-in por QR
+
+| Archivo | Qué es |
+| --- | --- |
+| `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: explicación del club, registro, ruleta, tarjeta con sellos, saldo, premios y QR, y check-in. |
+| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: escanea el QR de la clienta, descuenta su premio y su saldo, y anota lo que cobró. |
+| `cartel-qr.html` | El cartel A4 con el QR, listo para imprimir. |
+| `apps-script/Club.gs` | El código que va en el Apps Script de las reservas. |
+| `test/` | Pruebas. Se corren con `node --test`. |
+
+## Ponerlo en marcha
+
+### 1. Guardar una copia
+
+1. Abrí la hoja **Dorys López - Registro de Reservas**.
+2. **Archivo > Hacer una copia**. Si algo sale mal, tenés cómo volver.
+
+### 2. Agregar el código
+
+1. Abrí el proyecto de Apps Script que tiene el código de las reservas (`Code.gs`). El club usa la misma hoja que figura ahí en `SHEET_ID`, así que no hay que cargar nada más.
+2. Al lado de **Archivos**, tocá **+ > Secuencia de comandos** y ponele `Club`.
+3. Borrá lo que trae y pegá todo el contenido de `apps-script/Club.gs`.
+4. Abrí `Code.gs`. Agregá la línea de `club` como primera línea de `doGet` y de `doPost`, sin borrar nada. En `doPost` tiene que quedar arriba de `var lock`:
+
+   ```js
+   function doGet(e) {
+     var club = clubGet(e); if (club) return club;
+     var resultado;
+     // ...sigue lo que ya estaba...
+   }
+
+   function doPost(e) {
+     var club = clubPost(e); if (club) return club;
+     var lock = LockService.getScriptLock();
+     // ...sigue lo que ya estaba...
+   }
+   ```
+
+5. Guardá con Ctrl + S.
+
+### 3. Crear las pestañas
+
+1. Arriba, en el selector de funciones, elegí `clubInstalar` y tocá **Ejecutar**.
+2. Si Google pide permiso, aceptalo con la cuenta dueña de la hoja.
+3. En la hoja aparecen seis pestañas nuevas al final: Club Config, Club Premios, Club Clientes, Club Cupones, Club Visitas y Club Cobros.
+
+### 4. Revisar los premios
+
+La pestaña **Club Premios** ya viene cargada:
+
+| Premio | Chance | Chance en bienvenida | Chance en cumpleaños | Activo |
+| --- | --- | --- | --- | --- |
+| 5% de descuento | 50 | 50 | 0 | SI |
+| 10% de descuento | 40 | 40 | 50 | SI |
+| 15% de descuento | 0 | 0 | 30 | SI |
+| 20% de descuento | 0 | 0 | 10 | SI |
+| Servicio chico gratis | 10 | 10 | 10 | SI |
+
+`Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios que hagas en esta pestaña valen desde el próximo giro, sin publicar nada.
+
+**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (la pestaña Club Cobros, columnas, premios nuevos y el link de Dorys), y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
+
+### 5. Actualizar la versión publicada
+
+Hacelo con la cuenta de Dorys: los correos salen de la cuenta que creó la implementación, y esa es la de Dorys. Si el navegador tiene varias cuentas abiertas, usá una ventana privada y entrá solo con la suya.
+
+1. **Implementar > Administrar implementaciones**.
+2. Elegí la implementación que usa la web: su dirección empieza con `AKfycbw7orv7` y termina en `l1AwebgZ/exec`. Tocá el **lápiz**.
+3. En **Versión** elegí **Versión nueva** y tocá **Implementar**.
+
+No uses "Nueva implementación": crea otra dirección y la web seguiría usando la vieja.
+
+Enseguida hacé una reserva de prueba en la web y fijate que llegue a la pestaña `reservas`.
+
+### 6. Crear la página en systeme.io
+
+1. En systeme.io, creá una página con el mismo encabezado y pie que las demás (el bloque no trae logo ni menú), en el mismo sitio que las demás y ponele `club` como dirección, para que quede en `https://doryslatin.systeme.io/club`.
+2. Agregá un bloque de **código HTML**, igual al que usa la página de la agenda.
+3. Abrí `systeme-io/club-bloque.html`, copiá **todo** y pegalo en el bloque.
+4. Dejá la sección a todo el ancho y sin márgenes. Guardá y publicá.
+5. Entrá a `https://doryslatin.systeme.io/club`. Tiene que decir "Muy pronto".
+
+Si la dirección queda distinta, escribí la real en `Página del club` (Club Config) y ejecutá `clubInstalar` otra vez **antes** de imprimir el QR.
+
+### 7. Abrir el club
+
+1. En **Club Config**, poné `SI` en `Club abierto`.
+2. Anotate con tu número, girá la ruleta y revisá Club Clientes y Club Cupones.
+
+Mientras diga `NO`, la página muestra "Muy pronto" y no guarda nada.
+
+### 8. La pantalla de Dorys
+
+1. En systeme.io, creá una página **en blanco**, sin encabezado ni pie, con la dirección `dorys`, para que quede en `https://doryslatin.systeme.io/dorys`.
+2. Agregá un bloque de **código HTML** y pegá **todo** `systeme-io/dorys-bloque.html`. Dejá la sección a todo el ancho y sin márgenes. Guardá y publicá.
+3. En la hoja, pestaña **Club Config**, copiá el valor de `Link de Dorys` y mandáselo a Dorys por WhatsApp. Es privado: quien lo tenga ve los datos de las clientas.
+4. En el celular de Dorys, abrí ese link. Tiene que decir "Club Dorys Latin".
+5. Poné el ícono en la pantalla de inicio:
+   - **Android (Chrome):** los tres puntitos de arriba > **Agregar a la pantalla principal**. Si pregunta, elegí **Crear acceso directo**.
+   - **iPhone (Safari):** el botón de compartir > **Agregar a inicio**.
+6. Arrastrá el ícono al lado del de WhatsApp. Abrilo, tocá **Escanear el QR** y, cuando pregunte por la cámara, tocá **Permitir**.
+
+Si la dirección queda distinta, escribí la real en `Página de Dorys` (Club Config), ejecutá `clubInstalar` antes de copiar el link y cambiala también en `PAGINA_DORYS`, dentro de `club-bloque.html`.
+
+**Si Dorys pierde o cambia el celular:** borrá el valor de `Clave de Dorys`, ejecutá `clubInstalar` y mandale el link nuevo. El anterior deja de servir.
+
+## Generar e imprimir el QR
+
+1. En **Club Config**, abrí el enlace de `Cartel para imprimir`. El QR ya sale armado. El cartel se publica en GitHub Pages al fusionar el pull request, así que fusionalo antes.
+2. Escaneá el QR de la pantalla con tu celular. Tiene que abrir el club.
+3. Tocá **Imprimir el cartel**. Elegí hoja **A4**, escala **100%** y, si aparece, activá **Gráficos de fondo**.
+4. Pegalo en el mostrador, a la altura de los ojos y sin reflejos.
+5. Escanealo una vez más ya impreso.
+
+El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor de `Clave del QR`, ejecutá `clubInstalar` e imprimí el cartel nuevo. El anterior deja de servir.
+
+## Uso de todos los días
+
+- **Cada vez que cobra**, Dorys abre su ícono y toca **Escanear el QR**. La clienta muestra el QR de su tarjeta, que es siempre el mismo.
+  1. Si tiene premios, elige cuál usa o toca **No, ninguno**.
+  2. Escribe cuánto sale el servicio, sin descuentos. La pantalla resta el premio y el saldo, y muestra **Cobrale $…**. Si la clienta prefiere guardar su saldo, destilda **Usar su saldo**.
+  3. Cobra y toca **Ya le cobré**. El sello y el cashback se suman solos.
+- **Si se equivoca**, toca **Me equivoqué, deshacer** ese mismo día: vuelve todo a como estaba.
+- **Si no tiene el QR**, toca **No tiene el QR: buscarla** y escribe su WhatsApp. Si la clienta marcó su visita ese día, alcanza con tocar su nombre en la lista.
+- Los QR y códigos de premios que ya se entregaron siguen sirviendo.
+- **Para una promo**, completá `Promo: nombre`, `Promo: desde` y `Promo: hasta`. Cada persona tiene un giro por nombre de promo.
+
+## Reglas
+
+- **Cashback:** 5% de lo cobrado, ya descontados el premio y el saldo usado, redondeado a pesos enteros. El turno en que se usa un premio de la ruleta no suma cashback, pero sí sello. Los premios de la tarjeta de sellos sí suman cashback sobre lo que se paga.
+- **Sellos:** 1 por visita pagada y no más de uno por día. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
+- **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande.
+- **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
+- El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.
+- Se anotan celulares de cualquier país. Los que no son de Uruguay van con el código de país, por ejemplo +53 para Cuba.
+- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, para el primer turno. Giro y cupón vencen a los 30 días del registro.
+- Cumpleaños: un giro por año, durante todo el mes, con sus propias chances. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
+- Promo: un giro por persona, entre las fechas de la promo.
+- Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. La última visita es el último cobro; si no hubo, se cuenta desde el día en que ganó el premio. Marcar la visita con el QR del salón no corre la fecha, y un cupón vencido no revive.
+- El premio lo sortea el servidor, que también controla que cada giro se use una sola vez.
+- No borres filas de Club Cupones: ahí queda anotado quién ya giró. Si borrás una, esa persona puede girar de nuevo.
+- El QR de la clienta lleva solo un código, sin sus datos. Si lo escanea otra persona, no ve nada ni puede usar nada. Cada premio se usa una sola vez.
+- Un solo premio por día para cada clienta: si ya usó uno, la pantalla de Dorys no deja usar otro.
+- Una visita por día, solo con la clave del QR y entre las 8:00 y las 21:00.
+- Después de 5 cumpleaños errados, ese WhatsApp queda bloqueado 6 horas.
+
+## Límites
+
+- No se comprueba que el WhatsApp sea de quien lo escribe. Conviene mirar el nombre al aceptar el cupón.
+- Alguien podría guardar el link del QR y marcar una visita desde su casa en horario del salón. Por eso el check-in no da sellos ni cashback: salen solo de lo que Dorys cobra.

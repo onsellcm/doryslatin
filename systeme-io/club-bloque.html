@@ -1,0 +1,814 @@
+<!-- CLUB DORYS LATIN: copiar TODO este archivo y pegarlo en un bloque de código HTML de systeme.io -->
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+/* Mismos tamaños, márgenes y colores que la página de la agenda.
+   El logo, el menú y el pie los pone systeme.io: este bloque no los repite. */
+/* En el celular, systeme.io deja un borde blanco alrededor del bloque: se saca. */
+section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!important}
+.cl-wrap *{margin:0;padding:0;box-sizing:border-box}
+.cl-wrap{font-family:'DM Sans',sans-serif;background:#0a0a0a;color:#fff;width:100%;overflow-x:hidden}
+.cl-wrap [hidden]{display:none!important}
+/* Lugar para el encabezado del sitio, que queda fijo arriba. */
+.cl-wrap main>*,#cl-anotate,#cl-tablero,#cl-qr-caja{scroll-margin-top:110px}
+.cl-wrap :focus-visible{outline:2px solid #ff6ba8;outline-offset:2px}
+
+/* TÍTULOS */
+.cl-label{display:inline-flex;align-items:center;gap:10px;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#ff2d7a;font-weight:500;margin-bottom:18px}
+.cl-label::before{content:'—'}
+.cl-title,.cl-tit2,.cl-h2,.cl-h3{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;color:#fff}
+.cl-title{font-size:clamp(2.8rem,6vw,5rem);line-height:.92;letter-spacing:.04em;margin-bottom:20px;overflow-wrap:anywhere}
+.cl-tit2{font-size:clamp(2.2rem,4vw,3.4rem);line-height:.95;letter-spacing:.04em;margin-bottom:20px}
+.cl-title em,.cl-tit2 em{font-family:'Playfair Display',serif;font-style:italic;color:#ff2d7a;font-size:.95em}
+.cl-h2{font-size:2rem;letter-spacing:.06em;line-height:1.15;margin-bottom:6px}
+.cl-h3{font-size:1.2rem;letter-spacing:.05em;margin-bottom:10px}
+
+/* PORTADA */
+.cl-hero{padding:90px 8% 70px;position:relative;overflow:hidden;background:#111;border-bottom:1px solid rgba(255,45,122,.12)}
+.cl-hero-bg{position:absolute;bottom:-20px;right:-10px;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:clamp(80px,13vw,170px);color:rgba(255,45,122,.04);white-space:nowrap;pointer-events:none;user-select:none;letter-spacing:.05em;line-height:1}
+.cl-sub{font-size:.95rem;line-height:1.85;color:#9ca3af;max-width:560px;font-weight:300}
+.cl-hero .cl-label,.cl-hero .cl-title,.cl-hero .cl-sub{position:relative}
+
+/* CINTA */
+.cl-ticker{background:#e31463;padding:12px 0;overflow:hidden;display:flex}
+.cl-ticker-track{display:flex;white-space:nowrap;animation:cl-tick 24s linear infinite}
+.cl-ticker-track span{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:.9rem;letter-spacing:.2em;color:#fff;padding:0 32px;display:inline-flex;align-items:center}
+.cl-ticker-track span::after{content:'✦';margin-left:64px;margin-right:-32px;opacity:.7}
+@keyframes cl-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* DOS COLUMNAS: información a la izquierda, acción a la derecha.
+   El margen va en vw para que quede en línea con el título de la portada. */
+.cl-main{display:grid;grid-template-columns:1fr 1.15fr;background:#111;position:relative}
+.cl-side{padding:72px 4vw 72px 8vw;border-right:1px solid rgba(255,45,122,.1);min-width:0}
+.cl-side>p{color:#9ca3af;font-size:.88rem;line-height:1.88;font-weight:300;margin-bottom:32px}
+.cl-panel{padding:72px 8vw 72px 4vw;position:relative;min-width:0}
+.cl-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ff2d7a,#ff6ba8,#ff2d7a)}
+.cl-panel>p{color:#9ca3af;font-size:.88rem;line-height:1.7;font-weight:300;margin-bottom:30px}
+.cl-caja{background:rgba(255,45,122,.07);border:1px solid rgba(255,45,122,.2);padding:26px 28px;margin-bottom:22px}
+.cl-caja .cl-h3{color:#ff2d7a}
+.cl-caja p{color:#9ca3af;font-size:.84rem;line-height:1.78;font-weight:300}
+.cl-caja strong{color:#ffe0ee;font-weight:500}
+.cl-contacto{display:flex;flex-direction:column;gap:10px}
+.cl-contacto a{display:flex;align-items:center;gap:12px;min-height:48px;font-size:.84rem;color:#9ca3af;padding:13px 16px;border:1px solid rgba(255,255,255,.07);transition:all .3s;text-decoration:none}
+.cl-contacto a:hover{border-color:#ff2d7a;color:#fff}
+
+/* UNA SOLA COLUMNA: mensajes cortos */
+.cl-solo{padding:80px 8%;background:#0a0a0a}
+.cl-solo>p{color:#9ca3af;font-size:.95rem;line-height:1.85;font-weight:300;max-width:560px;margin-bottom:28px}
+
+/* PASOS */
+.cl-pasos-sec{background:#0a0a0a;padding:80px 8%;position:relative}
+.cl-pasos-sec::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#ff2d7a,transparent)}
+.cl-pasos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,45,122,.12);margin-top:48px}
+.cl-pasos li{background:#0a0a0a;padding:40px 28px;transition:background .3s}
+.cl-pasos li:hover{background:#1a1a1a}
+.cl-num{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:5rem;color:rgba(255,255,255,.15);line-height:1;margin-bottom:16px}
+.cl-pasos .cl-h3{letter-spacing:.04em}
+.cl-pasos p{color:#9ca3af;font-size:.82rem;line-height:1.72;font-weight:300}
+
+/* FORMULARIOS */
+.cl-form{display:grid;gap:14px}
+.cl-campo{display:grid;gap:6px;border:0;min-width:0}
+.cl-campo label,.cl-campo legend{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:#9ca3af;font-weight:500}
+.cl-campo legend{margin-bottom:6px}
+/* 16px en el celular: con menos, el iPhone hace zoom al tocar el campo */
+.cl-wrap input,.cl-wrap select{width:100%;min-height:46px;background-color:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:0;color:#fff;font:400 16px 'DM Sans',sans-serif;padding:12px 15px;appearance:none;-webkit-appearance:none;transition:border-color .3s}
+.cl-wrap input:focus,.cl-wrap select:focus{border-color:#ff2d7a}
+.cl-wrap select{color:#9ca3af;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%23ff2d7a' d='M5.5 7L0 0h11z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.cl-wrap select:valid{color:#fff}
+.cl-wrap select option{background:#1a1a1a;color:#fff}
+.cl-wrap input::placeholder{color:#737880}
+.cl-dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cl-nota{color:#9ca3af;font-size:.78rem;line-height:1.65;font-weight:300}
+.cl-error{background:rgba(255,45,122,.06);border:1px solid rgba(255,45,122,.4);color:#ffb4c8;padding:14px 18px;line-height:1.6;font-size:.88rem}
+
+/* BOTONES */
+.cl-btn{display:inline-block;min-height:48px;background:#e31463;color:#fff;border:0;padding:16px 36px;font:500 .78rem 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .3s}
+.cl-btn:hover{background:#c40f54}
+.cl-btn[disabled]{background:#4a4a4a;cursor:default}
+.cl-form .cl-btn,.cl-ruleta-pie .cl-btn{display:block;width:100%;margin-top:8px}
+.cl-link{display:block;width:100%;min-height:46px;margin-top:14px;background:none;border:1px solid rgba(255,255,255,.25);color:#9ca3af;font:500 .74rem 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:13px 16px;transition:all .3s}
+.cl-link:hover{border-color:#ff2d7a;color:#ff2d7a}
+.cl-acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-top:28px}
+.cl-acciones .cl-link{width:auto;margin:0;padding:13px 28px}
+
+/* TARJETA */
+.cl-ok{background:rgba(255,45,122,.08);border-bottom:1px solid #ff2d7a;color:#ffe0ee;padding:18px 8%;font-size:.95rem;line-height:1.7}
+.cl-cupones{list-style:none;display:grid;gap:12px}
+.cl-cupones li{background:rgba(255,45,122,.07);border:1px solid rgba(255,45,122,.2);padding:22px 24px}
+.cl-cupones b{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:1.6rem;letter-spacing:.04em;line-height:1.15;overflow-wrap:anywhere}
+.cl-cupones code{display:block;font:500 .84rem 'DM Sans',sans-serif;letter-spacing:.14em;color:#ff6ba8;margin-top:8px;text-align:center}
+/* Fondo blanco con margen: sin eso, la cámara no reconoce el QR. */
+.cl-qr{display:block;width:100%;max-width:240px;height:auto;margin:18px auto 0;background:#fff}
+.cl-cupones span{display:block;color:#9ca3af;font-size:.84rem;line-height:1.6;font-weight:300;margin-top:6px}
+.cl-ruleta{position:relative;width:min(100%,380px);margin:24px auto 24px;padding-top:12px}
+.cl-ruleta svg{display:block;width:100%;height:auto}
+.cl-disco{transform-origin:150px 150px;transform-box:view-box}
+.cl-aguja{position:absolute;top:0;left:50%;margin-left:-12px;border:12px solid transparent;border-top:24px solid #fff;border-bottom:0;z-index:1}
+.cl-ruleta-pie{max-width:380px;margin:0 auto}
+.cl-premio{text-align:center;margin-bottom:12px;line-height:1.6;color:#9ca3af}
+.cl-premio strong{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:2.4rem;line-height:1.05;color:#ff2d7a;letter-spacing:.04em}
+
+/* LO QUE SE GANA: lo mismo que después se ve en la tarjeta */
+.cl-gana-sec,.cl-tablero-sec{background:#0a0a0a;padding:72px 8%}
+.cl-gana{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.cl-gana article,.cl-cel{background:#111;border:1px solid rgba(255,45,122,.2);padding:30px 28px;min-width:0}
+.cl-dibujo{height:112px;display:flex;align-items:center;margin-bottom:20px}
+.cl-dibujo svg{height:112px;width:112px;display:block}
+.cl-dibujo .cl-sellos{width:200px;gap:8px;margin:0}
+.cl-cuenta{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:2.5rem;letter-spacing:.03em;line-height:1;color:#fff}
+.cl-cuenta span{color:#ff2d7a}
+.cl-gana .cl-h3{font-size:1.7rem;margin-bottom:8px}
+.cl-gana p,.cl-cel p{color:#b3b8c0;font-size:.92rem;line-height:1.7}
+.cl-gana p+p{margin-top:10px}
+.cl-gana strong,.cl-cel strong,.cl-letra strong{color:#fff;font-weight:500}
+.cl-letra{color:#9ca3af;font-size:.84rem;line-height:1.75;margin-top:26px;max-width:760px}
+.cl-hero .cl-acciones{position:relative}
+
+/* TABLERO DE LA CLIENTA */
+.cl-tablero{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.cl-cel .cl-h3{color:#ff2d7a;margin-bottom:6px}
+.cl-grande{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:2.6rem;line-height:1.05;letter-spacing:.03em;margin-bottom:10px}
+.cl-cel-saldo .cl-grande{font-size:4.6rem;color:#ff2d7a}
+.cl-sellos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0;list-style:none;max-width:420px}
+.cl-sellos li{aspect-ratio:1;border:2px dashed rgba(255,255,255,.28);border-radius:50%;display:grid;place-items:center;font:400 1.3rem 'Bebas Neue',Impact,sans-serif;color:#9ca3af}
+.cl-sellos li.cl-on{background:#e31463;border:2px solid #ff6ba8;color:#fff}
+.cl-sellos li.cl-regalo{border-color:#ff2d7a}
+.cl-dibujo .cl-sellos li{font-size:.95rem;border-width:1.5px}
+.cl-serie{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;margin:18px 0 12px;max-width:420px}
+.cl-serie li{border-top:4px solid rgba(255,255,255,.18);padding-top:8px;font-size:.78rem;line-height:1.35;color:#9ca3af}
+.cl-serie li.cl-ya{border-color:#ff2d7a;color:#ffb4c8}
+.cl-serie li.cl-va{border-color:#fff;color:#fff}
+.cl-cel-qr{text-align:center}
+.cl-cel .cl-cupones{margin-top:14px}
+.cl-mov{list-style:none;margin-top:12px;max-width:760px}
+.cl-mov li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.92rem;line-height:1.5;color:#d3d6db}
+.cl-mov small{display:block;color:#9ca3af;font-size:.8rem}
+.cl-mov b{font-weight:500;color:#ff6ba8;text-align:right;flex:none}
+.cl-movs{margin-top:52px}
+
+@media(min-width:961px){
+  /* Sellos y premios a la izquierda; saldo y QR a la derecha, sin huecos. */
+  .cl-tablero{grid-template-rows:auto auto 1fr}
+  .cl-tablero>:nth-child(1){grid-area:1/1/3/2}
+  .cl-tablero>:nth-child(2){grid-area:1/2/2/3}
+  .cl-tablero>:nth-child(3){grid-area:3/1/4/2}
+  .cl-tablero>:nth-child(4){grid-area:2/2/4/3}
+  .cl-wrap input,.cl-wrap select{font-size:.87rem}
+}
+@media(max-width:960px){
+  .cl-hero{padding:70px 5% 50px}
+  .cl-main{grid-template-columns:1fr}
+  /* En el celular, primero lo que hay que hacer y después la información. */
+  .cl-panel{order:-1;padding:56px 5%}
+  .cl-side,.cl-sin-ruleta .cl-side{padding:56px 5%;border-right:0;border-top:1px solid rgba(255,45,122,.1)}
+  .cl-solo,.cl-pasos-sec{padding:60px 5%}
+  .cl-pasos,.cl-gana,.cl-tablero{grid-template-columns:1fr}
+  .cl-gana-sec,.cl-tablero-sec{padding:52px 5%}
+  .cl-gana article,.cl-cel{padding:26px 22px}
+  .cl-ok{padding:18px 5%}
+  #cl-panel-ruleta .cl-side{display:none} /* la ruleta ya se explica sola */
+}
+@media(max-width:600px){
+  .cl-acciones>*{width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .cl-ticker-track{animation:none}
+}
+</style>
+
+<div class="cl-wrap" id="cl-club">
+  <header class="cl-hero">
+    <div class="cl-hero-bg" aria-hidden="true">CLUB</div>
+    <span class="cl-label">Club Dorys Latin</span>
+    <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un premio</em></h1>
+    <p class="cl-sub" id="cl-bajada">Girás la ruleta al anotarte y después, con cada visita, sumás sellos y saldo. Es gratis y no necesitás tener una cita.</p>
+    <div class="cl-acciones" id="cl-portada-botones" hidden>
+      <button class="cl-btn" type="button" data-ir="registro">Anotarme gratis</button>
+      <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
+    </div>
+    <div class="cl-acciones" id="cl-portada-qr" hidden><button class="cl-btn" type="button" id="cl-ir-qr">Mostrar mi QR</button></div>
+  </header>
+
+  <div class="cl-ticker" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span></div></div>
+
+  <main>
+    <div class="cl-solo" id="cl-cargando" role="status"><p>Cargando el club…</p></div>
+
+    <section class="cl-solo" id="cl-cerrado" hidden>
+      <h2 class="cl-tit2">MUY <em>pronto</em></h2>
+      <p>Estamos preparando el club. Mientras tanto, podés reservar tu turno.</p>
+      <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+    </section>
+
+    <section class="cl-solo" id="cl-falla" hidden>
+      <h2 class="cl-tit2">NO PUDIMOS<br><em>cargar el club</em></h2>
+      <p>Revisá tu conexión y probá de nuevo.</p>
+      <button class="cl-btn" type="button" id="cl-reintentar">Probar de nuevo</button>
+    </section>
+
+    <section class="cl-solo" id="cl-visita" hidden>
+      <h2 class="cl-tit2">¡TODO <em>listo!</em></h2>
+      <p id="cl-visita-txt"></p>
+      <button class="cl-btn" type="button" data-ir="recuperar">Ver mi tarjeta</button>
+    </section>
+
+    <section id="cl-checkin" hidden>
+      <div class="cl-main">
+        <div class="cl-side">
+          <span class="cl-label">En el salón</span>
+          <h2 class="cl-tit2">¿YA SOS<br><em>del club?</em></h2>
+          <p>Escribí el WhatsApp con el que te anotaste y queda marcada tu visita de hoy.</p>
+          <div class="cl-caja">
+            <h3 class="cl-h3">¿Es tu primera vez?</h3>
+            <p>Anotate en menos de un minuto y ganá un <strong>premio para tu primer turno</strong>.</p>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2">MARCÁ TU VISITA</h2>
+          <p>Una vez por día, cuando estás en el salón.</p>
+          <form class="cl-form" id="cl-f-checkin" novalidate>
+            <div class="cl-campo"><label for="cl-c-tel">WhatsApp</label><input id="cl-c-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
+            <p class="cl-error" role="alert" hidden></p>
+            <button class="cl-btn" type="submit">Marcar mi visita</button>
+          </form>
+          <button class="cl-link" type="button" data-ir="registro">Es mi primera vez, quiero anotarme</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cl-registro" hidden>
+      <div class="cl-gana-sec">
+        <span class="cl-label">Cómo funciona</span>
+        <h2 class="cl-tit2">TRES FORMAS<br><em>de ganar</em></h2>
+        <div class="cl-gana">
+          <article>
+            <div class="cl-dibujo" aria-hidden="true"><svg viewBox="0 0 300 300"><path d="M150 150L150 4A146 146 0 0 1 288.9 104.9Z" fill="#e31463"/><path d="M150 150L288.9 104.9A146 146 0 0 1 235.8 268.1Z" fill="#2a2a2a"/><path d="M150 150L235.8 268.1A146 146 0 0 1 64.2 268.1Z" fill="#e31463"/><path d="M150 150L64.2 268.1A146 146 0 0 1 11.1 104.9Z" fill="#2a2a2a"/><path d="M150 150L11.1 104.9A146 146 0 0 1 150 4Z" fill="#8f0d3f"/><circle cx="150" cy="150" r="145" fill="none" stroke="#ff2d7a" stroke-width="6"/><circle cx="150" cy="150" r="26" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="6"/><path d="M126 0h48l-24 46z" fill="#fff"/></svg></div>
+            <h3 class="cl-h3">Ruleta de premios</h3>
+            <p>Girás <strong>al anotarte</strong>, en el mes de tu cumpleaños y en las promos del salón. Siempre ganás: un descuento o un servicio chico gratis.</p>
+          </article>
+          <article>
+            <div class="cl-dibujo" aria-hidden="true"><ul class="cl-sellos"><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-on">✦</li><li>4</li><li>5</li><li>6</li><li>7</li><li class="cl-regalo">🎁</li></ul></div>
+            <h3 class="cl-h3">Tarjeta de sellos</h3>
+            <p>Cada visita que pagás suma un sello. Con <strong>8 sellos</strong> te regalamos un servicio chico.</p>
+            <p>Al completar <strong>3 tarjetas</strong>, ganás 25% en un servicio grande, como la micropigmentación.</p>
+          </article>
+          <article>
+            <div class="cl-dibujo" aria-hidden="true"><div class="cl-cuenta">Pagás $1.000<br><span>te vuelven $50</span></div></div>
+            <h3 class="cl-h3">Cashback del 5%</h3>
+            <p>Cashback quiere decir que te devolvemos una parte de lo que pagás. Te queda como <strong>saldo</strong> y lo usás en tu próximo servicio.</p>
+          </article>
+        </div>
+        <p class="cl-letra"><strong>Hasta cuándo valen:</strong> el premio de bienvenida, 30 días. El saldo y los demás premios, hasta el último día del mes siguiente a tu última visita paga; si volvés antes, se renuevan. Los sellos no vencen. Se usa un premio por turno, y el turno en que usás uno de la ruleta suma sello pero no saldo.</p>
+      </div>
+      <div class="cl-main" id="cl-anotate">
+        <div class="cl-side">
+          <span class="cl-label">Tu regalo</span>
+          <h2 class="cl-tit2">GIRÁ LA RULETA<br><em>y ganá siempre</em></h2>
+          <p>Completá el formulario y girá en el momento. Te llevás un premio para tu primer turno.</p>
+          <div class="cl-caja">
+            <h3 class="cl-h3">Cómo se usa</h3>
+            <p>Al anotarte te queda <strong>tu tarjeta con un QR</strong>. El día de tu cita, mostráselo a Dorys desde tu celular: ahí ve tus premios, tus sellos y tu saldo.</p>
+          </div>
+          <div class="cl-contacto">
+            <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
+            <a href="https://doryslatin.systeme.io/agenda">📅 Agendar mi cita</a>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2">ANOTATE EN EL CLUB</h2>
+          <p>Con estos datos te guardamos los premios, los sellos y el saldo.</p>
+          <form class="cl-form" id="cl-f-registro" novalidate>
+            <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Tu nombre"></div>
+            <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
+            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
+            <div class="cl-campo"><label for="cl-r-email">Correo (opcional)</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com"></div>
+            <p class="cl-error" role="alert" hidden></p>
+            <button class="cl-btn" type="submit">Quiero mi giro ✦</button>
+            <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus premios. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
+          </form>
+          <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
+        </div>
+      </div>
+      <div class="cl-pasos-sec">
+        <span class="cl-label">¿Cuándo se gira?</span>
+        <h2 class="cl-tit2">TU GIRO EN<br><em>3 momentos</em></h2>
+        <ol class="cl-pasos">
+          <li><div class="cl-num" aria-hidden="true">01</div><h3 class="cl-h3">Al anotarte</h3><p>Siempre ganás: es un premio para tu primer turno.</p></li>
+          <li><div class="cl-num" aria-hidden="true">02</div><h3 class="cl-h3">En tu cumpleaños</h3><p>Tenés todo el mes de tu cumple para girar, con premios más grandes.</p></li>
+          <li><div class="cl-num" aria-hidden="true">03</div><h3 class="cl-h3">En las promos</h3><p>Cuando el salón tenga una, la ves en esta página.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="cl-recuperar" hidden>
+      <div class="cl-main">
+        <div class="cl-side">
+          <span class="cl-label">Tu tarjeta</span>
+          <h2 class="cl-tit2">TODO EN<br><em>un solo lugar</em></h2>
+          <p>En tu tarjeta ves tus sellos, tu saldo, tus premios y el QR para mostrarle a Dorys.</p>
+          <div class="cl-contacto">
+            <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
+            <a href="https://doryslatin.systeme.io/agenda">📅 Agendar mi cita</a>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2">ENTRÁ A TU TARJETA</h2>
+          <p>Usá el WhatsApp y el cumpleaños con los que te anotaste.</p>
+          <form class="cl-form" id="cl-f-recuperar" novalidate>
+            <div class="cl-campo"><label for="cl-e-tel">WhatsApp</label><input id="cl-e-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
+            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
+            <p class="cl-error" role="alert" hidden></p>
+            <button class="cl-btn" type="submit">Ver mi tarjeta</button>
+          </form>
+          <button class="cl-link" type="button" data-ir="registro">Todavía no estoy, quiero anotarme</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cl-tarjeta" hidden>
+      <p class="cl-ok" id="cl-aviso" role="status" hidden></p>
+      <div class="cl-main" id="cl-panel-ruleta" hidden>
+        <div class="cl-side">
+          <span class="cl-label">Ruleta de premios</span>
+          <h2 class="cl-tit2">TENÉS UN<br><em>giro para usar</em></h2>
+          <p>Siempre ganás. El premio queda guardado en tu tarjeta, que está más abajo, junto con tus sellos y tu saldo.</p>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2" id="cl-giro-titulo"></h2>
+          <div class="cl-ruleta"><div class="cl-aguja"></div><svg viewBox="0 0 300 300" aria-hidden="true"><g class="cl-disco" id="cl-disco"></g><circle cx="150" cy="150" r="20" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="3"/></svg></div>
+          <div class="cl-ruleta-pie">
+            <div class="cl-premio" id="cl-premio" role="status"></div>
+            <p class="cl-error" id="cl-giro-error" role="alert" hidden></p>
+            <button class="cl-btn" type="button" id="cl-girar">Girar la ruleta</button>
+          </div>
+        </div>
+      </div>
+      <div class="cl-tablero-sec" id="cl-tablero">
+        <div class="cl-tablero">
+          <div class="cl-cel">
+            <h2 class="cl-h3">Tarjeta de sellos</h2>
+            <div class="cl-grande" id="cl-sellos-titulo"></div>
+            <p id="cl-sellos-txt"></p>
+            <ul class="cl-sellos" id="cl-sellos"></ul>
+            <ul class="cl-serie" id="cl-serie"></ul>
+            <p id="cl-serie-txt"></p>
+          </div>
+          <div class="cl-cel cl-cel-saldo">
+            <h2 class="cl-h3">Tu saldo (cashback)</h2>
+            <div class="cl-grande" id="cl-saldo"></div>
+            <p id="cl-saldo-txt"></p>
+          </div>
+          <div class="cl-cel">
+            <h2 class="cl-h3">Tus premios</h2>
+            <p id="cl-cupones-txt"></p>
+            <ul class="cl-cupones" id="cl-cupones"></ul>
+          </div>
+          <div class="cl-cel cl-cel-qr" id="cl-qr-caja">
+            <h2 class="cl-h3">Tu QR</h2>
+            <p>Mostráselo a Dorys el día de tu cita, antes de pagar. Es siempre el mismo.</p>
+            <div id="cl-qr"></div>
+          </div>
+        </div>
+        <div class="cl-acciones">
+          <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+          <button class="cl-link" type="button" id="cl-salir">¿No sos vos? Cambiar de clienta</button>
+        </div>
+        <div class="cl-movs" id="cl-movs" hidden>
+          <h2 class="cl-h2">MOVIMIENTOS</h2>
+          <ul class="cl-mov" id="cl-mov"></ul>
+        </div>
+        <p class="cl-letra"><strong>Para tener en cuenta:</strong> el sello y el saldo se suman cuando pagás. Se usa un premio por turno, y el turno en que usás uno de la ruleta suma sello pero no saldo. El saldo sí se puede usar junto con un premio.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  /* QR Code Generator for JavaScript, (c) 2009 Kazuhiko Arase, licencia MIT. */
+  var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"\u2588\u2588":"\u2588","\u2588 ":"\u2580"," \u2588":"\u2584","  ":" "},l={"\u2588\u2588":"\u2580","\u2588 ":"\u2580"," \u2588":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="\u2588",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="\u2588",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("\u2580"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("\u2588\u2588"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("\u53cb");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+
+  /* La misma dirección que usan las reservas de la web. */
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw7orv73Nm1NXMI9ZH27XfhDQs7OnGatXsi_TNUbX4ru_dM-vF5cdc9vCqHl1AwebgZ/exec';
+  /* Lo que abre el QR de la clienta: la pantalla de Dorys. */
+  var PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
+  var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+  var VISTAS = ['cargando','cerrado','falla','checkin','visita','registro','recuperar','tarjeta'];
+  var claveQR = new URLSearchParams(location.search).get('k') || '';
+  var telefono = '';   // se recuerda al pasar de un formulario a otro
+  var tarjeta = null;
+  var dibujada = '', sectores = 0;
+
+  function $(id){ return document.getElementById('cl-' + id); }
+
+  /* systeme.io puede ejecutar el bloque más de una vez: se arranca una sola. */
+  if ($('club').getAttribute('data-listo')) return;
+  $('club').setAttribute('data-listo', '1');
+
+  var PORTADA = {titulo: $('titulo').innerHTML, bajada: $('bajada').textContent};
+
+  /* Al cambiar de pantalla por un toque, se sube al comienzo de la nueva.
+     En la primera carga no, para que se vea la portada. */
+  var tocada = false;
+  $('club').addEventListener('click', function(){ tocada = true; }, true);
+  $('club').addEventListener('submit', function(){ tocada = true; }, true);
+
+  function ver(vista){
+    /* Fuera de la tarjeta no puede quedar el nombre de quien entró antes. */
+    if (vista !== 'tarjeta' && vista !== 'cargando') {
+      $('titulo').innerHTML = PORTADA.titulo;
+      $('bajada').textContent = PORTADA.bajada;
+    }
+    VISTAS.forEach(function(v){ $(v).hidden = v !== vista; });
+    $('portada-botones').hidden = vista !== 'registro';
+    $('portada-qr').hidden = vista !== 'tarjeta' || !tarjeta.qr;
+    var form = $('f-' + vista);
+    if (form && telefono) form.elements.whatsapp.value = telefono;
+    if (tocada && vista !== 'cargando') $(vista === 'registro' ? 'anotate' : vista).scrollIntoView();
+  }
+
+  /* El token queda en el teléfono para no pedir los datos cada vez.
+     Si el navegador no deja guardar, funciona igual y los vuelve a pedir. */
+  function token(valor){
+    try {
+      if (valor === undefined) return localStorage.getItem('clubDorys') || '';
+      if (valor) localStorage.setItem('clubDorys', valor); else localStorage.removeItem('clubDorys');
+    } catch(e){}
+    return valor || '';
+  }
+
+  function pedir(datos){
+    /* Sin este corte, con mala señal la espera podría no terminar nunca. */
+    var corte = window.AbortController ? new AbortController() : null;
+    if (corte) setTimeout(function(){ corte.abort(); }, 40000);
+    return fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      signal: corte ? corte.signal : undefined,
+      headers: {'Content-Type': 'text/plain;charset=utf-8'}, // evita el preflight de CORS
+      body: JSON.stringify(datos)
+    }).then(function(r){ return r.json(); }).catch(function(){
+      return {ok:false, codigo:'red', mensaje:'No pudimos conectarnos. Revisá tu internet y probá de nuevo.'};
+    });
+  }
+
+  function mostrarError(el, texto){ el.textContent = texto || ''; el.hidden = !texto; }
+
+  function abrirFormulario(vista, mensaje){
+    ver(vista);
+    mostrarError($('f-' + vista).querySelector('.cl-error'), mensaje);
+  }
+
+  /* ---------- Tarjeta ---------- */
+  function fechaCorta(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+  function plata(n){ return '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.'); }
+  function crear(tipo, texto, clase){
+    var e = document.createElement(tipo);
+    if (texto) e.textContent = texto;
+    if (clase) e.className = clase;
+    return e;
+  }
+
+  /* El QR se arma acá, sin mandar el código a ningún otro sitio. Lleva solo un
+     código: los datos los ve nada más quien entra con el link de Dorys. */
+  function dibujarQR(codigo){
+    var qr = qrcode(0, 'M');
+    qr.addData(PAGINA_DORYS + '?c=' + codigo);
+    qr.make();
+    var NS = 'http://www.w3.org/2000/svg', n = qr.getModuleCount(), trazo = '';
+    for (var f = 0; f < n; f++) for (var c = 0; c < n; c++) {
+      if (qr.isDark(f, c)) trazo += 'M' + (c + 4) + ' ' + (f + 4) + 'h1v1h-1z';
+    }
+    var svg = document.createElementNS(NS, 'svg'), camino = document.createElementNS(NS, 'path');
+    svg.setAttribute('viewBox', '0 0 ' + (n + 8) + ' ' + (n + 8));
+    svg.setAttribute('class', 'cl-qr');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Tu QR del club');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    camino.setAttribute('d', trazo);
+    camino.setAttribute('fill', '#000');
+    svg.appendChild(camino);
+    return svg;
+  }
+
+  function pintarCuenta(){
+    var c = tarjeta.cuenta, faltan = c.porTarjeta - c.sellos, ul = $('sellos'), serie = $('serie');
+    $('sellos-titulo').textContent = c.sellos + ' de ' + c.porTarjeta + ' sellos';
+    $('sellos-txt').textContent = !c.sellos && c.tarjeta === 1
+      ? 'Cada visita que pagás suma un sello. Al llegar a ' + c.porTarjeta + ', te regalamos un servicio chico.'
+      : (faltan === 1 ? 'Te falta 1 sello' : 'Te faltan ' + faltan + ' sellos') + ' para tu servicio chico gratis.';
+    ul.textContent = '';
+    for (var i = 1; i <= c.porTarjeta; i++) {
+      ul.appendChild(crear('li', i <= c.sellos ? '✦' : i === c.porTarjeta ? '🎁' : String(i), i <= c.sellos ? 'cl-on' : i === c.porTarjeta ? 'cl-regalo' : ''));
+    }
+    ul.setAttribute('aria-hidden', 'true'); // lo mismo ya está dicho en el título
+    serie.textContent = '';
+    for (var t = 1; t <= c.tarjetas; t++) {
+      serie.appendChild(crear('li', 'Tarjeta ' + t + (t < c.tarjeta ? ' completa' : t === c.tarjeta ? ' en curso' : ''), t < c.tarjeta ? 'cl-ya' : t === c.tarjeta ? 'cl-va' : ''));
+    }
+    $('serie-txt').textContent = c.tarjeta === c.tarjetas
+      ? 'Es la última: al completarla ganás además 25% en un servicio grande.'
+      : 'Al completar las ' + c.tarjetas + ' tarjetas ganás 25% en un servicio grande, como la micropigmentación. Los sellos no vencen.';
+
+    $('saldo').textContent = plata(c.saldo);
+    $('saldo-txt').textContent = c.saldo
+      ? 'Es para tu próximo servicio y vale hasta el ' + fechaCorta(c.vence) + '. Si venís antes, se renueva.'
+      : 'Te devolvemos el ' + c.cashback + '% de cada servicio que pagás, para usar en el próximo. Por ejemplo, si pagás $1.000, te quedan ' + plata(10 * c.cashback) + '.';
+
+    $('qr-caja').hidden = !tarjeta.qr;
+    $('qr').textContent = '';
+    if (tarjeta.qr) $('qr').appendChild(dibujarQR(tarjeta.qr));
+
+    var mov = $('mov');
+    mov.textContent = '';
+    tarjeta.movimientos.forEach(function(m){
+      var li = crear('li'), que = crear('span', {
+        visita: 'Visita paga', uso: 'Usaste tu saldo', vencio: 'Se venció tu saldo', tarjeta: 'Completaste una tarjeta de sellos'
+      }[m.tipo]);
+      if (m.tipo === 'visita' && m.premio) que.textContent = 'Visita con premio: ' + m.premio;
+      que.appendChild(crear('small', fechaCorta(m.fecha)));
+      var suma = [];
+      if (m.saldo) suma.push((m.saldo > 0 ? '+' : '−') + plata(Math.abs(m.saldo)));
+      if (m.sello) suma.push('+1 sello');
+      if (m.tipo === 'tarjeta') suma.push('🎁');
+      li.append(que, crear('b', suma.join(' · ')));
+      mov.appendChild(li);
+    });
+    $('movs').hidden = !tarjeta.movimientos.length;
+  }
+
+  function pintarCupones(){
+    var ul = $('cupones');
+    ul.textContent = '';
+    tarjeta.cupones.forEach(function(r){
+      var li = crear('li');
+      li.append(crear('b', r.premio),
+        crear('span', (r.bienvenida ? 'Para tu primer turno. ' : r.ruleta === false ? 'Por tus sellos. ' : '') + 'Vale hasta el ' + fechaCorta(r.vence) + '. Código ' + r.codigo));
+      ul.appendChild(li);
+    });
+    $('cupones-txt').textContent = tarjeta.cupones.length
+      ? 'Elegí cuál usar el día de tu cita: es uno por turno.'
+      : tarjeta.giros.length ? 'Girá la ruleta y tu premio aparece acá.'
+      : 'Por ahora no tenés premios. Los ganás con la ruleta, en tu cumpleaños y en las promos, y al completar tu tarjeta de sellos.';
+  }
+
+  function pintarRuleta(){
+    var giro = tarjeta.giros[0];
+    $('panel-ruleta').hidden = !giro;
+    if (!giro) return;
+    $('giro-titulo').textContent = giro.titulo;
+    $('premio').textContent = '';
+    mostrarError($('giro-error'), '');
+    $('girar').textContent = 'Girar la ruleta';
+    $('girar').disabled = false;
+    dibujarDisco(giro.ruleta);
+  }
+
+  function dibujarDisco(ruleta){
+    /* Con pocos premios se repiten, para que parezca una ruleta. */
+    var premios = ruleta;
+    while (premios.length < 5) premios = premios.concat(ruleta);
+    dibujada = ruleta.join('|');
+    sectores = premios.length;
+    var NS = 'http://www.w3.org/2000/svg', g = $('disco'), n = premios.length, paso = 360 / n;
+    var colores = ['#e31463', '#1a1a1a', '#8f0d3f'];
+    function nodo(tipo, atributos){
+      var e = document.createElementNS(NS, tipo);
+      Object.keys(atributos).forEach(function(k){ e.setAttribute(k, atributos[k]); });
+      return e;
+    }
+    function punto(grados){
+      var r = (grados - 90) * Math.PI / 180;
+      return (150 + 146 * Math.cos(r)).toFixed(2) + ' ' + (150 + 146 * Math.sin(r)).toFixed(2);
+    }
+    g.textContent = '';
+    g.style.transition = 'none';
+    g.style.transform = 'rotate(0deg)';
+    premios.forEach(function(nombre, i){
+      var color = colores[i % 2 === 0 ? (i === n - 1 && n > 2 ? 2 : 0) : 1];
+      g.appendChild(nodo('path', {
+        d: 'M150 150L' + punto(i * paso) + 'A146 146 0 ' + (paso > 180 ? 1 : 0) + ' 1 ' + punto((i + 1) * paso) + 'Z',
+        fill: color, stroke: '#ff2d7a', 'stroke-width': 1.5
+      }));
+      /* El texto va a lo largo del radio, en hasta tres renglones. */
+      var lineas = [''];
+      nombre.split(' ').forEach(function(p){
+        var u = lineas.length - 1;
+        if (lineas[u] && (lineas[u] + ' ' + p).length > 16) lineas.push(p);
+        else lineas[u] = (lineas[u] + ' ' + p).trim();
+      });
+      if (lineas.length > 3) { lineas = lineas.slice(0, 3); lineas[2] += '…'; }
+      var t = nodo('text', {
+        fill: '#fff', 'font-size': n > 8 ? 10 : 12.5, 'font-family': "'DM Sans',sans-serif", 'font-weight': 500,
+        'text-anchor': 'middle', transform: 'rotate(' + ((i + .5) * paso - 90) + ' 150 150) translate(236 150)'
+      });
+      lineas.forEach(function(l, j){
+        var ts = nodo('tspan', {x: 0, y: (j - (lineas.length - 1) / 2) * 13.5 + 4});
+        ts.textContent = l;
+        t.appendChild(ts);
+      });
+      g.appendChild(t);
+    });
+  }
+
+  /* Si la página se actualizó antes que el Apps Script, falta la cuenta. */
+  function completar(r){
+    r.cuenta = r.cuenta || {saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, tarjetas: 3, cashback: 5};
+    r.movimientos = r.movimientos || [];
+    return r;
+  }
+
+  function mostrarTarjeta(r, aviso){
+    tarjeta = completar(r);
+    token(r.token);
+    $('titulo').textContent = 'HOLA, ' + r.nombre.toUpperCase();
+    $('bajada').textContent = 'Esta es tu tarjeta del club: tus sellos, tu saldo y tus premios.';
+    $('aviso').textContent = aviso || '';
+    $('aviso').hidden = !aviso;
+    pintarRuleta();
+    pintarCuenta();
+    pintarCupones();
+    ver('tarjeta');
+  }
+
+  function textoVisita(r){
+    return r.yaMarcada ? 'Tu visita de hoy ya estaba marcada.' : '¡Visita marcada! Dorys te suma el sello y el saldo cuando pagás.';
+  }
+
+  /* La rueda arranca apenas se toca el botón y sigue girando pareja mientras
+     el servidor sortea. Después frena justo en el premio que salió. */
+  var VUELTA = 900; // milisegundos por vuelta mientras espera
+  var giroLibre = null;
+
+  function sinAnimacion(){
+    return !$('disco').animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function empezarAGirar(){
+    var disco = $('disco');
+    disco.style.transition = 'none';
+    disco.style.transform = 'rotate(0deg)';
+    if (sinAnimacion()) return;
+    giroLibre = disco.animate([{transform: 'rotate(0deg)'}, {transform: 'rotate(360deg)'}], {duration: VUELTA, iterations: Infinity});
+  }
+  /* Deja la rueda quieta donde está y devuelve en qué ángulo quedó. */
+  function soltar(){
+    if (!giroLibre) return 0;
+    var angulo = ((giroLibre.currentTime || 0) % VUELTA) / VUELTA * 360;
+    $('disco').style.transform = 'rotate(' + angulo + 'deg)';
+    giroLibre.cancel();
+    giroLibre = null;
+    return angulo;
+  }
+  function frenarEn(indice, alTerminar){
+    var disco = $('disco'), destino = 360 - (indice + .5) * 360 / sectores;
+    var girando = !!giroLibre, desde = soltar();
+    if (!girando) { disco.style.transform = 'rotate(' + destino + 'deg)'; alTerminar(); return; }
+    var recorrido = 360 + (destino - desde + 360) % 360;
+    /* La curva arranca 3 veces más rápido que su promedio: con esta duración
+       empieza a la misma velocidad que traía y no se nota el cambio. */
+    var duracion = 3 * recorrido / (360 / VUELTA);
+    var freno = disco.animate(
+      [{transform: 'rotate(' + desde + 'deg)'}, {transform: 'rotate(' + (desde + recorrido) + 'deg)'}],
+      {duration: duracion, easing: 'cubic-bezier(.2,.6,.3,1)'}
+    );
+    disco.style.transform = 'rotate(' + destino + 'deg)';
+    freno.onfinish = alTerminar;
+  }
+
+  $('girar').addEventListener('click', function(){
+    var boton = this;
+    if (boton.disabled) return;
+    if (!tarjeta.giros.length) return $('tablero').scrollIntoView();
+    if (tarjeta.girada) { tarjeta.girada = false; pintarRuleta(); return; }
+    boton.disabled = true;
+    boton.textContent = 'Girando…';
+    mostrarError($('giro-error'), '');
+    empezarAGirar();
+    pedir({action:'club_girar', token: token() || tarjeta.token, giro: tarjeta.giros[0].clave}).then(function(r){
+      if (!r.ok) {
+        soltar();
+        /* Si el giro anterior llegó pero se cortó la respuesta, el premio ya
+           está guardado: se muestra en la tarjeta. */
+        if (r.codigo === 'sin_giro') return cargarTarjeta('Ese giro ya se había usado. Acá están tus premios.');
+        mostrarError($('giro-error'), r.codigo === 'red' ? 'Se cortó la conexión. No perdés el giro: tocá de nuevo y, si ya había salido un premio, te lo mostramos.' : r.mensaje);
+        boton.textContent = 'Probar de nuevo';
+        boton.disabled = false;
+        return;
+      }
+      /* Si Dorys cambió los premios recién, se redibuja con los del sorteo. */
+      if (r.ruleta.join('|') !== dibujada) dibujarDisco(r.ruleta);
+      frenarEn(r.indice, function(){
+        tarjeta = completar(r);
+        var fuerte = document.createElement('strong');
+        fuerte.textContent = r.premio;
+        $('premio').textContent = '¡Ganaste!';
+        $('premio').append(fuerte);
+        pintarCupones();
+        if (r.giros.length) {
+          tarjeta.girada = true;
+          boton.textContent = 'Tenés otro giro';
+          boton.disabled = false;
+        } else {
+          boton.textContent = 'Ver mi tarjeta';
+          boton.disabled = false;
+        }
+      });
+    });
+  });
+
+  /* ---------- Formularios ---------- */
+  document.querySelectorAll('#cl-club select[name=dia]').forEach(function(s){
+    s.add(new Option('Día', ''));
+    for (var d = 1; d <= 31; d++) s.add(new Option(d, d));
+  });
+  document.querySelectorAll('#cl-club select[name=mes]').forEach(function(s){
+    s.add(new Option('Mes', ''));
+    MESES.forEach(function(m, i){ s.add(new Option(m, i + 1)); });
+  });
+
+  function alEnviar(vista, accion, exito){
+    var form = $('f-' + vista), boton = form.querySelector('.cl-btn'), error = form.querySelector('.cl-error');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      if (boton.disabled) return;
+      var datos = {action: accion};
+      new FormData(form).forEach(function(v, k){ datos[k] = v; });
+      if (vista === 'checkin') datos.k = claveQR;
+      telefono = datos.whatsapp;
+      var texto = boton.textContent;
+      boton.disabled = true;
+      boton.textContent = 'Un momento…';
+      mostrarError(error, '');
+      pedir(datos).then(function(r){
+        boton.disabled = false;
+        boton.textContent = texto;
+        if (r.ok) return exito(r);
+        if (r.codigo === 'cerrado') return ver('cerrado');
+        if (r.codigo === 'no_registrada') return abrirFormulario('registro', r.mensaje);
+        mostrarError(error, r.mensaje);
+      });
+    });
+  }
+
+  function alEntrar(r){
+    var aviso = r.nueva ? '¡Te damos la bienvenida! Girá la ruleta y ganá el premio para tu primer turno.'
+      : r.yaEstaba ? 'Ya estabas en el club, así que te mostramos tu tarjeta.' : '';
+    /* Se anotó desde el QR del salón: de paso queda marcada la visita. */
+    if (!claveQR) return mostrarTarjeta(r, aviso);
+    token(r.token);
+    ver('cargando');
+    pedir({action:'club_checkin', k: claveQR, token: r.token}).then(function(c){
+      if (c.ok) mostrarTarjeta(c, (aviso + ' ' + textoVisita(c)).trim());
+      else mostrarTarjeta(r, (aviso + ' ' + c.mensaje).trim());
+    });
+  }
+
+  alEnviar('registro', 'club_registro', alEntrar);
+  alEnviar('recuperar', 'club_recuperar', alEntrar);
+  alEnviar('checkin', 'club_checkin', function(r){
+    $('visita-txt').textContent = textoVisita(r);
+    ver('visita');
+  });
+
+  document.querySelectorAll('#cl-club [data-ir]').forEach(function(b){
+    b.addEventListener('click', function(){ abrirFormulario(b.getAttribute('data-ir'), ''); });
+  });
+  $('ir-qr').addEventListener('click', function(){ $('qr-caja').scrollIntoView(); });
+  $('salir').addEventListener('click', function(){ token(''); claveQR = ''; telefono = ''; abrirFormulario('recuperar', ''); });
+  $('reintentar').addEventListener('click', iniciar);
+
+  /* ---------- Arranque ---------- */
+  function cargarTarjeta(aviso){
+    var guardado = token();
+    if (!guardado) return ver(claveQR ? 'checkin' : 'registro');
+    ver('cargando');
+    pedir(claveQR ? {action:'club_checkin', k: claveQR, token: guardado} : {action:'club_tarjeta', token: guardado}).then(function(r){
+      if (r.ok) return mostrarTarjeta(r, aviso || (claveQR ? textoVisita(r) : ''));
+      if (r.codigo === 'token') { token(''); return ver(claveQR ? 'checkin' : 'recuperar'); }
+      if (r.codigo === 'qr' || r.codigo === 'horario') {
+        /* La tarjeta se puede ver igual; solo se avisa que no se marcó la visita. */
+        return pedir({action:'club_tarjeta', token: guardado}).then(function(t){
+          if (t.ok) mostrarTarjeta(t, r.mensaje); else ver('falla');
+        });
+      }
+      ver(r.codigo === 'cerrado' ? 'cerrado' : 'falla');
+    });
+  }
+
+  /* Antes de mostrar un formulario se pregunta si el club ya está instalado y
+     abierto. Así nunca se mandan datos a un Apps Script que no los entiende. */
+  function iniciar(){
+    ver('cargando');
+    fetch(APPS_SCRIPT_URL + '?action=club_estado')
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var r = {};
+        try { r = JSON.parse(t); } catch(e){}
+        if (r.club && r.abierto) cargarTarjeta(); else ver('cerrado');
+      })
+      .catch(function(){ ver('falla'); });
+  }
+  iniciar();
+})();
+</script>
+<!-- FIN DEL BLOQUE DEL CLUB -->
