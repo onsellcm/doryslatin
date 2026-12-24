@@ -1,162 +1,278 @@
 <!-- CLUB DORYS LATIN: copiar TODO este archivo y pegarlo en un bloque de código HTML de systeme.io -->
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
 <style>
+/* Mismos tamaños, márgenes y colores que la página de la agenda.
+   El logo, el menú y el pie los pone systeme.io: este bloque no los repite. */
 .cl-wrap *{margin:0;padding:0;box-sizing:border-box}
-.cl-wrap{font-family:'DM Sans',sans-serif;background:#0a0a0a;color:#fff;width:100%;min-height:100vh;overflow-x:hidden}
+.cl-wrap{font-family:'DM Sans',sans-serif;background:#0a0a0a;color:#fff;width:100%;overflow-x:hidden}
 .cl-wrap [hidden]{display:none!important}
-.cl-top{padding:20px 6%;border-bottom:1px solid rgba(255,45,122,.15)}
-.cl-logo{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:1.8rem;letter-spacing:.06em;color:#fff;text-decoration:none}
-.cl-logo span{color:#ff2d7a}
-.cl-hero{padding:56px 6% 44px;background:#111;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,45,122,.12)}
-.cl-hero-bg{position:absolute;bottom:-20px;right:-10px;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:clamp(80px,13vw,170px);color:rgba(255,45,122,.05);line-height:1;pointer-events:none}
-.cl-in{max-width:560px;margin:0 auto;position:relative}
-.cl-label{display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#ff2d7a;font-weight:500;margin-bottom:14px}
-.cl-title{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:clamp(2.7rem,11vw,4.4rem);line-height:.95;letter-spacing:.03em;margin-bottom:16px}
-.cl-title em,.cl-h2 em{font-family:'Playfair Display',serif;font-style:italic;color:#ff2d7a;font-size:.92em}
-.cl-sub{color:#9ca3af;line-height:1.75;font-size:.98rem}
-.cl-body{padding:36px 6% 72px}
-.cl-lista{list-style:none;display:grid;gap:1px;background:rgba(255,45,122,.14);margin-bottom:36px}
-.cl-lista li{background:#0a0a0a;padding:16px 4px;color:#9ca3af;line-height:1.6;font-size:.94rem}
-.cl-lista strong{display:block;color:#fff;font-weight:500}
-.cl-panel{background:#111;border:1px solid rgba(255,45,122,.2);border-top:3px solid #ff2d7a;padding:28px 22px;margin-bottom:22px}
-.cl-h2{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:2rem;letter-spacing:.04em;line-height:1.05;margin-bottom:8px}
-.cl-panel>p{color:#9ca3af;line-height:1.65;font-size:.92rem;margin-bottom:20px}
-.cl-form{display:grid;gap:16px}
-.cl-campo{display:grid;gap:7px;border:0;min-width:0}
-.cl-campo label,.cl-campo legend{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#9ca3af;font-weight:500}
-.cl-campo legend{margin-bottom:7px}
-/* 16px como mínimo: con menos, el iPhone hace zoom al tocar el campo */
-.cl-wrap input,.cl-wrap select{width:100%;min-height:50px;background-color:#1a1a1a;border:1px solid rgba(255,255,255,.22);border-radius:0;color:#fff;font:400 16px 'DM Sans',sans-serif;padding:12px 14px;appearance:none;-webkit-appearance:none}
-.cl-wrap select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%23ff2d7a' d='M5.5 7L0 0h11z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:32px}
-.cl-wrap input::placeholder{color:#7d828c}
 .cl-wrap :focus-visible{outline:2px solid #ff6ba8;outline-offset:2px}
-.cl-dos{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
-.cl-btn{display:block;width:100%;min-height:54px;background:#e31463;color:#fff;border:0;padding:16px;font:500 .86rem 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .3s}
+
+/* TÍTULOS */
+.cl-label{display:inline-flex;align-items:center;gap:10px;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#ff2d7a;font-weight:500;margin-bottom:18px}
+.cl-label::before{content:'—'}
+.cl-title,.cl-tit2,.cl-h2,.cl-h3{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;color:#fff}
+.cl-title{font-size:clamp(2.8rem,6vw,5rem);line-height:.92;letter-spacing:.04em;margin-bottom:20px;overflow-wrap:anywhere}
+.cl-tit2{font-size:clamp(2.2rem,4vw,3.4rem);line-height:.95;letter-spacing:.04em;margin-bottom:20px}
+.cl-title em,.cl-tit2 em{font-family:'Playfair Display',serif;font-style:italic;color:#ff2d7a;font-size:.95em}
+.cl-h2{font-size:2rem;letter-spacing:.06em;line-height:1.15;margin-bottom:6px}
+.cl-h3{font-size:1.2rem;letter-spacing:.05em;margin-bottom:10px}
+
+/* PORTADA */
+.cl-hero{padding:90px 8% 70px;position:relative;overflow:hidden;background:#111;border-bottom:1px solid rgba(255,45,122,.12)}
+.cl-hero-bg{position:absolute;bottom:-20px;right:-10px;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:clamp(80px,13vw,170px);color:rgba(255,45,122,.04);white-space:nowrap;pointer-events:none;user-select:none;letter-spacing:.05em;line-height:1}
+.cl-sub{font-size:.95rem;line-height:1.85;color:#9ca3af;max-width:560px;font-weight:300}
+.cl-hero .cl-label,.cl-hero .cl-title,.cl-hero .cl-sub{position:relative}
+
+/* CINTA */
+.cl-ticker{background:#e31463;padding:12px 0;overflow:hidden;display:flex}
+.cl-ticker-track{display:flex;white-space:nowrap;animation:cl-tick 24s linear infinite}
+.cl-ticker-track span{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:.9rem;letter-spacing:.2em;color:#fff;padding:0 32px;display:inline-flex;align-items:center}
+.cl-ticker-track span::after{content:'✦';margin-left:64px;margin-right:-32px;opacity:.7}
+@keyframes cl-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* DOS COLUMNAS: información a la izquierda, acción a la derecha */
+.cl-main{display:grid;grid-template-columns:1fr 1.15fr;background:#111;position:relative}
+.cl-side{padding:72px 5% 72px 8%;margin:0;border-right:1px solid rgba(255,45,122,.1);min-width:0}
+/* El 8% y el 5% se miden sobre todo el ancho, como en la agenda. */
+.cl-side>p{color:#9ca3af;font-size:.88rem;line-height:1.88;font-weight:300;margin-bottom:32px}
+.cl-panel{padding:72px 5%;position:relative;min-width:0}
+.cl-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ff2d7a,#ff6ba8,#ff2d7a)}
+.cl-panel>p{color:#9ca3af;font-size:.88rem;line-height:1.7;font-weight:300;margin-bottom:30px}
+.cl-caja{background:rgba(255,45,122,.07);border:1px solid rgba(255,45,122,.2);padding:26px 28px;margin-bottom:22px}
+.cl-caja .cl-h3{color:#ff2d7a}
+.cl-caja p{color:#9ca3af;font-size:.84rem;line-height:1.78;font-weight:300}
+.cl-caja strong{color:#ffe0ee;font-weight:500}
+.cl-contacto{display:flex;flex-direction:column;gap:10px}
+.cl-contacto a{display:flex;align-items:center;gap:12px;min-height:48px;font-size:.84rem;color:#9ca3af;padding:13px 16px;border:1px solid rgba(255,255,255,.07);transition:all .3s;text-decoration:none}
+.cl-contacto a:hover{border-color:#ff2d7a;color:#fff}
+
+/* UNA SOLA COLUMNA: mensajes cortos */
+.cl-solo{padding:80px 8%;background:#0a0a0a}
+.cl-solo>p{color:#9ca3af;font-size:.95rem;line-height:1.85;font-weight:300;max-width:560px;margin-bottom:28px}
+
+/* PASOS */
+.cl-pasos-sec{background:#0a0a0a;padding:80px 8%;position:relative}
+.cl-pasos-sec::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#ff2d7a,transparent)}
+.cl-pasos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,45,122,.12);margin-top:48px}
+.cl-pasos li{background:#0a0a0a;padding:40px 28px;transition:background .3s}
+.cl-pasos li:hover{background:#1a1a1a}
+.cl-num{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:5rem;color:rgba(255,255,255,.15);line-height:1;margin-bottom:16px}
+.cl-pasos .cl-h3{letter-spacing:.04em}
+.cl-pasos p{color:#9ca3af;font-size:.82rem;line-height:1.72;font-weight:300}
+
+/* FORMULARIOS */
+.cl-form{display:grid;gap:14px}
+.cl-campo{display:grid;gap:6px;border:0;min-width:0}
+.cl-campo label,.cl-campo legend{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:#9ca3af;font-weight:500}
+.cl-campo legend{margin-bottom:6px}
+/* 16px en el celular: con menos, el iPhone hace zoom al tocar el campo */
+.cl-wrap input,.cl-wrap select{width:100%;min-height:46px;background-color:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:0;color:#fff;font:400 16px 'DM Sans',sans-serif;padding:12px 15px;appearance:none;-webkit-appearance:none;transition:border-color .3s}
+.cl-wrap input:focus,.cl-wrap select:focus{border-color:#ff2d7a}
+.cl-wrap select{color:#9ca3af;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%23ff2d7a' d='M5.5 7L0 0h11z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.cl-wrap select:valid{color:#fff}
+.cl-wrap select option{background:#1a1a1a;color:#fff}
+.cl-wrap input::placeholder{color:#737880}
+.cl-dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cl-nota{color:#9ca3af;font-size:.78rem;line-height:1.65;font-weight:300}
+.cl-error{background:rgba(255,45,122,.06);border:1px solid rgba(255,45,122,.4);color:#ffb4c8;padding:14px 18px;line-height:1.6;font-size:.88rem}
+
+/* BOTONES */
+.cl-btn{display:inline-block;min-height:48px;background:#e31463;color:#fff;border:0;padding:16px 36px;font:500 .78rem 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .3s}
 .cl-btn:hover{background:#c40f54}
 .cl-btn[disabled]{background:#4a4a4a;cursor:default}
-.cl-link{display:block;width:100%;min-height:44px;background:none;border:0;color:#ff6ba8;font:500 .94rem 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
-.cl-nota{color:#9ca3af;font-size:.82rem;line-height:1.6}
-.cl-error{color:#ffb4c8;border-left:3px solid #ff2d7a;padding:8px 12px;line-height:1.5;font-size:.94rem}
-.cl-ok{border:1px solid rgba(80,200,120,.4);background:rgba(80,200,120,.08);color:#8ff0b8;padding:16px 18px;margin-bottom:22px;line-height:1.55}
+.cl-form .cl-btn,.cl-ruleta-pie .cl-btn{display:block;width:100%;margin-top:8px}
+.cl-link{display:block;width:100%;min-height:46px;margin-top:14px;background:none;border:1px solid rgba(255,255,255,.25);color:#9ca3af;font:500 .74rem 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:13px 16px;transition:all .3s}
+.cl-link:hover{border-color:#ff2d7a;color:#ff2d7a}
+.cl-acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-top:28px}
+.cl-acciones .cl-link{width:auto;margin:0;padding:13px 28px}
+
+/* TARJETA */
+.cl-ok{background:rgba(255,45,122,.08);border-bottom:1px solid #ff2d7a;color:#ffe0ee;padding:18px 8%;font-size:.95rem;line-height:1.7}
 .cl-cupones{list-style:none;display:grid;gap:12px}
-.cl-cupones li{border:1px dashed rgba(255,45,122,.55);padding:16px 18px}
-.cl-cupones b{display:block;font-weight:500;font-size:1.08rem;line-height:1.4;overflow-wrap:anywhere}
-.cl-cupones span{display:block;color:#9ca3af;font-size:.86rem;margin-top:4px}
-.cl-cupones code{font:500 1rem 'DM Sans',sans-serif;letter-spacing:.12em;color:#ff6ba8}
-.cl-ruleta{position:relative;width:min(100%,330px);margin:6px auto 20px;padding-top:12px}
+.cl-cupones li{background:rgba(255,45,122,.07);border:1px solid rgba(255,45,122,.2);padding:22px 24px}
+.cl-cupones b{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:1.6rem;letter-spacing:.04em;line-height:1.15;overflow-wrap:anywhere}
+.cl-cupones code{display:block;font:500 1rem 'DM Sans',sans-serif;letter-spacing:.14em;color:#ff6ba8;margin-top:6px}
+.cl-cupones span{display:block;color:#9ca3af;font-size:.84rem;line-height:1.6;font-weight:300;margin-top:6px}
+.cl-ruleta{position:relative;width:min(100%,380px);margin:24px auto 24px;padding-top:12px}
 .cl-ruleta svg{display:block;width:100%;height:auto}
 .cl-disco{transform-origin:150px 150px;transform-box:view-box}
 .cl-aguja{position:absolute;top:0;left:50%;margin-left:-12px;border:12px solid transparent;border-top:24px solid #fff;border-bottom:0;z-index:1}
-.cl-premio{text-align:center;margin-bottom:16px;line-height:1.5}
-.cl-premio strong{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:1.9rem;line-height:1.1;color:#ff6ba8;letter-spacing:.03em}
+.cl-ruleta-pie{max-width:380px;margin:0 auto}
+.cl-premio{text-align:center;margin-bottom:12px;line-height:1.6;color:#9ca3af}
+.cl-premio strong{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:2.4rem;line-height:1.05;color:#ff2d7a;letter-spacing:.04em}
+/* Sin giros para usar, los premios ocupan todo el ancho. */
+.cl-main.cl-sin-ruleta{grid-template-columns:1fr}
+.cl-sin-ruleta .cl-side{padding-right:8%;border-right:0}
+.cl-sin-ruleta .cl-cupones{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+
+@media(min-width:961px){
+  .cl-wrap input,.cl-wrap select{font-size:.87rem}
+}
+@media(max-width:960px){
+  .cl-hero{padding:70px 5% 50px}
+  .cl-main{grid-template-columns:1fr}
+  /* En el celular, primero lo que hay que hacer y después la información. */
+  .cl-panel{order:-1;padding:56px 5%}
+  .cl-side,.cl-sin-ruleta .cl-side{padding:56px 5%;border-right:0;border-top:1px solid rgba(255,45,122,.1)}
+  .cl-solo,.cl-pasos-sec{padding:60px 5%}
+  .cl-pasos{grid-template-columns:1fr}
+  .cl-ok{padding:18px 5%}
+}
+@media(max-width:600px){
+  .cl-acciones>*{width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .cl-ticker-track{animation:none}
+}
 </style>
 
 <div class="cl-wrap" id="cl-club">
-  <div class="cl-top"><a class="cl-logo" href="https://doryslatin.systeme.io/">DORYS <span>LATIN</span></a></div>
-
-  <header class="cl-hero" id="cl-hero">
+  <header class="cl-hero">
     <div class="cl-hero-bg" aria-hidden="true">CLUB</div>
-    <div class="cl-in">
-      <span class="cl-label">Club Dorys Latin</span>
-      <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un descuento</em></h1>
-      <p class="cl-sub" id="cl-bajada">Anotarte es gratis, no necesitás tener una cita y lleva menos de un minuto.</p>
-    </div>
+    <span class="cl-label">Club Dorys Latin</span>
+    <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un descuento</em></h1>
+    <p class="cl-sub" id="cl-bajada">Anotarte es gratis, no necesitás tener una cita y lleva menos de un minuto.</p>
   </header>
 
-  <main class="cl-body"><div class="cl-in">
-    <p class="cl-sub" id="cl-cargando" role="status">Cargando el club…</p>
+  <div class="cl-ticker" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>Promos del salón</span><span>Anotarte es gratis</span><span>Tu transformación te espera</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>Promos del salón</span><span>Anotarte es gratis</span><span>Tu transformación te espera</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>Promos del salón</span><span>Anotarte es gratis</span><span>Tu transformación te espera</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>Promos del salón</span><span>Anotarte es gratis</span><span>Tu transformación te espera</span></div></div>
 
-    <section id="cl-cerrado" hidden>
-      <div class="cl-panel">
-        <h2 class="cl-h2">MUY PRONTO</h2>
-        <p>Estamos preparando el club. Mientras tanto, podés reservar tu turno.</p>
-        <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
-      </div>
+  <main>
+    <div class="cl-solo" id="cl-cargando" role="status"><p>Cargando el club…</p></div>
+
+    <section class="cl-solo" id="cl-cerrado" hidden>
+      <h2 class="cl-tit2">MUY <em>pronto</em></h2>
+      <p>Estamos preparando el club. Mientras tanto, podés reservar tu turno.</p>
+      <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
     </section>
 
-    <section id="cl-falla" hidden>
-      <div class="cl-panel">
-        <h2 class="cl-h2">NO PUDIMOS CARGAR EL CLUB</h2>
-        <p>Revisá tu conexión y probá de nuevo.</p>
-        <button class="cl-btn" type="button" id="cl-reintentar">Probar de nuevo</button>
-      </div>
+    <section class="cl-solo" id="cl-falla" hidden>
+      <h2 class="cl-tit2">NO PUDIMOS<br><em>cargar el club</em></h2>
+      <p>Revisá tu conexión y probá de nuevo.</p>
+      <button class="cl-btn" type="button" id="cl-reintentar">Probar de nuevo</button>
+    </section>
+
+    <section class="cl-solo" id="cl-visita" hidden>
+      <h2 class="cl-tit2">¡TODO <em>listo!</em></h2>
+      <p id="cl-visita-txt"></p>
+      <button class="cl-btn" type="button" data-ir="recuperar">Ver mis premios</button>
     </section>
 
     <section id="cl-checkin" hidden>
-      <div class="cl-panel">
-        <h2 class="cl-h2">MARCÁ TU <em>visita</em></h2>
-        <p>Escribí el WhatsApp con el que te anotaste en el club.</p>
-        <form class="cl-form" id="cl-f-checkin" novalidate>
-          <div class="cl-campo"><label for="cl-c-tel">WhatsApp</label><input id="cl-c-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
-          <p class="cl-error" role="alert" hidden></p>
-          <button class="cl-btn" type="submit">Marcar mi visita</button>
-        </form>
-        <button class="cl-link" type="button" data-ir="registro">Es mi primera vez, quiero anotarme</button>
-      </div>
-    </section>
-
-    <section id="cl-visita" hidden>
-      <div class="cl-panel">
-        <h2 class="cl-h2">¡LISTO!</h2>
-        <p id="cl-visita-txt"></p>
-        <button class="cl-btn" type="button" data-ir="recuperar">Ver mis premios</button>
+      <div class="cl-main">
+        <div class="cl-side">
+          <span class="cl-label">En el salón</span>
+          <h2 class="cl-tit2">¿YA SOS<br><em>del club?</em></h2>
+          <p>Escribí el WhatsApp con el que te anotaste y queda registrada tu visita de hoy.</p>
+          <div class="cl-caja">
+            <h3 class="cl-h3">¿Es tu primera vez?</h3>
+            <p>Anotate en menos de un minuto y ganá un <strong>descuento para tu primer turno</strong>.</p>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2">MARCÁ TU VISITA</h2>
+          <p>Una vez por día, cuando estás en el salón.</p>
+          <form class="cl-form" id="cl-f-checkin" novalidate>
+            <div class="cl-campo"><label for="cl-c-tel">WhatsApp</label><input id="cl-c-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
+            <p class="cl-error" role="alert" hidden></p>
+            <button class="cl-btn" type="submit">Marcar mi visita</button>
+          </form>
+          <button class="cl-link" type="button" data-ir="registro">Es mi primera vez, quiero anotarme</button>
+        </div>
       </div>
     </section>
 
     <section id="cl-registro" hidden>
-      <ul class="cl-lista">
-        <li><strong>Un giro de bienvenida</strong>Siempre ganás: es un descuento para tu primer turno.</li>
-        <li><strong>Otro giro en tu cumpleaños</strong>Lo tenés todo el mes de tu cumple.</li>
-        <li><strong>Giros en las promos</strong>Cuando el salón tenga una, la ves acá.</li>
-      </ul>
-      <div class="cl-panel">
-        <h2 class="cl-h2">ANOTATE</h2>
-        <p>Con estos datos te guardamos los premios.</p>
-        <form class="cl-form" id="cl-f-registro" novalidate>
-          <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60"></div>
-          <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
-          <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día"></select><select name="mes" aria-label="Mes"></select></div></fieldset>
-          <div class="cl-campo"><label for="cl-r-email">Correo (opcional)</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com"></div>
-          <p class="cl-error" role="alert" hidden></p>
-          <button class="cl-btn" type="submit">Quiero mi giro</button>
-          <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus premios. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
-        </form>
-        <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
+      <div class="cl-main">
+        <div class="cl-side">
+          <span class="cl-label">Tu regalo</span>
+          <h2 class="cl-tit2">GIRÁ LA RULETA<br><em>y ganá siempre</em></h2>
+          <p>Completá el formulario y girá en el momento. Te llevás un descuento para tu primer turno.</p>
+          <div class="cl-caja">
+            <h3 class="cl-h3">Cómo se usan los premios</h3>
+            <p>Cada premio tiene un <strong>código</strong>. Mostráselo a Dorys cuando vayas. Se usa <strong>un solo descuento por turno</strong>.</p>
+          </div>
+          <div class="cl-contacto">
+            <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
+            <a href="https://doryslatin.systeme.io/agenda">📅 Agendar mi cita</a>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2">ANOTATE EN EL CLUB</h2>
+          <p>Con estos datos te guardamos los premios.</p>
+          <form class="cl-form" id="cl-f-registro" novalidate>
+            <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Tu nombre"></div>
+            <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
+            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
+            <div class="cl-campo"><label for="cl-r-email">Correo (opcional)</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com"></div>
+            <p class="cl-error" role="alert" hidden></p>
+            <button class="cl-btn" type="submit">Quiero mi giro ✦</button>
+            <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus premios. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
+          </form>
+          <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
+        </div>
+      </div>
+      <div class="cl-pasos-sec">
+        <span class="cl-label">¿Cuándo se gira?</span>
+        <h2 class="cl-tit2">TU GIRO EN<br><em>3 momentos</em></h2>
+        <ol class="cl-pasos">
+          <li><div class="cl-num" aria-hidden="true">01</div><h3 class="cl-h3">Al anotarte</h3><p>Siempre ganás: es un descuento para tu primer turno.</p></li>
+          <li><div class="cl-num" aria-hidden="true">02</div><h3 class="cl-h3">En tu cumpleaños</h3><p>Tenés todo el mes de tu cumple para girar.</p></li>
+          <li><div class="cl-num" aria-hidden="true">03</div><h3 class="cl-h3">En las promos</h3><p>Cuando el salón tenga una, la ves en esta página.</p></li>
+        </ol>
       </div>
     </section>
 
     <section id="cl-recuperar" hidden>
-      <div class="cl-panel">
-        <h2 class="cl-h2">ENTRÁ A TU <em>tarjeta</em></h2>
-        <p>Usá el WhatsApp y el cumpleaños con los que te anotaste.</p>
-        <form class="cl-form" id="cl-f-recuperar" novalidate>
-          <div class="cl-campo"><label for="cl-e-tel">WhatsApp</label><input id="cl-e-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
-          <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día"></select><select name="mes" aria-label="Mes"></select></div></fieldset>
-          <p class="cl-error" role="alert" hidden></p>
-          <button class="cl-btn" type="submit">Ver mi tarjeta</button>
-        </form>
-        <button class="cl-link" type="button" data-ir="registro">Todavía no estoy, quiero anotarme</button>
+      <div class="cl-main">
+        <div class="cl-side">
+          <span class="cl-label">Tus premios</span>
+          <h2 class="cl-tit2">TODO EN<br><em>un solo lugar</em></h2>
+          <p>En tu tarjeta ves los premios que tenés, sus códigos y hasta cuándo valen.</p>
+          <div class="cl-contacto">
+            <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
+            <a href="https://doryslatin.systeme.io/agenda">📅 Agendar mi cita</a>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2">ENTRÁ A TU TARJETA</h2>
+          <p>Usá el WhatsApp y el cumpleaños con los que te anotaste.</p>
+          <form class="cl-form" id="cl-f-recuperar" novalidate>
+            <div class="cl-campo"><label for="cl-e-tel">WhatsApp</label><input id="cl-e-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
+            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
+            <p class="cl-error" role="alert" hidden></p>
+            <button class="cl-btn" type="submit">Ver mi tarjeta</button>
+          </form>
+          <button class="cl-link" type="button" data-ir="registro">Todavía no estoy, quiero anotarme</button>
+        </div>
       </div>
     </section>
 
     <section id="cl-tarjeta" hidden>
       <p class="cl-ok" id="cl-aviso" role="status" hidden></p>
-      <div class="cl-panel" id="cl-panel-ruleta" hidden>
-        <h2 class="cl-h2" id="cl-giro-titulo"></h2>
-        <div class="cl-ruleta"><div class="cl-aguja"></div><svg viewBox="0 0 300 300" aria-hidden="true"><g class="cl-disco" id="cl-disco"></g><circle cx="150" cy="150" r="20" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="3"/></svg></div>
-        <div class="cl-premio" id="cl-premio" role="status"></div>
-        <p class="cl-error" id="cl-giro-error" role="alert" hidden></p>
-        <button class="cl-btn" type="button" id="cl-girar">Girar la ruleta</button>
+      <div class="cl-main" id="cl-tarjeta-cuerpo">
+        <div class="cl-side">
+          <span class="cl-label">Para usar en el salón</span>
+          <h2 class="cl-tit2">TUS <em>premios</em></h2>
+          <p id="cl-cupones-txt"></p>
+          <ul class="cl-cupones" id="cl-cupones"></ul>
+          <div class="cl-acciones">
+            <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+            <button class="cl-link" type="button" id="cl-salir">Entrar con otro WhatsApp</button>
+          </div>
+        </div>
+        <div class="cl-panel" id="cl-panel-ruleta" hidden>
+          <h2 class="cl-h2" id="cl-giro-titulo"></h2>
+          <div class="cl-ruleta"><div class="cl-aguja"></div><svg viewBox="0 0 300 300" aria-hidden="true"><g class="cl-disco" id="cl-disco"></g><circle cx="150" cy="150" r="20" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="3"/></svg></div>
+          <div class="cl-ruleta-pie">
+            <div class="cl-premio" id="cl-premio" role="status"></div>
+            <p class="cl-error" id="cl-giro-error" role="alert" hidden></p>
+            <button class="cl-btn" type="button" id="cl-girar">Girar la ruleta</button>
+          </div>
+        </div>
       </div>
-      <div class="cl-panel">
-        <h2 class="cl-h2">TUS <em>premios</em></h2>
-        <p id="cl-cupones-txt"></p>
-        <ul class="cl-cupones" id="cl-cupones"></ul>
-      </div>
-      <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
-      <button class="cl-link" type="button" id="cl-salir">Entrar con otro WhatsApp</button>
     </section>
-  </div></main>
+  </main>
 </div>
 
 <script>
@@ -176,7 +292,14 @@
   if ($('club').getAttribute('data-listo')) return;
   $('club').setAttribute('data-listo', '1');
 
+  var PORTADA = {titulo: $('titulo').innerHTML, bajada: $('bajada').textContent};
+
   function ver(vista){
+    /* Fuera de la tarjeta no puede quedar el nombre de quien entró antes. */
+    if (vista !== 'tarjeta' && vista !== 'cargando') {
+      $('titulo').innerHTML = PORTADA.titulo;
+      $('bajada').textContent = PORTADA.bajada;
+    }
     VISTAS.forEach(function(v){ $(v).hidden = v !== vista; });
     var form = $('f-' + vista);
     if (form && telefono) form.elements.whatsapp.value = telefono;
@@ -231,6 +354,7 @@
   function pintarRuleta(){
     var giro = tarjeta.giros[0];
     $('panel-ruleta').hidden = !giro;
+    $('tarjeta-cuerpo').classList.toggle('cl-sin-ruleta', !giro);
     if (!giro) return;
     $('giro-titulo').textContent = giro.titulo;
     $('premio').textContent = '';

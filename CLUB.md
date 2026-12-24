@@ -67,7 +67,7 @@ Enseguida hacé una reserva de prueba en la web y fijate que llegue a la pestañ
 
 ### 6. Crear la página en systeme.io
 
-1. En systeme.io, creá una página nueva en blanco (el bloque ya trae el logo arriba) en el mismo sitio que las demás y ponele `club` como dirección, para que quede en `https://doryslatin.systeme.io/club`.
+1. En systeme.io, creá una página con el mismo encabezado y pie que las demás (el bloque no trae logo ni menú), en el mismo sitio que las demás y ponele `club` como dirección, para que quede en `https://doryslatin.systeme.io/club`.
 2. Agregá un bloque de **código HTML**, igual al que usa la página de la agenda.
 3. Abrí `systeme-io/club-bloque.html`, copiá **todo** y pegalo en el bloque.
 4. Dejá la sección a todo el ancho y sin márgenes. Guardá y publicá.
