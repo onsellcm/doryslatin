@@ -3,6 +3,8 @@
 <style>
 /* Mismos tamaños, márgenes y colores que la página de la agenda.
    El logo, el menú y el pie los pone systeme.io: este bloque no los repite. */
+/* En el celular, systeme.io deja un borde blanco alrededor del bloque: se saca. */
+section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!important}
 .cl-wrap *{margin:0;padding:0;box-sizing:border-box}
 .cl-wrap{font-family:'DM Sans',sans-serif;background:#0a0a0a;color:#fff;width:100%;overflow-x:hidden}
 .cl-wrap [hidden]{display:none!important}
