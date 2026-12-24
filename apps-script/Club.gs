@@ -23,7 +23,7 @@ var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 var CLUB_HOJAS = {
   config: { nombre: 'Club Config', columnas: ['Dato', 'Valor', 'Qué es'] },
-  premios: { nombre: 'Club Premios', columnas: ['Premio', 'Chance', 'Chance en bienvenida', 'Activo'] },
+  premios: { nombre: 'Club Premios', columnas: ['Premio', 'Chance', 'Chance en bienvenida', 'Chance en cumpleaños', 'Activo'] },
   clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token'] },
   cupones: { nombre: 'Club Cupones', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Premio', 'Vence', 'Estado'] },
   visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] }
@@ -31,7 +31,7 @@ var CLUB_HOJAS = {
 
 var CLUB_CONFIG_INICIAL = [
   ['Club abierto', 'NO', 'Poné SI para abrir el club. Con NO la página dice "Muy pronto".'],
-  ['Bienvenida: días de validez', '30', 'Días desde el registro para girar y usar el descuento de bienvenida.'],
+  ['Bienvenida: días de validez', '30', 'Días desde el registro para girar y usar el premio de bienvenida.'],
   ['Promo: nombre', '', 'Para habilitar un giro por promo. Un giro por persona y por nombre de promo. Vacío = sin promo.'],
   ['Promo: desde', '', 'Primer día de la promo, por ejemplo 01/03/2027.'],
   ['Promo: hasta', '', 'Último día de la promo, por ejemplo 08/03/2027.'],
@@ -43,11 +43,14 @@ var CLUB_CONFIG_INICIAL = [
   ['Cartel para imprimir', '', 'Se completa solo. Abrilo y tocá Imprimir.']
 ];
 
-/* Chance 0 en bienvenida = ese premio no sale en el giro de bienvenida. */
+/* "Chance" es la de las promos; bienvenida y cumpleaños tienen la suya.
+   Con 0, ese premio no sale en ese giro. */
 var CLUB_PREMIOS_INICIALES = [
-  ['5% de descuento', '50', '50', 'SI'],
-  ['10% de descuento', '40', '40', 'SI'],
-  ['Servicio chico gratis', '10', '0', 'SI']
+  ['5% de descuento', '50', '50', '0', 'SI'],
+  ['10% de descuento', '40', '40', '50', 'SI'],
+  ['15% de descuento', '0', '0', '30', 'SI'],
+  ['20% de descuento', '0', '0', '10', 'SI'],
+  ['Servicio chico gratis', '10', '10', '10', 'SI']
 ];
 
 /* ------------------------------------------------------------------
@@ -55,6 +58,7 @@ var CLUB_PREMIOS_INICIALES = [
    crea lo que falta y nunca pisa lo que ya está escrito.
 ------------------------------------------------------------------ */
 function clubInstalar() {
+  clubOlvidar_();
   var libro = clubLibro_();
   Object.keys(CLUB_HOJAS).forEach(function (clave) {
     var def = CLUB_HOJAS[clave];
@@ -74,6 +78,8 @@ function clubInstalar() {
     }
   });
 
+  clubActualizarPremios_();
+
   var config = clubConfig_();
   CLUB_CONFIG_INICIAL.forEach(function (fila) {
     if (!(fila[0] in config)) clubAgregar_('config', { 'Dato': fila[0], 'Valor': fila[1], 'Qué es': fila[2] });
@@ -86,6 +92,48 @@ function clubInstalar() {
   var link = pagina + (pagina.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(config['Clave del QR']);
   clubGuardarConfig_('Link del QR', link);
   clubGuardarConfig_('Cartel para imprimir', CLUB_CARTEL + '#' + encodeURIComponent(link));
+}
+
+/**
+ * Las primeras instalaciones no tenían chances propias para el cumpleaños.
+ * Agrega esa columna y los premios nuevos una sola vez: si la columna ya está,
+ * no toca nada. Las chances cambiadas a mano y los premios propios se respetan.
+ */
+function clubActualizarPremios_() {
+  var hoja = clubLibro_().getSheetByName(CLUB_HOJAS.premios.nombre);
+  var filas = clubFilas_('premios');
+  var columnas = clubColumnas_('premios');
+  if (columnas.indexOf('Chance en cumpleaños') >= 0) return;
+
+  var iniciales = {};
+  CLUB_PREMIOS_INICIALES.forEach(function (valores) {
+    var premio = {};
+    CLUB_HOJAS.premios.columnas.forEach(function (c, i) { premio[c] = valores[i]; });
+    iniciales[premio['Premio']] = premio;
+  });
+
+  // El servicio chico pasa a salir en la bienvenida, salvo que ya le hayan puesto otra chance.
+  var bienvenida = columnas.indexOf('Chance en bienvenida') + 1;
+  filas.forEach(function (f) {
+    if (f['Premio'] === 'Servicio chico gratis' && f['Chance en bienvenida'] === '0') {
+      hoja.getRange(f._fila, bienvenida).setValue(iniciales[f['Premio']]['Chance en bienvenida']);
+    }
+  });
+  ['15% de descuento', '20% de descuento'].forEach(function (nombre) {
+    if (!filas.some(function (f) { return f['Premio'] === nombre; })) clubAgregar_('premios', iniciales[nombre]);
+  });
+
+  // La columna va al final: es la señal de que la actualización ya se hizo.
+  clubOlvidar_();
+  var valores = [['Chance en cumpleaños']];
+  clubFilas_('premios').forEach(function (f) {
+    var inicial = iniciales[f['Premio']];
+    valores.push([inicial ? inicial['Chance en cumpleaños'] : f['Chance']]);
+  });
+  hoja.insertColumnAfter(bienvenida);
+  hoja.getRange(1, bienvenida + 1, valores.length, 1).setNumberFormat('@').setValues(valores);
+  SpreadsheetApp.flush();
+  clubOlvidar_();
 }
 
 /* ------------------------------------------------------------------
@@ -220,10 +268,10 @@ function clubAbierto_(config) {
 
 /**
  * Giros que la persona tiene ahora, uno de cada uno:
- * - bienvenida: solo premios con chance en bienvenida. Giro y cupón vencen
- *   juntos, a los 30 días del registro.
+ * - bienvenida: giro y cupón vencen juntos, a los 30 días del registro.
  * - cumpleaños: durante todo el mes del cumpleaños, una vez por año.
  * - promo: entre las fechas de la promo.
+ * Cada giro usa los premios que tienen chance en su columna.
  */
 function clubGiros_(cliente, config) {
   var hoy = clubHoy_();
@@ -239,7 +287,7 @@ function clubGiros_(cliente, config) {
   // le queda para el año siguiente. La página no puede cambiar la fecha guardada.
   var mes = hoy.slice(0, 7);
   if (clubPartesCumple_(cliente['Cumpleaños']).slice(3) === hoy.slice(5, 7) && alta < mes + '-01') {
-    giros.push({ clave: 'cumple', origen: 'Cumpleaños ' + hoy.slice(0, 4), titulo: '¡Feliz cumple! Girá la ruleta', premios: clubPremios_('Chance') });
+    giros.push({ clave: 'cumple', origen: 'Cumpleaños ' + hoy.slice(0, 4), titulo: '¡Feliz cumple! Girá la ruleta', premios: clubPremios_('Chance en cumpleaños') });
   }
 
   var promo = config['Promo: nombre'];
@@ -253,10 +301,10 @@ function clubGiros_(cliente, config) {
   return giros.filter(function (g) { return g.premios.length && usados.indexOf(g.origen) < 0; });
 }
 
-/** Premios activos, con la chance de la columna pedida. */
+/** Premios activos, con la chance de la columna pedida. Si falta la columna, usa la general. */
 function clubPremios_(columna) {
   return clubFilas_('premios').filter(function (f) { return clubSi_(f['Activo']); }).map(function (f) {
-    return { nombre: f['Premio'], peso: Number(String(f[columna]).replace(',', '.').replace('%', '')) || 0 };
+    return { nombre: f['Premio'], peso: Number(String(columna in f ? f[columna] : f['Chance']).replace(',', '.').replace('%', '')) || 0 };
   }).filter(function (p) { return p.nombre && p.peso > 0; });
 }
 
@@ -271,10 +319,12 @@ function clubFinMesSiguiente_(fecha) {
 /** Cada visita corre el vencimiento de los cupones vigentes. El de bienvenida es fijo. */
 function clubRenovarCupones_(cliente) {
   var hoy = clubHoy_();
+  var vence = clubFinMesSiguiente_(hoy);
   var hoja = clubLibro_().getSheetByName(CLUB_HOJAS.cupones.nombre);
-  var columna = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0].indexOf('Vence') + 1;
   clubCuponesDe_(cliente).filter(clubVigente_).forEach(function (c) {
-    if (c['Origen'] !== 'Bienvenida') hoja.getRange(c._fila, columna).setValue(clubFinMesSiguiente_(hoy));
+    if (c['Origen'] === 'Bienvenida' || c['Vence'] === vence) return;
+    hoja.getRange(c._fila, clubColumnas_('cupones').indexOf('Vence') + 1).setValue(vence);
+    c['Vence'] = vence;
   });
 }
 
@@ -431,38 +481,52 @@ function clubHoy_() { return Utilities.formatDate(clubReloj_(), CLUB_ZONA, 'yyyy
 /* ------------------------------------------------------------------
    Hoja
 ------------------------------------------------------------------ */
+/* Leer la hoja es lo que más demora. Cada pestaña se lee una sola vez por
+   pedido y lo que se escribe se anota también acá. */
+var CLUB_MEMORIA = { libro: null, hojas: {} };
+function clubOlvidar_() { CLUB_MEMORIA = { libro: null, hojas: {} }; }
+
 function clubLibro_() {
+  if (CLUB_MEMORIA.libro) return CLUB_MEMORIA.libro;
   // La misma hoja de las reservas: SHEET_ID ya está definido en Code.gs.
   var libro = typeof SHEET_ID === 'string' && SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   if (!libro) throw new Error('No encuentro la hoja de las reservas: revisá SHEET_ID en Code.gs.');
+  CLUB_MEMORIA.libro = libro;
   return libro;
 }
 
 /** Filas de una pestaña del club como objetos, por nombre de columna. */
-function clubFilas_(clave) {
+function clubFilas_(clave) { return clubLeer_(clave).filas; }
+function clubColumnas_(clave) { return clubLeer_(clave).columnas; }
+
+function clubLeer_(clave) {
+  if (CLUB_MEMORIA.hojas[clave]) return CLUB_MEMORIA.hojas[clave];
   var libro = clubLibro_();
   var hoja = libro.getSheetByName(CLUB_HOJAS[clave].nombre);
-  if (!hoja || hoja.getLastRow() < 2) return [];
-  var valores = hoja.getRange(1, 1, hoja.getLastRow(), hoja.getLastColumn()).getValues();
-  var zona = libro.getSpreadsheetTimeZone();
-  return valores.slice(1).map(function (fila, i) {
+  if (!hoja) return { columnas: [], filas: [] };
+  var valores = hoja.getDataRange().getValues();
+  var filas = valores.slice(1).map(function (fila, i) {
     var obj = { _fila: i + 2 };
     valores[0].forEach(function (col, c) {
       var v = fila[c];
-      obj[col] = v instanceof Date ? Utilities.formatDate(v, zona, v.getFullYear() < 1950 ? 'HH:mm' : 'dd/MM/yyyy') : String(v).trim();
+      obj[col] = v instanceof Date ? Utilities.formatDate(v, libro.getSpreadsheetTimeZone(), v.getFullYear() < 1950 ? 'HH:mm' : 'dd/MM/yyyy') : String(v).trim();
     });
     return obj;
   });
+  return (CLUB_MEMORIA.hojas[clave] = { columnas: valores[0], filas: filas });
 }
 
 function clubAgregar_(clave, datos) {
   var hoja = clubLibro_().getSheetByName(CLUB_HOJAS[clave].nombre);
-  var columnas = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0];
+  var columnas = clubColumnas_(clave);
   var fila = hoja.getLastRow() + 1;
   if (fila > hoja.getMaxRows()) hoja.insertRowAfter(hoja.getMaxRows());
+  var nueva = { _fila: fila };
+  columnas.forEach(function (c) { nueva[c] = c in datos ? String(datos[c]) : ''; });
   hoja.getRange(fila, 1, 1, columnas.length).setNumberFormat('@')
-    .setValues([columnas.map(function (c) { return c in datos ? String(datos[c]) : ''; })]);
+    .setValues([columnas.map(function (c) { return nueva[c]; })]);
   SpreadsheetApp.flush(); // que el próximo pedido ya la vea
+  clubFilas_(clave).push(nueva);
 }
 
 function clubConfig_() {
@@ -475,6 +539,7 @@ function clubGuardarConfig_(dato, valor) {
   var fila = clubFilas_('config').filter(function (f) { return f['Dato'] === dato; })[0];
   var hoja = clubLibro_().getSheetByName(CLUB_HOJAS.config.nombre);
   hoja.getRange(fila._fila, CLUB_HOJAS.config.columnas.indexOf('Valor') + 1).setValue(valor);
+  fila['Valor'] = String(valor);
 }
 
 function clubBuscarCliente_(columna, valor) {
@@ -492,6 +557,8 @@ function clubCuponesDe_(cliente) {
 function clubConCandado_(accion) {
   var candado = LockService.getScriptLock();
   if (!candado.tryLock(15000)) return clubError_('ocupado', 'Hay mucha gente a la vez. Probá de nuevo en unos segundos.');
+  // Lo leído antes de esperar el turno puede estar viejo: se vuelve a abrir la hoja.
+  clubOlvidar_();
   try { return accion(); } finally { candado.releaseLock(); }
 }
 
@@ -500,6 +567,7 @@ function clubTokenInvalido_() { return clubError_('token', 'Volvé a entrar con 
 
 function clubResponder_(accion) {
   var respuesta;
+  clubOlvidar_();
   try {
     respuesta = accion();
   } catch (err) {

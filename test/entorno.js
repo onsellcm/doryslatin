@@ -12,6 +12,8 @@ class Hoja {
   getLastRow() { return this.filas.length; }
   getLastColumn() { return Math.max(0, ...this.filas.map(f => f.length)); }
   insertRowAfter() { this.max++; }
+  insertColumnAfter(c) { this.filas.forEach(f => f.splice(c, 0, '')); }
+  getDataRange() { return this.getRange(1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); }
   setFrozenRows() {}
   appendRow(fila) { this.filas.push(fila); }
   getRange(f, c, nf = 1, nc = 1) {

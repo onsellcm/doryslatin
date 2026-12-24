@@ -47,13 +47,17 @@
 
 La pestaña **Club Premios** ya viene cargada:
 
-| Premio | Chance | Chance en bienvenida | Activo |
-| --- | --- | --- | --- |
-| 5% de descuento | 50 | 50 | SI |
-| 10% de descuento | 40 | 40 | SI |
-| Servicio chico gratis | 10 | 0 | SI |
+| Premio | Chance | Chance en bienvenida | Chance en cumpleaños | Activo |
+| --- | --- | --- | --- | --- |
+| 5% de descuento | 50 | 50 | 0 | SI |
+| 10% de descuento | 40 | 40 | 50 | SI |
+| 15% de descuento | 0 | 0 | 30 | SI |
+| 20% de descuento | 0 | 0 | 10 | SI |
+| Servicio chico gratis | 10 | 10 | 10 | SI |
 
-Con `Chance en bienvenida` en 0, ese premio no sale en el giro de bienvenida. Con 50 y 40, en la bienvenida sale 5% en 56 de cada 100 giros y 10% en 44.
+`Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios que hagas en esta pestaña valen desde el próximo giro, sin publicar nada.
+
+**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega la columna de cumpleaños y los premios nuevos, y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
 
 ### 5. Actualizar la versión publicada
 
@@ -100,8 +104,8 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 ## Reglas
 
 - Se anotan celulares de cualquier país. Los que no son de Uruguay van con el código de país, por ejemplo +53 para Cuba.
-- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5% o 10% para el primer turno. Giro y cupón vencen a los 30 días del registro.
-- Cumpleaños: un giro por año, durante todo el mes. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
+- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, para el primer turno. Giro y cupón vencen a los 30 días del registro.
+- Cumpleaños: un giro por año, durante todo el mes, con sus propias chances. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
 - Promo: un giro por persona, entre las fechas de la promo.
 - Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. Si se ganan sin haber venido después, se cuenta desde el día del giro. Cada check-in corre la fecha, pero no revive un cupón vencido.
 - El premio lo sortea el servidor, que también controla que cada giro se use una sola vez.

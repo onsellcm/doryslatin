@@ -135,7 +135,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   <header class="cl-hero">
     <div class="cl-hero-bg" aria-hidden="true">CLUB</div>
     <span class="cl-label">Club Dorys Latin</span>
-    <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un descuento</em></h1>
+    <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un premio</em></h1>
     <p class="cl-sub" id="cl-bajada">Anotarte es gratis, no necesitás tener una cita y lleva menos de un minuto.</p>
   </header>
 
@@ -170,7 +170,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <p>Escribí el WhatsApp con el que te anotaste y queda registrada tu visita de hoy.</p>
           <div class="cl-caja">
             <h3 class="cl-h3">¿Es tu primera vez?</h3>
-            <p>Anotate en menos de un minuto y ganá un <strong>descuento para tu primer turno</strong>.</p>
+            <p>Anotate en menos de un minuto y ganá un <strong>premio para tu primer turno</strong>.</p>
           </div>
         </div>
         <div class="cl-panel">
@@ -191,7 +191,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         <div class="cl-side">
           <span class="cl-label">Tu regalo</span>
           <h2 class="cl-tit2">GIRÁ LA RULETA<br><em>y ganá siempre</em></h2>
-          <p>Completá el formulario y girá en el momento. Te llevás un descuento para tu primer turno.</p>
+          <p>Completá el formulario y girá en el momento. Te llevás un premio para tu primer turno.</p>
           <div class="cl-caja">
             <h3 class="cl-h3">Cómo se usan los premios</h3>
             <p>Cada premio tiene un <strong>código</strong>. Mostráselo a Dorys cuando vayas. Se usa <strong>un solo descuento por turno</strong>.</p>
@@ -220,8 +220,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         <span class="cl-label">¿Cuándo se gira?</span>
         <h2 class="cl-tit2">TU GIRO EN<br><em>3 momentos</em></h2>
         <ol class="cl-pasos">
-          <li><div class="cl-num" aria-hidden="true">01</div><h3 class="cl-h3">Al anotarte</h3><p>Siempre ganás: es un descuento para tu primer turno.</p></li>
-          <li><div class="cl-num" aria-hidden="true">02</div><h3 class="cl-h3">En tu cumpleaños</h3><p>Tenés todo el mes de tu cumple para girar.</p></li>
+          <li><div class="cl-num" aria-hidden="true">01</div><h3 class="cl-h3">Al anotarte</h3><p>Siempre ganás: es un premio para tu primer turno.</p></li>
+          <li><div class="cl-num" aria-hidden="true">02</div><h3 class="cl-h3">En tu cumpleaños</h3><p>Tenés todo el mes de tu cumple para girar, con premios más grandes.</p></li>
           <li><div class="cl-num" aria-hidden="true">03</div><h3 class="cl-h3">En las promos</h3><p>Cuando el salón tenga una, la ves en esta página.</p></li>
         </ol>
       </div>
@@ -556,7 +556,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   }
 
   function alEntrar(r){
-    var aviso = r.nueva ? '¡Te damos la bienvenida! Girá la ruleta y ganá el descuento para tu primer turno.'
+    var aviso = r.nueva ? '¡Te damos la bienvenida! Girá la ruleta y ganá el premio para tu primer turno.'
       : r.yaEstaba ? 'Ya estabas en el club, así que te mostramos tu tarjeta.' : '';
     /* Se anotó desde el QR del salón: de paso queda marcada la visita. */
     if (!claveQR) return mostrarTarjeta(r, aviso);

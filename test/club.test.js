@@ -137,7 +137,7 @@ test('probar cumpleaños ajenos se bloquea', () => {
 test('la ruleta la decide el servidor y la bienvenida se gira una vez', () => {
   const e = crearEntorno().abrir();
   const { token, giros } = e.post(ANA);
-  assert.deepEqual(giros[0].ruleta, ['5% de descuento', '10% de descuento']);
+  assert.deepEqual(giros[0].ruleta, ['5% de descuento', '10% de descuento', 'Servicio chico gratis']);
   e.azar = () => 0;
   const r = e.post({ action: 'club_girar', token, giro: 'bienvenida', indice: 1, premio: 'Un auto' });
   assert.equal(r.premio, '5% de descuento');
@@ -151,7 +151,7 @@ test('la ruleta la decide el servidor y la bienvenida se gira una vez', () => {
   assert.equal(e.filas('Club Cupones').length, 1);
 });
 
-test('chances: 50, 40 y 10 en la ruleta; en la bienvenida nunca sale el servicio gratis', () => {
+test('chances: cada giro usa las de su columna', () => {
   const e = crearEntorno().abrir();
   const contar = columna => {
     const premios = e.ctx.clubPremios_(columna), n = {};
@@ -162,10 +162,54 @@ test('chances: 50, 40 y 10 en la ruleta; en la bienvenida nunca sale el servicio
     }
     return n;
   };
-  assert.deepEqual(contar('Chance'), { '5% de descuento': 4500, '10% de descuento': 3600, 'Servicio chico gratis': 900 });
-  assert.deepEqual(contar('Chance en bienvenida'), { '5% de descuento': 5000, '10% de descuento': 4000 });
-  e.filas('Club Premios')[0][3] = 'NO';
+  const base = { '5% de descuento': 4500, '10% de descuento': 3600, 'Servicio chico gratis': 900 };
+  assert.deepEqual(contar('Chance'), base);
+  assert.deepEqual(contar('Chance en bienvenida'), base);
+  assert.deepEqual(contar('Chance en cumpleaños'), { '10% de descuento': 4500, '15% de descuento': 2700, '20% de descuento': 900, 'Servicio chico gratis': 900 });
+  e.filas('Club Premios')[0][4] = 'NO';
+  e.filas('Club Premios')[4][2] = '0';
+  e.ctx.clubOlvidar_();
   assert.deepEqual(contar('Chance en bienvenida'), { '10% de descuento': 9000 });
+});
+
+test('actualizar un club ya instalado: agrega lo nuevo una vez y respeta lo cargado', () => {
+  const e = crearEntorno({ ahora: '2027-01-05T15:00:00Z' }).abrir();
+  const { token } = e.post(ANA);
+  e.post({ action: 'club_girar', token, giro: 'bienvenida' });
+  const viejos = [
+    ['Premio', 'Chance', 'Chance en bienvenida', 'Activo'],
+    ['5% de descuento', '60', '55', 'SI'],   // chances cambiadas a mano
+    ['10% de descuento', '40', '40', 'NO'],  // apagado a mano
+    ['Servicio chico gratis', '10', '0', 'SI'],
+    ['Esmaltado', '7', '3', 'SI'],           // premio propio
+  ];
+  e.hoja('Club Premios').filas = viejos.map(f => [...f]);
+  const resto = () => JSON.stringify(e.hojas.filter(h => h.nombre !== 'Club Premios'));
+  const antes = resto();
+
+  // Publicado antes de actualizar la hoja: el cumpleaños sigue con las chances generales.
+  e.ahora = new Date('2027-03-05T15:00:00Z');
+  assert.deepEqual(e.post({ action: 'club_tarjeta', token }).giros[0].ruleta, ['5% de descuento', 'Servicio chico gratis', 'Esmaltado']);
+
+  e.ctx.clubInstalar();
+  assert.equal(resto(), antes);
+  assert.deepEqual(e.hoja('Club Premios').filas.map(f => [...f]), [
+    ['Premio', 'Chance', 'Chance en bienvenida', 'Chance en cumpleaños', 'Activo'],
+    ['5% de descuento', '60', '55', '0', 'SI'],
+    ['10% de descuento', '40', '40', '50', 'NO'],
+    ['Servicio chico gratis', '10', '10', '10', 'SI'],
+    ['Esmaltado', '7', '3', '7', 'SI'],
+    ['15% de descuento', '0', '0', '30', 'SI'],
+    ['20% de descuento', '0', '0', '10', 'SI'],
+  ]);
+  assert.deepEqual(e.post({ action: 'club_tarjeta', token }).giros[0].ruleta, ['Servicio chico gratis', 'Esmaltado', '15% de descuento', '20% de descuento']);
+
+  // Repetirlo no pisa lo que se cambie después.
+  e.filas('Club Premios')[2][2] = '0';
+  e.hoja('Club Premios').filas.pop();
+  const foto = JSON.stringify(e.hojas);
+  e.ctx.clubInstalar();
+  assert.equal(JSON.stringify(e.hojas), foto);
 });
 
 test('bienvenida: giro y cupón vencen a los 30 días del registro, aunque haya visitas', () => {
