@@ -31,12 +31,12 @@
 .cl-ticker-track span::after{content:'✦';margin-left:64px;margin-right:-32px;opacity:.7}
 @keyframes cl-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-/* DOS COLUMNAS: información a la izquierda, acción a la derecha */
+/* DOS COLUMNAS: información a la izquierda, acción a la derecha.
+   El margen va en vw para que quede en línea con el título de la portada. */
 .cl-main{display:grid;grid-template-columns:1fr 1.15fr;background:#111;position:relative}
-.cl-side{padding:72px 5% 72px 8%;margin:0;border-right:1px solid rgba(255,45,122,.1);min-width:0}
-/* El 8% y el 5% se miden sobre todo el ancho, como en la agenda. */
+.cl-side{padding:72px 4vw 72px 8vw;border-right:1px solid rgba(255,45,122,.1);min-width:0}
 .cl-side>p{color:#9ca3af;font-size:.88rem;line-height:1.88;font-weight:300;margin-bottom:32px}
-.cl-panel{padding:72px 5%;position:relative;min-width:0}
+.cl-panel{padding:72px 8vw 72px 4vw;position:relative;min-width:0}
 .cl-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ff2d7a,#ff6ba8,#ff2d7a)}
 .cl-panel>p{color:#9ca3af;font-size:.88rem;line-height:1.7;font-weight:300;margin-bottom:30px}
 .cl-caja{background:rgba(255,45,122,.07);border:1px solid rgba(255,45,122,.2);padding:26px 28px;margin-bottom:22px}
@@ -103,7 +103,7 @@
 .cl-premio strong{display:block;font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:2.4rem;line-height:1.05;color:#ff2d7a;letter-spacing:.04em}
 /* Sin giros para usar, los premios ocupan todo el ancho. */
 .cl-main.cl-sin-ruleta{grid-template-columns:1fr}
-.cl-sin-ruleta .cl-side{padding-right:8%;border-right:0}
+.cl-sin-ruleta .cl-side{padding-right:8vw;border-right:0}
 .cl-sin-ruleta .cl-cupones{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 
 @media(min-width:961px){
