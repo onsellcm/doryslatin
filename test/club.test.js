@@ -82,6 +82,7 @@ test('números de Uruguay, Brasil y Argentina', () => {
     '099 123 456': '59899123456', '+55 55 99999-1234': '5555999991234', '55 99999-1234': '5555999991234',
     '55 9999-1234': '5555999991234', '+55 (55) 9999-1234': '5555999991234', '+54 9 11 1234 5678': '5491112345678',
     '+54 11 1234 5678': '5491112345678', '+34 612 345 678': '34612345678',
+    '+54 11 15 1234 5678': '', '+54 011 1234 5678': '', '+55 55 0 99999 1234': '',
     '': '', '123': '', '4622 1234': '', '59832456226': '', 'hola': '',
   };
   for (const [entrada, salida] of Object.entries(casos)) assert.equal(ctx.clubWhatsapp_(entrada), salida, entrada);
@@ -173,12 +174,33 @@ test('cumpleaños: un giro en todo el mes, una vez por año', () => {
   assert.deepEqual(giros('2028-03-20T15:00:00Z'), ['cumple']);
 });
 
-test('cumpleaños: quien se anota en su mes gira recién al año siguiente', () => {
+test('cumpleaños: quien se anota en su mes recibe la bienvenida, y el de cumpleaños al año siguiente', () => {
   const e = crearEntorno().abrir();
   const { token, giros } = e.post(ANA);
   assert.deepEqual(giros.map(g => g.clave), ['bienvenida']);
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).codigo, 'sin_giro');
   e.ahora = new Date('2028-03-01T15:00:00Z');
   assert.deepEqual(e.post({ action: 'club_tarjeta', token }).giros.map(g => g.clave), ['cumple']);
+});
+
+test('con el mismo WhatsApp no hay otro giro de cumpleaños cambiando la fecha', () => {
+  const e = crearEntorno({ ahora: '2027-01-05T15:00:00Z' }).abrir();
+  const { token } = e.post(ANA);
+  e.post({ action: 'club_girar', token, giro: 'bienvenida' });
+  e.ahora = new Date('2027-03-10T15:00:00Z');
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).ok, true);
+  e.ahora = new Date('2027-04-10T15:00:00Z');
+  for (const action of ['club_registro', 'club_recuperar', 'club_tarjeta', 'club_girar']) {
+    e.post({ ...ANA, action, token, giro: 'cumple', mes: '4', 'Cumpleaños': '20/04', cumple: '20/04' });
+  }
+  assert.equal(e.filas('Club Clientes')[0][4], '20/03');
+  assert.equal(e.filas('Club Cupones').length, 2);
+  // Aunque Dorys corrija la fecha en la hoja, sigue siendo uno por año.
+  e.filas('Club Clientes')[0][4] = '20/04';
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).codigo, 'sin_giro');
+  // Y si se borra a la persona y se anota de nuevo, los giros usados siguen usados.
+  e.hoja('Club Clientes').filas.pop();
+  assert.deepEqual(e.post({ ...ANA, mes: '4' }).giros, []);
 });
 
 test('promo: un giro por persona, solo entre sus fechas', () => {

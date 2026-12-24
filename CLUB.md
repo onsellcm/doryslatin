@@ -100,10 +100,11 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 ## Reglas
 
 - Bienvenida: un giro por WhatsApp, sin importar cómo se escriba el número (Uruguay, Brasil o Argentina). Da 5% o 10% para el primer turno. Giro y cupón vencen a los 30 días del registro.
-- Cumpleaños: un giro por año, durante todo el mes. Quien se anota en su mes de cumpleaños gira recién al año siguiente, para que nadie se anote diciendo que cumple ahora y gire dos veces.
+- Cumpleaños: un giro por año, durante todo el mes. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
 - Promo: un giro por persona, entre las fechas de la promo.
 - Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. Si se ganan sin haber venido después, se cuenta desde el día del giro. Cada check-in corre la fecha, pero no revive un cupón vencido.
-- El premio lo sortea el servidor.
+- El premio lo sortea el servidor, que también controla que cada giro se use una sola vez.
+- No borres filas de Club Cupones: ahí queda anotado quién ya giró. Si borrás una, esa persona puede girar de nuevo.
 - Una visita por día, solo con la clave del QR y entre las 8:00 y las 21:00.
 - Después de 5 cumpleaños errados, ese WhatsApp queda bloqueado 6 horas.
 

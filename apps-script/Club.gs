@@ -234,8 +234,8 @@ function clubGiros_(cliente, config) {
     giros.push({ clave: 'bienvenida', origen: 'Bienvenida', titulo: 'Tu giro de bienvenida', vence: finBienvenida, premios: clubPremios_('Chance en bienvenida') });
   }
 
-  // Tiene que estar anotada desde antes de ese mes: si no, cualquiera podría
-  // anotarse diciendo que cumple ahora y girar dos veces.
+  // Quien se anota en su mes recibe solo el giro de bienvenida; el de cumpleaños
+  // le queda para el año siguiente. La página no puede cambiar la fecha guardada.
   var mes = hoy.slice(0, 7);
   if (clubPartesCumple_(cliente['Cumpleaños']).slice(3) === hoy.slice(5, 7) && alta < mes + '-01') {
     giros.push({ clave: 'cumple', origen: 'Cumpleaños ' + hoy.slice(0, 4), titulo: '¡Feliz cumple! Girá la ruleta', premios: clubPremios_('Chance') });
@@ -354,6 +354,9 @@ function clubWhatsapp_(valor) {
   if ((!conPais || /^55/.test(n)) && (m = n.match(/^(?:55)?0?([1-9]\d)9?([6-9]\d{7})$/))) return '55' + m[1] + '9' + m[2];
   // Argentina: con o sin el 9 de celular es el mismo WhatsApp.
   if ((m = n.match(/^549?(\d{10})$/))) return '549' + m[1];
+  // De estos países ya se aceptaron arriba todas las formas válidas. Dejar pasar
+  // otra (por ejemplo, con el 15 argentino) anotaría dos veces al mismo WhatsApp.
+  if (/^5[45]/.test(n)) return '';
   if (conPais && /^[1-9]\d{9,14}$/.test(n)) return n;
   return '';
 }
