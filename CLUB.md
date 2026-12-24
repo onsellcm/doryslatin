@@ -1,9 +1,9 @@
-# Club Dorys Latin: registro, ruleta y check-in por QR
+# Club Dorys Latin: ruleta, sellos, cashback y check-in por QR
 
 | Archivo | Qué es |
 | --- | --- |
-| `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: registro, ruleta, tarjeta con sus premios y check-in. |
-| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: escanea el QR del premio, muestra a la clienta y marca el premio como usado. |
+| `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: explicación del club, registro, ruleta, tarjeta con sellos, saldo, premios y QR, y check-in. |
+| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: escanea el QR de la clienta, descuenta su premio y su saldo, y anota lo que cobró. |
 | `cartel-qr.html` | El cartel A4 con el QR, listo para imprimir. |
 | `apps-script/Club.gs` | El código que va en el Apps Script de las reservas. |
 | `test/` | Pruebas. Se corren con `node --test`. |
@@ -42,7 +42,7 @@
 
 1. Arriba, en el selector de funciones, elegí `clubInstalar` y tocá **Ejecutar**.
 2. Si Google pide permiso, aceptalo con la cuenta dueña de la hoja.
-3. En la hoja aparecen cinco pestañas nuevas al final: Club Config, Club Premios, Club Clientes, Club Cupones y Club Visitas.
+3. En la hoja aparecen seis pestañas nuevas al final: Club Config, Club Premios, Club Clientes, Club Cupones, Club Visitas y Club Cobros.
 
 ### 4. Revisar los premios
 
@@ -58,7 +58,7 @@ La pestaña **Club Premios** ya viene cargada:
 
 `Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios que hagas en esta pestaña valen desde el próximo giro, sin publicar nada.
 
-**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (columnas, premios nuevos y el link de Dorys), y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
+**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (la pestaña Club Cobros, columnas, premios nuevos y el link de Dorys), y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
 
 ### 5. Actualizar la versión publicada
 
@@ -92,7 +92,7 @@ Mientras diga `NO`, la página muestra "Muy pronto" y no guarda nada.
 1. En systeme.io, creá una página **en blanco**, sin encabezado ni pie, con la dirección `dorys`, para que quede en `https://doryslatin.systeme.io/dorys`.
 2. Agregá un bloque de **código HTML** y pegá **todo** `systeme-io/dorys-bloque.html`. Dejá la sección a todo el ancho y sin márgenes. Guardá y publicá.
 3. En la hoja, pestaña **Club Config**, copiá el valor de `Link de Dorys` y mandáselo a Dorys por WhatsApp. Es privado: quien lo tenga ve los datos de las clientas.
-4. En el celular de Dorys, abrí ese link. Tiene que decir "Premios del club".
+4. En el celular de Dorys, abrí ese link. Tiene que decir "Club Dorys Latin".
 5. Poné el ícono en la pantalla de inicio:
    - **Android (Chrome):** los tres puntitos de arriba > **Agregar a la pantalla principal**. Si pregunta, elegí **Crear acceso directo**.
    - **iPhone (Safari):** el botón de compartir > **Agregar a inicio**.
@@ -114,19 +114,30 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 
 ## Uso de todos los días
 
-- **Cuando alguien usa un premio**, la clienta muestra el QR de su tarjeta. Dorys abre su ícono, toca **Escanear el QR** y después **Usar este premio**. Si la clienta marcó su visita ese día, también puede tocar su nombre en la lista. Si se equivoca, lo puede deshacer ese mismo día. Si la cámara falla, puede escribir el código que está debajo del QR, o el WhatsApp de la clienta. No hace falta abrir la hoja.
+- **Cada vez que cobra**, Dorys abre su ícono y toca **Escanear el QR**. La clienta muestra el QR de su tarjeta, que es siempre el mismo.
+  1. Si tiene premios, elige cuál usa o toca **No, ninguno**.
+  2. Escribe cuánto sale el servicio, sin descuentos. La pantalla resta el premio y el saldo, y muestra **Cobrale $…**. Si la clienta prefiere guardar su saldo, destilda **Usar su saldo**.
+  3. Cobra y toca **Ya le cobré**. El sello y el cashback se suman solos.
+- **Si se equivoca**, toca **Me equivoqué, deshacer** ese mismo día: vuelve todo a como estaba.
+- **Si no tiene el QR**, toca **No tiene el QR: buscarla** y escribe su WhatsApp. Si la clienta marcó su visita ese día, alcanza con tocar su nombre en la lista.
+- Los QR y códigos de premios que ya se entregaron siguen sirviendo.
 - **Para una promo**, completá `Promo: nombre`, `Promo: desde` y `Promo: hasta`. Cada persona tiene un giro por nombre de promo.
 
 ## Reglas
 
+- **Cashback:** 5% de lo cobrado, ya descontados el premio y el saldo usado, redondeado a pesos enteros. El turno en que se usa un premio de la ruleta no suma cashback, pero sí sello. Los premios de la tarjeta de sellos sí suman cashback sobre lo que se paga.
+- **Sellos:** 1 por visita pagada y no más de uno por día. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
+- **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande.
+- **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
+- El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.
 - Se anotan celulares de cualquier país. Los que no son de Uruguay van con el código de país, por ejemplo +53 para Cuba.
 - Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, para el primer turno. Giro y cupón vencen a los 30 días del registro.
 - Cumpleaños: un giro por año, durante todo el mes, con sus propias chances. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
 - Promo: un giro por persona, entre las fechas de la promo.
-- Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. Si se ganan sin haber venido después, se cuenta desde el día del giro. Cada check-in corre la fecha, pero no revive un cupón vencido.
+- Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. La última visita es el último cobro; si no hubo, se cuenta desde el día en que ganó el premio. Marcar la visita con el QR del salón no corre la fecha, y un cupón vencido no revive.
 - El premio lo sortea el servidor, que también controla que cada giro se use una sola vez.
 - No borres filas de Club Cupones: ahí queda anotado quién ya giró. Si borrás una, esa persona puede girar de nuevo.
-- El QR de un premio lleva solo su código, sin datos de la clienta. Si lo escanea otra persona, no ve nada ni lo puede usar. Cada premio se usa una sola vez.
+- El QR de la clienta lleva solo un código, sin sus datos. Si lo escanea otra persona, no ve nada ni puede usar nada. Cada premio se usa una sola vez.
 - Un solo premio por día para cada clienta: si ya usó uno, la pantalla de Dorys no deja usar otro.
 - Una visita por día, solo con la clave del QR y entre las 8:00 y las 21:00.
 - Después de 5 cumpleaños errados, ese WhatsApp queda bloqueado 6 horas.
@@ -134,4 +145,4 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 ## Límites
 
 - No se comprueba que el WhatsApp sea de quien lo escribe. Conviene mirar el nombre al aceptar el cupón.
-- Alguien podría guardar el link del QR y marcar una visita desde su casa en horario del salón. Por eso una visita sola no debería dar sellos ni cashback: eso tiene que salir de un servicio cobrado.
+- Alguien podría guardar el link del QR y marcar una visita desde su casa en horario del salón. Por eso el check-in no da sellos ni cashback: salen solo de lo que Dorys cobra.

@@ -1,6 +1,6 @@
 /**
- * CLUB DORYS LATIN: registro, giro de bienvenida, ruleta, check-in por QR y
- * pantalla de Dorys para usar los premios.
+ * CLUB DORYS LATIN: registro, giro de bienvenida, ruleta, check-in por QR,
+ * tarjeta de sellos, cashback y pantalla de Dorys para cobrar y usar premios.
  *
  * Este archivo va en el MISMO proyecto de Apps Script que las reservas, como un
  * archivo nuevo. No toca las pestañas "reservas" ni "Reseñas". Todo lo que
@@ -23,12 +23,24 @@ var CLUB_PAGINA_INICIAL = 'https://doryslatin.systeme.io/club';
 var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
+/* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
+var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo
+var CLUB_SELLOS = 8;                // sellos para completar una tarjeta
+var CLUB_TARJETAS = 3;              // tarjetas para el premio mayor
+var CLUB_PREMIO_TARJETA = 'Servicio chico gratis';
+var CLUB_PREMIO_MAYOR = '25% en un servicio grande';
+var CLUB_ORIGEN_TARJETA = 'Tarjeta de sellos ';
+var CLUB_ORIGEN_MAYOR = 'Tres tarjetas ';
+var CLUB_PRECIO_MAXIMO = 500000;    // para frenar un cero de más
+
 var CLUB_HOJAS = {
   config: { nombre: 'Club Config', columnas: ['Dato', 'Valor', 'Qué es'] },
   premios: { nombre: 'Club Premios', columnas: ['Premio', 'Chance', 'Chance en bienvenida', 'Chance en cumpleaños', 'Activo'] },
   clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token'] },
   cupones: { nombre: 'Club Cupones', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Premio', 'Vence', 'Estado', 'Usado el'] },
-  visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] }
+  visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] },
+  // El saldo y los sellos no se guardan: se calculan siempre a partir de estas filas.
+  cobros: { nombre: 'Club Cobros', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp', 'Precio', 'Premio usado', 'Código del premio', 'Descuento', 'Saldo usado', 'Cobrado', 'Cashback', 'Sello', 'Premios ganados', 'Estado', 'Id'] }
 };
 
 var CLUB_CONFIG_INICIAL = [
@@ -77,14 +89,13 @@ function clubInstalar() {
     if (clave === 'premios') {
       hoja.getRange(2, 1, CLUB_PREMIOS_INICIALES.length, def.columnas.length).setValues(CLUB_PREMIOS_INICIALES);
     }
-    if (clave === 'cupones') {
-      hoja.getRange(2, def.columnas.indexOf('Estado') + 1, hoja.getMaxRows() - 1, 1).setDataValidation(
-        SpreadsheetApp.newDataValidation().requireValueInList(['Disponible', 'Usado'], true).build());
-    }
   });
 
   clubActualizarPremios_();
   clubActualizarCupones_();
+  var cupones = libro.getSheetByName(CLUB_HOJAS.cupones.nombre);
+  cupones.getRange(2, clubColumnas_('cupones').indexOf('Estado') + 1, cupones.getMaxRows() - 1, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Disponible', 'Usado', 'Anulado'], true).build());
 
   var config = clubConfig_();
   CLUB_CONFIG_INICIAL.forEach(function (fila) {
@@ -265,7 +276,6 @@ function clubCheckin_(datos, config) {
   });
   if (!yaMarcada) {
     clubAgregar_('visitas', { 'Fecha': hoy, 'Hora': hora, 'Nombre': cliente['Nombre'], 'WhatsApp': cliente['WhatsApp'] });
-    clubRenovarCupones_(cliente);
   }
   // Solo con el número no se muestra el nombre ni los cupones de nadie.
   if (!datos.token) return { ok: true, yaMarcada: yaMarcada };
@@ -298,6 +308,8 @@ function clubDorys_(datos, config) {
     case 'club_dorys_buscar': return clubDorysBuscar_(datos);
     case 'club_dorys_usar': return clubConCandado_(function () { return clubDorysUsar_(datos); });
     case 'club_dorys_deshacer': return clubConCandado_(function () { return clubDorysDeshacer_(datos); });
+    case 'club_dorys_cobrar': return clubConCandado_(function () { return clubDorysCobrar_(datos); });
+    case 'club_dorys_deshacer_cobro': return clubConCandado_(function () { return clubDorysDeshacerCobro_(datos); });
     default: return clubError_('accion', 'No entendí el pedido.');
   }
 }
@@ -307,12 +319,16 @@ function clubDorysHoy_() {
   var hoy = clubHoy_();
   var clientas = clubFilas_('visitas').filter(function (v) { return clubFecha_(v['Fecha']) === hoy; }).reverse();
   return { ok: true, clientas: clientas.map(function (v) {
-    return { nombre: v['Nombre'], whatsapp: v['WhatsApp'], premios: clubCuponesDe_(v).filter(clubVigente_).length };
+    return { nombre: v['Nombre'], whatsapp: v['WhatsApp'], premios: clubCuponesDe_(v).filter(clubVigente_).length, cobrada: !!clubCobroDeHoy_(v['WhatsApp']) };
   }) };
 }
 
-/** Busca por código o, si la clienta no lo tiene a mano, por su WhatsApp. */
+/** Busca por el QR de la clienta, por el código de un premio o por WhatsApp. */
 function clubDorysBuscar_(datos) {
+  if (/^DC-/i.test(String(datos.texto || ''))) {
+    var cliente = clubFilas_('clientes').filter(function (c) { return clubCodigoClienta_(c) === String(datos.texto).toUpperCase(); })[0];
+    return cliente ? clubDorysFicha_(cliente['WhatsApp']) : clubError_('no_existe', 'Ese QR no es de una clienta del club.');
+  }
   var cupon = clubCuponPorCodigo_(datos.texto);
   if (cupon) return clubDorysFicha_(cupon['WhatsApp'], cupon);
   var whatsapp = clubWhatsapp_(datos.texto);
@@ -338,6 +354,9 @@ function clubDorysDeshacer_(datos) {
   var cupon = clubCuponPorCodigo_(datos.codigo);
   if (!cupon) return clubError_('no_existe', 'No encontré ese código.');
   if (cupon['Estado'] === 'Usado') {
+    // Si se usó al cobrar, se deshace el cobro entero: el sello y el saldo también.
+    var cobro = clubCobrosDe_(cupon['WhatsApp']).filter(function (c) { return c['Código del premio'] === cupon['Código']; })[0];
+    if (cobro) return clubDorysDeshacerCobro_({ id: cobro['Id'] });
     if (clubFecha_(cupon['Usado el']) !== clubHoy_()) return clubError_('tarde', 'Ese premio se usó otro día y ya no se puede deshacer.');
     clubEscribir_('cupones', cupon, 'Estado', 'Disponible');
     clubEscribir_('cupones', cupon, 'Usado el', '');
@@ -346,9 +365,111 @@ function clubDorysDeshacer_(datos) {
   return clubDorysFicha_(cupon['WhatsApp'], cupon);
 }
 
+/**
+ * Anota lo que se cobró. Con eso se descuenta el premio y el saldo, y se suman
+ * el sello y el cashback. "id" lo inventa la pantalla para cada cobro: si se
+ * corta internet y se toca de nuevo, no se anota dos veces.
+ */
+function clubDorysCobrar_(datos) {
+  if (!clubColumnas_('cobros').length) return clubError_('instalar', 'Falta un paso de la instalación: ejecutar clubInstalar.');
+  var id = String(datos.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+  var whatsapp = String(datos.whatsapp || '');
+  var cliente = clubBuscarCliente_('WhatsApp', whatsapp);
+  if (!id || !cliente) return clubError_('no_existe', 'No encontré a esa clienta. Volvé y buscala de nuevo.');
+
+  var repetido = clubFilas_('cobros').filter(function (c) { return c['Id'] === id; })[0];
+  if (repetido) return repetido['Estado'] === 'OK' ? clubRecienCobrado_(whatsapp) : clubError_('anulado', 'Ese cobro ya se deshizo. Volvé y cargalo de nuevo.');
+
+  var usadoHoy = clubUsadoHoy_(whatsapp);
+  var cupon = datos.codigo ? clubCuponPorCodigo_(datos.codigo) : null;
+  if (datos.codigo && (!cupon || cupon['WhatsApp'] !== whatsapp || !clubVigente_(cupon) || usadoHoy)) {
+    return clubError_('cambio', 'Ese premio ya no se puede usar hoy. Volvé y buscala de nuevo.');
+  }
+  var porcentaje = cupon && clubPorcentaje_(cupon['Premio']);
+  var precio = Number(datos.precio);
+  if (!(precio % 1 === 0 && precio >= 0 && precio <= CLUB_PRECIO_MAXIMO)) return clubError_('precio', 'Revisá el precio.');
+  // Solo un servicio gratis puede salir $0.
+  if (!precio && (!cupon || porcentaje)) return clubError_('precio', 'Escribí cuánto sale el servicio.');
+
+  var descuento = porcentaje ? Math.round(precio * porcentaje / 100) : 0;
+  var saldoUsado = datos.usarSaldo ? Math.min(clubCuenta_(whatsapp).saldo, precio - descuento) : 0;
+  var cobrado = precio - descuento - saldoUsado;
+  // Lo que se anota tiene que ser lo mismo que Dorys vio en la pantalla y cobró.
+  if (Number(datos.total) !== cobrado) return clubError_('cambio', 'Cambiaron los datos de la clienta. Volvé y buscala de nuevo.');
+
+  var hoy = clubHoy_();
+  var conRuleta = clubEsDeRuleta_(cupon) || clubEsDeRuleta_(usadoHoy);
+  // Un sello por visita pagada: ni un servicio gratis solo ni un segundo cobro del mismo día suman otro.
+  var yaTieneSello = clubCobrosDe_(whatsapp).some(function (c) { return clubFecha_(c['Fecha']) === hoy && c['Sello'] === '1'; });
+  var sello = cobrado + saldoUsado > 0 && !yaTieneSello ? 1 : 0;
+
+  clubAgregar_('cobros', {
+    'Fecha': hoy, 'Hora': Utilities.formatDate(clubReloj_(), CLUB_ZONA, 'HH:mm'),
+    'Nombre': cliente['Nombre'], 'WhatsApp': whatsapp, 'Precio': precio,
+    'Premio usado': cupon ? cupon['Premio'] : '', 'Código del premio': cupon ? cupon['Código'] : '',
+    'Descuento': descuento, 'Saldo usado': saldoUsado, 'Cobrado': cobrado,
+    'Cashback': conRuleta ? 0 : Math.round(cobrado * CLUB_CASHBACK / 100),
+    'Sello': sello, 'Premios ganados': '', 'Estado': 'OK', 'Id': id
+  });
+  if (cupon) {
+    clubEscribir_('cupones', cupon, 'Usado el', hoy);
+    clubEscribir_('cupones', cupon, 'Estado', 'Usado');
+  }
+
+  var total = clubCuenta_(whatsapp).totalSellos;
+  if (sello && total % CLUB_SELLOS === 0) {
+    var tarjeta = total / CLUB_SELLOS;
+    var ganados = [clubDarCupon_(cliente, { origen: CLUB_ORIGEN_TARJETA + tarjeta }, CLUB_PREMIO_TARJETA)];
+    if (tarjeta % CLUB_TARJETAS === 0) {
+      ganados.push(clubDarCupon_(cliente, { origen: CLUB_ORIGEN_MAYOR + tarjeta / CLUB_TARJETAS }, CLUB_PREMIO_MAYOR));
+    }
+    clubEscribir_('cobros', clubCobroDeHoy_(whatsapp), 'Premios ganados', ganados.join(' '));
+  }
+  clubRenovarCupones_(cliente);
+  SpreadsheetApp.flush();
+  return clubRecienCobrado_(whatsapp);
+}
+
+function clubRecienCobrado_(whatsapp) {
+  var ficha = clubDorysFicha_(whatsapp);
+  ficha.recienCobrado = true;
+  return ficha;
+}
+
+/** Vuelve todo a como estaba antes del cobro. Solo el mismo día y empezando por el último. */
+function clubDorysDeshacerCobro_(datos) {
+  var cobro = clubFilas_('cobros').filter(function (c) { return c['Id'] && c['Id'] === String(datos.id || ''); })[0];
+  if (!cobro) return clubError_('no_existe', 'No encontré ese cobro.');
+  var whatsapp = cobro['WhatsApp'];
+  if (cobro['Estado'] === 'OK') {
+    if (clubFecha_(cobro['Fecha']) !== clubHoy_()) return clubError_('tarde', 'Ese cobro es de otro día y ya no se puede deshacer.');
+    if (clubCobroDeHoy_(whatsapp) !== cobro) return clubError_('orden', 'Hoy hay otro cobro después de ese. Volvé, buscala de nuevo y deshacé primero el último.');
+    clubEscribir_('cobros', cobro, 'Estado', 'Anulado');
+    var ganados = cobro['Premios ganados'].split(' ');
+    clubCuponesDe_(cobro).forEach(function (c) {
+      if (c['Código'] === cobro['Código del premio']) {
+        clubEscribir_('cupones', c, 'Estado', 'Disponible');
+        clubEscribir_('cupones', c, 'Usado el', '');
+      } else if (ganados.indexOf(c['Código']) >= 0) {
+        clubEscribir_('cupones', c, 'Estado', 'Anulado');
+      }
+    });
+    // El cobro había corrido los vencimientos: vuelven a contar desde la visita anterior.
+    var ultima = clubCuenta_(whatsapp).ultima;
+    clubCuponesDe_(cobro).filter(clubVigente_).forEach(function (c) {
+      if (c['Origen'] === 'Bienvenida' || clubFecha_(c['Vence']) !== clubFinMesSiguiente_(clubHoy_())) return;
+      var alta = clubFecha_(c['Fecha']);
+      clubEscribir_('cupones', c, 'Vence', clubFinMesSiguiente_(alta > ultima ? alta : ultima));
+    });
+    SpreadsheetApp.flush();
+  }
+  return clubDorysFicha_(whatsapp);
+}
+
 function clubDorysFicha_(whatsapp, cupon) {
   var cliente = clubBuscarCliente_('WhatsApp', whatsapp) || {};
-  var visitas = clubFilas_('visitas').filter(function (v) { return v['WhatsApp'] === whatsapp; });
+  var visitas = clubFechasDeVisita_(whatsapp);
+  var cobro = clubCobroDeHoy_(whatsapp);
   var usadoHoy = clubUsadoHoy_(whatsapp);
   return {
     ok: true,
@@ -359,10 +480,18 @@ function clubDorysFicha_(whatsapp, cupon) {
       cumple: clubPartesCumple_(cliente['Cumpleaños']),
       desde: clubFecha_(cliente['Fecha']),
       visitas: visitas.length,
-      ultima: visitas.length ? clubFecha_(visitas[visitas.length - 1]['Fecha']) : ''
+      ultima: visitas.length ? visitas[visitas.length - 1] : ''
     },
     premio: cupon ? clubDorysPremio_(cupon) : null,
     usadoHoy: usadoHoy ? clubDorysPremio_(usadoHoy) : null,
+    cuenta: clubCuentaPublica_(whatsapp),
+    cobroHoy: cobro ? {
+      id: cobro['Id'], cobrado: clubNumero_(cobro['Cobrado']), premio: cobro['Premio usado'],
+      saldoUsado: clubNumero_(cobro['Saldo usado']), cashback: clubNumero_(cobro['Cashback']), sello: clubNumero_(cobro['Sello']),
+      ganados: clubFilas_('cupones').filter(function (c) {
+        return cobro['Premios ganados'].split(' ').indexOf(c['Código']) >= 0;
+      }).map(function (c) { return c['Premio']; })
+    } : null,
     premios: clubCuponesDe_({ 'WhatsApp': whatsapp }).filter(clubVigente_).map(clubDorysPremio_)
   };
 }
@@ -371,7 +500,8 @@ function clubDorysPremio_(cupon) {
   return {
     codigo: cupon['Código'], nombre: cupon['Premio'], origen: cupon['Origen'],
     vence: clubFecha_(cupon['Vence']), usadoEl: clubFecha_(cupon['Usado el']),
-    estado: clubVigente_(cupon) ? 'vale' : cupon['Estado'] === 'Disponible' ? 'vencido' : 'usado'
+    ruleta: clubEsDeRuleta_(cupon),
+    estado: clubVigente_(cupon) ? 'vale' : cupon['Estado'] === 'Disponible' ? 'vencido' : cupon['Estado'] === 'Anulado' ? 'anulado' : 'usado'
   };
 }
 
@@ -447,7 +577,78 @@ function clubFinMesSiguiente_(fecha) {
   return new Date(Date.UTC(p[0], p[1] + 1, 0)).toISOString().slice(0, 10);
 }
 
-/** Cada visita corre el vencimiento de los cupones vigentes. El de bienvenida es fijo. */
+/* ---------- Sellos y cashback ---------- */
+
+/** Los cobros que valen de una clienta, del más viejo al más nuevo. */
+function clubCobrosDe_(whatsapp) {
+  return clubFilas_('cobros').filter(function (c) { return c['WhatsApp'] === whatsapp && c['Estado'] === 'OK'; });
+}
+
+/** El último cobro de hoy, si hay. */
+function clubCobroDeHoy_(whatsapp) {
+  var hoy = clubHoy_();
+  return clubCobrosDe_(whatsapp).filter(function (c) { return clubFecha_(c['Fecha']) === hoy; }).pop() || null;
+}
+
+/**
+ * Repasa los cobros en orden y saca el saldo, los sellos y los movimientos.
+ * El saldo vence el último día del mes siguiente al último cobro. Los sellos no vencen.
+ */
+function clubCuenta_(whatsapp) {
+  var cuenta = { saldo: 0, totalSellos: 0, ultima: '', movimientos: [] };
+  function vencer(hasta) {
+    if (!cuenta.saldo || hasta <= clubFinMesSiguiente_(cuenta.ultima)) return;
+    cuenta.movimientos.push({ fecha: clubFinMesSiguiente_(cuenta.ultima), tipo: 'vencio', saldo: -cuenta.saldo });
+    cuenta.saldo = 0;
+  }
+  clubCobrosDe_(whatsapp).forEach(function (c) {
+    var fecha = clubFecha_(c['Fecha']), usado = clubNumero_(c['Saldo usado']), cashback = clubNumero_(c['Cashback']), sello = clubNumero_(c['Sello']);
+    vencer(fecha);
+    cuenta.saldo = Math.max(0, cuenta.saldo - usado) + cashback;
+    cuenta.totalSellos += sello;
+    cuenta.ultima = fecha;
+    if (usado) cuenta.movimientos.push({ fecha: fecha, tipo: 'uso', saldo: -usado });
+    cuenta.movimientos.push({ fecha: fecha, tipo: 'visita', saldo: cashback, sello: sello, premio: c['Premio usado'] });
+    if (sello && cuenta.totalSellos % CLUB_SELLOS === 0) cuenta.movimientos.push({ fecha: fecha, tipo: 'tarjeta', saldo: 0 });
+  });
+  vencer(clubHoy_());
+  return cuenta;
+}
+
+/** Lo que muestran las dos páginas. */
+function clubCuentaPublica_(whatsapp) {
+  var cuenta = clubCuenta_(whatsapp);
+  return {
+    saldo: cuenta.saldo,
+    vence: cuenta.saldo ? clubFinMesSiguiente_(cuenta.ultima) : '',
+    sellos: cuenta.totalSellos % CLUB_SELLOS,
+    tarjeta: Math.floor(cuenta.totalSellos / CLUB_SELLOS) % CLUB_TARJETAS + 1,
+    porTarjeta: CLUB_SELLOS, tarjetas: CLUB_TARJETAS, cashback: CLUB_CASHBACK
+  };
+}
+
+/** Días en que vino: marcó la visita con el QR o Dorys le cobró. */
+function clubFechasDeVisita_(whatsapp) {
+  var fechas = {};
+  clubFilas_('visitas').concat(clubCobrosDe_(whatsapp)).forEach(function (v) {
+    if (v['WhatsApp'] === whatsapp) fechas[clubFecha_(v['Fecha'])] = true;
+  });
+  return Object.keys(fechas).sort();
+}
+
+function clubEsDeRuleta_(cupon) {
+  return !!cupon && cupon['Origen'].indexOf(CLUB_ORIGEN_TARJETA) !== 0 && cupon['Origen'].indexOf(CLUB_ORIGEN_MAYOR) !== 0;
+}
+
+function clubPorcentaje_(premio) {
+  var m = String(premio).match(/(\d+)\s*%/);
+  return m ? Math.min(100, Number(m[1])) : 0;
+}
+
+/** El QR de la clienta. Es solo un pedacito de su token: con esto no se puede entrar a su tarjeta. */
+function clubCodigoClienta_(cliente) { return 'DC-' + cliente['Token'].slice(0, 8).toUpperCase(); }
+
+/** Cada cobro corre el vencimiento de los cupones vigentes. El de bienvenida es fijo. */
 function clubRenovarCupones_(cliente) {
   var hoy = clubHoy_();
   var vence = clubFinMesSiguiente_(hoy);
@@ -486,6 +687,7 @@ function clubDarCupon_(cliente, giro, premio) {
     'Código': codigo, 'Fecha': hoy, 'Nombre': cliente['Nombre'], 'WhatsApp': cliente['WhatsApp'],
     'Origen': giro.origen, 'Premio': premio, 'Vence': giro.vence || clubFinMesSiguiente_(hoy), 'Estado': 'Disponible'
   });
+  return codigo;
 }
 
 function clubTarjeta_(cliente, config, extra) {
@@ -493,9 +695,12 @@ function clubTarjeta_(cliente, config, extra) {
     ok: true,
     token: cliente['Token'],
     nombre: cliente['Nombre'].split(' ')[0],
-    visitas: clubFilas_('visitas').filter(function (v) { return v['WhatsApp'] === cliente['WhatsApp']; }).length,
+    qr: clubCodigoClienta_(cliente),
+    visitas: clubFechasDeVisita_(cliente['WhatsApp']).length,
+    cuenta: clubCuentaPublica_(cliente['WhatsApp']),
+    movimientos: clubCuenta_(cliente['WhatsApp']).movimientos.slice(-10).reverse(),
     cupones: clubCuponesDe_(cliente).filter(clubVigente_).map(function (c) {
-      return { codigo: c['Código'], premio: c['Premio'], bienvenida: c['Origen'] === 'Bienvenida', vence: clubFecha_(c['Vence']) };
+      return { codigo: c['Código'], premio: c['Premio'], bienvenida: c['Origen'] === 'Bienvenida', ruleta: clubEsDeRuleta_(c), vence: clubFecha_(c['Vence']) };
     }),
     giros: clubGiros_(cliente, config).map(function (g) {
       return { clave: g.clave, titulo: g.titulo, ruleta: clubNombres_(g.premios) };
@@ -604,6 +809,8 @@ function clubSumarDias_(fecha, dias) {
 
 function clubDos_(n) { return ('0' + Number(n)).slice(-2); }
 function clubSi_(v) { return /^s[ií]$/i.test(String(v || '').trim()); }
+/** Importes de la hoja, aunque alguien los corrija a mano como "1.500". */
+function clubNumero_(v) { return Number(String(v || '').replace(/[^\d,-]/g, '').replace(',', '.')) || 0; }
 function clubEntero_(v, porDefecto) { var n = parseInt(v, 10); return n > 0 ? n : porDefecto; }
 function clubReloj_() { return new Date(); }
 function clubAzar_() { return Math.random(); }

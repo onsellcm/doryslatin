@@ -290,16 +290,20 @@ test('promo: un giro por persona, solo entre sus fechas', () => {
   assert.equal(tiene(), false);
 });
 
-test('los cupones vencen a fin del mes siguiente y cada visita los corre', () => {
+test('los cupones vencen a fin del mes siguiente y cada cobro los corre; el check-in no', () => {
   const e = crearEntorno({ ahora: '2027-01-05T15:00:00Z' }).abrir();
+  const cobrar = cobrador(e);
   const k = e.config('Clave del QR');
   const { token } = e.post(ANA);
   e.ahora = new Date('2027-03-20T15:00:00Z');
   assert.equal(e.post({ action: 'club_girar', token, giro: 'cumple' }).cupones[0].vence, '2027-04-30');
   e.ahora = new Date('2027-04-30T15:00:00Z');
-  assert.equal(e.post({ action: 'club_checkin', token, k }).cupones[0].vence, '2027-05-31');
+  assert.equal(e.post({ action: 'club_checkin', token, k }).cupones[0].vence, '2027-04-30');
+  cobrar(1000);
+  assert.equal(e.post({ action: 'club_tarjeta', token }).cupones[0].vence, '2027-05-31');
   e.ahora = new Date('2027-06-01T15:00:00Z');
-  assert.equal(e.post({ action: 'club_checkin', token, k }).cupones.length, 0); // vencido no revive
+  cobrar(1000);
+  assert.equal(e.post({ action: 'club_tarjeta', token }).cupones.length, 0); // vencido no revive
   for (const [dia, fin] of [['2027-12-31', '2028-01-31'], ['2028-01-31', '2028-02-29'], ['2027-11-30', '2027-12-31']]) {
     assert.equal(e.ctx.clubFinMesSiguiente_(dia), fin);
   }
@@ -432,7 +436,7 @@ test('Dorys: ve a las que vinieron hoy, aunque el club esté cerrado', () => {
   assert.deepEqual(dorys('hoy').clientas, []);
   e.post({ action: 'club_checkin', token, k: e.config('Clave del QR') });
   e.config('Club abierto', 'NO');
-  assert.deepEqual(dorys('hoy').clientas, [{ nombre: 'Ana Prueba', whatsapp: '59899123456', premios: 1 }]);
+  assert.deepEqual(dorys('hoy').clientas, [{ nombre: 'Ana Prueba', whatsapp: '59899123456', premios: 1, cobrada: false }]);
   e.ahora = new Date('2027-03-11T15:00:00Z');
   assert.deepEqual(dorys('hoy').clientas, []);
 });
@@ -450,4 +454,190 @@ test('actualizar: una hoja ya instalada suma "Usado el" sin perder cupones', () 
   assert.deepEqual(hoja.filas[1].slice(0, 8), filaVieja);
   assert.equal(e.config('Clave del QR'), qr);
   assert.equal(e.post({ action: 'club_dorys_usar', clave: e.config('Clave de Dorys'), codigo }).recienUsado, true);
+});
+
+/* ---------- Cobros: sellos y cashback ---------- */
+let numero = 0;
+/** Cobra como la pantalla de Dorys: calcula el total con la ficha y lo manda. */
+function cobrador(e, whatsapp = '59899123456') {
+  return (precio, { codigo, usarSaldo = false, ...resto } = {}) => {
+    const clave = e.config('Clave de Dorys');
+    const ficha = e.post({ action: 'club_dorys_buscar', clave, texto: '+' + whatsapp });
+    const premio = ficha.premios.find(p => p.codigo === codigo);
+    const pct = premio && /(\d+)%/.exec(premio.nombre);
+    const neto = precio - (pct ? Math.round(precio * pct[1] / 100) : 0);
+    const total = neto - (usarSaldo ? Math.min(ficha.cuenta.saldo, neto) : 0);
+    return e.post({ action: 'club_dorys_cobrar', clave, whatsapp, precio, codigo, usarSaldo, total, id: 'c' + ++numero, ...resto });
+  };
+}
+function conClienta(opciones) {
+  const e = crearEntorno(opciones).abrir();
+  const { token } = e.post(ANA);
+  const clave = e.config('Clave de Dorys');
+  return {
+    e, token, cobrar: cobrador(e),
+    dorys: (accion, datos) => e.post({ action: 'club_dorys_' + accion, clave, ...datos }),
+    tarjeta: () => e.post({ action: 'club_tarjeta', token }),
+    dia: f => { e.ahora = new Date(f + 'T15:00:00Z'); },
+  };
+}
+
+test('recién registrada: tarjeta 1 con 0 de 8 sellos y saldo 0', () => {
+  const { tarjeta } = conClienta();
+  const t = tarjeta();
+  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, tarjetas: 3, cashback: 5 });
+  assert.deepEqual(t.movimientos, []);
+});
+
+test('el check-in no suma sello ni saldo; el cobro sí', () => {
+  const { e, token, cobrar, tarjeta } = conClienta();
+  e.post({ action: 'club_checkin', token, k: e.config('Clave del QR') });
+  assert.equal(tarjeta().cuenta.sellos, 0);
+  const r = cobrar(1000);
+  assert.equal(r.recienCobrado, true);
+  assert.equal(r.cobroHoy.cashback, 50);
+  const t = tarjeta();
+  assert.equal(t.cuenta.saldo, 50);
+  assert.equal(t.cuenta.sellos, 1);
+  assert.equal(t.cuenta.vence, '2027-04-30');
+  assert.equal(t.visitas, 1); // check-in y cobro del mismo día son una visita
+});
+
+test('cashback: 5% de lo cobrado, después de descontar el saldo usado', () => {
+  const { cobrar, tarjeta, dia } = conClienta();
+  cobrar(1000);
+  dia('2027-03-20');
+  const r = cobrar(1050, { usarSaldo: true });
+  assert.equal(r.cobroHoy.cobrado, 1000);
+  assert.equal(tarjeta().cuenta.saldo, 50);
+  dia('2027-03-21');
+  assert.equal(cobrar(30, { usarSaldo: true }).cobroHoy.cobrado, 0); // pagó todo con saldo: es visita pagada
+  assert.equal(tarjeta().cuenta.saldo, 20);
+  assert.equal(tarjeta().cuenta.sellos, 3);
+});
+
+test('con un premio de la ruleta: descuenta, suma sello y no suma cashback, tampoco en otro cobro del día', () => {
+  const { e, token, cobrar, tarjeta } = conClienta();
+  e.azar = () => 0.6;
+  const codigo = e.post({ action: 'club_girar', token, giro: 'bienvenida' }).cupones[0].codigo;
+  e.azar = Math.random;
+  const r = cobrar(1000, { codigo });
+  assert.equal(r.cobroHoy.cobrado, 900);
+  assert.equal(r.cobroHoy.cashback, 0);
+  assert.equal(r.cobroHoy.sello, 1);
+  assert.equal(cobrar(500).cobroHoy.cashback, 0);
+  assert.equal(tarjeta().cuenta.sellos, 1); // un sello por visita
+  assert.equal(tarjeta().cupones.length, 0);
+  assert.equal(cobrar(500, { codigo, total: 450 }).codigo, 'cambio');
+});
+
+test('servicio gratis: puede salir $0 y ahí no hay sello; si paga algo más, sí', () => {
+  const { e, token, cobrar, dorys, tarjeta } = conClienta();
+  e.azar = () => 0.95;
+  const codigo = e.post({ action: 'club_girar', token, giro: 'bienvenida' }).cupones[0].codigo;
+  e.azar = Math.random;
+  const r = cobrar(0, { codigo });
+  assert.deepEqual([r.cobroHoy.cobrado, r.cobroHoy.sello], [0, 0]);
+  dorys('deshacer_cobro', { id: r.cobroHoy.id });
+  assert.equal(tarjeta().cupones.length, 1);
+  assert.deepEqual([cobrar(700, { codigo }).cobroHoy.cobrado, tarjeta().cuenta.sellos], [700, 1]);
+});
+
+test('8 sellos dan un servicio chico; la tercera tarjeta suma el 25%, y ese sí da cashback', () => {
+  const { cobrar, tarjeta, dia } = conClienta();
+  const fecha = n => new Date(Date.UTC(2027, 2, 10 + n)).toISOString().slice(0, 10);
+  for (let i = 0; i < 24; i++) {
+    dia(fecha(i));
+    const r = cobrar(1000);
+    assert.deepEqual(r.cobroHoy.ganados, i === 23 ? ['Servicio chico gratis', '25% en un servicio grande'] : i % 8 === 7 ? ['Servicio chico gratis'] : []);
+    if (i === 7) assert.deepEqual([tarjeta().cuenta.sellos, tarjeta().cuenta.tarjeta], [0, 2]);
+  }
+  const t = tarjeta();
+  assert.deepEqual([t.cuenta.sellos, t.cuenta.tarjeta, t.cuenta.saldo], [0, 1, 1200]);
+  dia(fecha(24));
+  const mayor = t.cupones.find(c => /25%/.test(c.premio));
+  assert.equal(mayor.ruleta, false);
+  const r = cobrar(6000, { codigo: mayor.codigo });
+  assert.deepEqual([r.cobroHoy.cobrado, r.cobroHoy.cashback], [4500, 225]);
+});
+
+test('el saldo vence el último día del mes siguiente y los sellos no', () => {
+  const { cobrar, tarjeta, dia } = conClienta();
+  cobrar(1000); // 10/03
+  dia('2027-04-30');
+  assert.equal(tarjeta().cuenta.saldo, 50);
+  dia('2027-05-01');
+  const t = tarjeta();
+  assert.deepEqual([t.cuenta.saldo, t.cuenta.sellos], [0, 1]);
+  assert.deepEqual(t.movimientos[0], { fecha: '2027-04-30', tipo: 'vencio', saldo: -50 });
+  cobrar(2000); // el vencido no vuelve
+  assert.equal(tarjeta().cuenta.saldo, 100);
+});
+
+test('deshacer un cobro deja todo como estaba, premios ganados incluidos', () => {
+  const { e, token, cobrar, dorys, tarjeta, dia } = conClienta();
+  for (let d = 10; d < 17; d++) { dia('2027-03-' + d); cobrar(1000); }
+  dia('2027-04-05');
+  e.config('Promo: nombre', 'Abril'); e.config('Promo: desde', '01/04/2027'); e.config('Promo: hasta', '30/04/2027');
+  e.azar = () => 0;
+  const codigo = e.post({ action: 'club_girar', token, giro: 'promo' }).cupones[0].codigo;
+  e.azar = Math.random;
+  dia('2027-05-02');
+  const antes = JSON.stringify(tarjeta());
+  const r = cobrar(1000, { codigo });
+  assert.equal(r.cobroHoy.ganados.length, 1);
+  assert.equal(tarjeta().cupones[0].premio, 'Servicio chico gratis');
+  const u = dorys('deshacer_cobro', { id: r.cobroHoy.id });
+  assert.equal(u.cobroHoy, null);
+  assert.equal(JSON.stringify(tarjeta()), antes);
+  // Con el "deshacer" de la pantalla anterior pasa lo mismo.
+  cobrar(1000, { codigo });
+  dorys('deshacer', { codigo });
+  assert.equal(JSON.stringify(tarjeta()), antes);
+  const otro = cobrar(1000);
+  dia('2027-05-03');
+  assert.equal(dorys('deshacer_cobro', { id: otro.cobroHoy.id }).codigo, 'tarde');
+});
+
+test('dos cobros el mismo día: se deshace primero el último', () => {
+  const { cobrar, dorys, tarjeta } = conClienta();
+  const a = cobrar(1000).cobroHoy.id, b = cobrar(400).cobroHoy.id;
+  assert.equal(tarjeta().cuenta.saldo, 70);
+  assert.equal(dorys('deshacer_cobro', { id: a }).codigo, 'orden');
+  assert.equal(dorys('deshacer_cobro', { id: b }).cobroHoy.id, a);
+  assert.equal(tarjeta().cuenta.saldo, 50);
+});
+
+test('tocar dos veces o reintentar no cobra dos veces', () => {
+  const { e, cobrar, tarjeta } = conClienta();
+  cobrar(1000, { id: 'mismo' });
+  assert.equal(cobrar(1000, { id: 'mismo' }).recienCobrado, true);
+  assert.equal(e.filas('Club Cobros').length, 1);
+  assert.equal(tarjeta().cuenta.saldo, 50);
+});
+
+test('no se anota nada raro: precio, total, premio ajeno, sin clave o sin la pestaña', () => {
+  const { e, token, cobrar } = conClienta();
+  for (const precio of [0, -5, 10.5, 9999999, 'mil', null]) assert.equal(cobrar(precio, { total: precio }).codigo, 'precio');
+  assert.equal(cobrar(1000, { total: 900 }).codigo, 'cambio');
+  e.post({ ...ANA, whatsapp: '098765432' });
+  const ajeno = e.post({ action: 'club_girar', token, giro: 'bienvenida' }).cupones[0].codigo;
+  assert.equal(cobrador(e, '59898765432')(1000, { codigo: ajeno }).codigo, 'cambio');
+  assert.equal(cobrar(1000, { clave: 'otra' }).codigo, 'clave');
+  assert.equal(e.post({ action: 'club_cobrar', token, precio: 1000 }).codigo, 'accion');
+  assert.equal(e.filas('Club Cobros').length, 0);
+  e.hojas.splice(e.hojas.findIndex(h => h.nombre === 'Club Cobros'), 1);
+  assert.equal(cobrar(1000).codigo, 'instalar');
+  e.ctx.clubInstalar();
+  assert.equal(cobrar(1000).ok, true);
+});
+
+test('el QR de la clienta abre su ficha a Dorys y no sirve para entrar a la tarjeta', () => {
+  const { e, dorys, tarjeta, token } = conClienta();
+  const { qr } = tarjeta();
+  assert.match(qr, /^DC-[0-9A-F]{8}$/);
+  assert.equal(dorys('buscar', { texto: qr }).clienta.nombre, 'Ana Prueba');
+  assert.equal(dorys('buscar', { texto: 'DC-00000000' }).codigo, 'no_existe');
+  assert.equal(e.post({ action: 'club_tarjeta', token: qr }).codigo, 'token');
+  assert.equal(e.post({ action: 'club_tarjeta', token: token.slice(0, 8) }).codigo, 'token');
 });

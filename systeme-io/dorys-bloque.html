@@ -40,6 +40,19 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 .pd-camara video{display:block;width:100%;height:min(62vh,520px);object-fit:cover}
 .pd-camara::after{content:'';position:absolute;top:50%;left:50%;width:min(66%,260px);aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid #ff2d7a;pointer-events:none}
 .pd-ayuda{font-size:22px;margin-bottom:16px}
+.pd-resumen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.pd-resumen div{background:#1f1f1f;padding:12px 16px;font-size:18px;color:#d0d0d0;line-height:1.3}
+.pd-resumen b{display:block;font:400 34px/1.1 'Bebas Neue',Impact,'Arial Narrow',sans-serif;color:#fff}
+.pd-elegido{background:#0d6b3a;padding:14px 18px;margin-bottom:22px}
+.pd-elegido b{display:block;font-size:24px;line-height:1.25}
+.pd-elegido span{display:block;font-size:18px}
+.pd-elegido button{background:none;border:0;color:#fff;font:500 18px 'DM Sans',sans-serif;text-decoration:underline;min-height:48px;padding:0;cursor:pointer}
+.pd-wrap .pd-check{display:flex;align-items:center;gap:14px;min-height:64px;margin:16px 0 0;background:#1f1f1f;padding:12px 16px;cursor:pointer}
+.pd-wrap .pd-check input{width:34px;min-height:34px;flex:none;accent-color:#e31463;padding:0}
+.pd-total{border:3px solid #fff;padding:16px 18px;margin-top:20px}
+.pd-total b{display:block;font-size:22px}
+.pd-total strong{display:block;font:400 60px/1 'Bebas Neue',Impact,'Arial Narrow',sans-serif;margin:4px 0 6px}
+.pd-total span{display:block;font-size:18px;color:#d0d0d0}
 .pd-carga{font-size:24px;padding:60px 0;text-align:center}
 </style>
 
@@ -48,13 +61,13 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     <p class="pd-carga" id="pd-carga" role="status">Un momento…</p>
 
     <section id="pd-inicio" hidden>
-      <h1>PREMIOS DEL <span>CLUB</span></h1>
+      <h1>CLUB <span>DORYS LATIN</span></h1>
       <button class="pd-btn" type="button" id="pd-escanear">Escanear el QR</button>
       <p class="pd-error" id="pd-error" role="alert" hidden></p>
-      <button class="pd-btn2" type="button" id="pd-escribir">Escribir el código</button>
+      <button class="pd-btn2" type="button" id="pd-escribir">No tiene el QR: buscarla</button>
       <form id="pd-form" novalidate hidden>
-        <label for="pd-codigo">Escribí el código que está debajo del QR</label>
-        <input id="pd-codigo" type="text" placeholder="DL-" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="24">
+        <label for="pd-codigo">Escribí su WhatsApp o el código del premio</label>
+        <input id="pd-codigo" type="text" placeholder="099…" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="24">
         <button class="pd-btn" type="submit">Buscar</button>
       </form>
       <div id="pd-hoy" hidden>
@@ -74,14 +87,25 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     <section id="pd-ficha" hidden>
       <h1 id="pd-nombre" tabindex="-1"></h1>
       <div class="pd-cartel" id="pd-cartel" role="status"><b id="pd-cartel-1"></b><strong id="pd-cartel-2"></strong><span id="pd-cartel-3"></span></div>
-      <p class="pd-error" id="pd-ficha-error" role="alert" hidden></p>
-      <button class="pd-btn" type="button" id="pd-usar">Usar este premio</button>
-      <button class="pd-btn2" type="button" id="pd-volver">Volver</button>
-      <button class="pd-btn2" type="button" id="pd-deshacer">Me equivoqué, no lo usó</button>
-      <div id="pd-otros">
-        <h2 id="pd-otros-titulo"></h2>
-        <ul class="pd-lista" id="pd-otros-lista"></ul>
+      <div class="pd-resumen"><div>Sellos<b id="pd-sellos"></b></div><div>Saldo<b id="pd-saldo"></b></div></div>
+      <div id="pd-paso-premio">
+        <h2>¿Usa un premio hoy?</h2>
+        <ul class="pd-lista" id="pd-premios"></ul>
       </div>
+      <form id="pd-cobro" novalidate>
+        <div class="pd-elegido" id="pd-elegido"><b id="pd-elegido-nombre"></b><span id="pd-elegido-txt"></span><button type="button" id="pd-cambiar">Cambiar</button></div>
+        <label for="pd-precio" id="pd-precio-txt"></label>
+        <input id="pd-precio" type="text" inputmode="numeric" placeholder="$" autocomplete="off" enterkeyhint="done" maxlength="12">
+        <label class="pd-check" id="pd-usar-saldo-caja"><input type="checkbox" id="pd-usar-saldo"><span id="pd-usar-saldo-txt"></span></label>
+        <div class="pd-total" id="pd-total" role="status" hidden><b>Cobrale</b><strong id="pd-total-monto"></strong><span id="pd-total-cuenta"></span></div>
+        <p class="pd-error" id="pd-cobro-error" role="alert" hidden></p>
+        <button class="pd-btn" type="button" id="pd-cobrar">Ya le cobré</button>
+      </form>
+      <p class="pd-error" id="pd-ficha-error" role="alert" hidden></p>
+      <button class="pd-btn" type="button" id="pd-listo">Listo</button>
+      <button class="pd-btn2" type="button" id="pd-otro">Cargar otro cobro</button>
+      <button class="pd-btn2" type="button" id="pd-deshacer">Me equivoqué, deshacer</button>
+      <button class="pd-btn2" type="button" id="pd-volver">Volver</button>
       <div id="pd-info">
         <h2>Sus datos</h2>
         <dl class="pd-datos" id="pd-datos"></dl>
@@ -188,7 +212,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     var ul = $('hoy-lista');
     ul.textContent = '';
     clientas.forEach(function(c){
-      boton(ul, c.nombre, c.premios ? '🎁 ' + (c.premios === 1 ? '1 premio' : c.premios + ' premios') : 'Sin premios', !c.premios, function(){ buscar('+' + c.whatsapp); });
+      boton(ul, c.nombre, c.cobrada ? '✓ Ya cobrada' : c.premios ? '🎁 ' + (c.premios === 1 ? '1 premio' : c.premios + ' premios') : 'Sin premios', c.cobrada || !c.premios, function(){ buscar('+' + c.whatsapp); });
     });
     $('hoy').hidden = !clientas.length;
   }
@@ -235,9 +259,9 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     $('video').srcObject = null;
   }
 
-  /* Del QR de un premio sale su código; de cualquier otro, vacío. */
+  /* Del QR de la clienta (DC-) o de un premio (DL-) sale su código; de cualquier otro, vacío. */
   function codigoDelQR(texto){
-    var m = String(texto).match(/^https:\/\/[^?#]+\?c=(DL-[A-Z0-9]{5})$/i);
+    var m = String(texto).match(/^https:\/\/[^?#]+\?c=(DL-[A-Z0-9]{5}|DC-[0-9A-F]{8})$/i);
     return m ? m[1] : '';
   }
 
@@ -261,7 +285,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       apagarCamara();
       error('camara-error', e.message === 'lector'
         ? 'No hay conexión. Revisá internet, tocá "Volver" y probá de nuevo.'
-        : 'No pude abrir la cámara. Si el celular pregunta, tocá "Permitir". También podés tocar "Volver" y escribir el código que está debajo del QR.');
+        : 'No pude abrir la cámara. Si el celular pregunta, tocá "Permitir". También podés tocar "Volver" y buscarla por su WhatsApp.');
     });
 
     function mirar(){
@@ -281,7 +305,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
           }
           error('camara-error', /[?&]k=/.test(leido.data)
             ? 'Ese es el cartel del salón. Escaneá el QR que está en el celular de la clienta.'
-            : 'Ese QR no es de un premio del club.');
+            : 'Ese QR no es del club.');
         }
       }
       setTimeout(mirar, 150);
@@ -299,8 +323,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     ver('carga');
     pedir('buscar', {texto: texto}).then(function(r){
       if (r.ok) {
-        /* Con un solo premio no hace falta elegir. */
-        if (!r.premio && r.premios.length === 1) r.premio = r.premios[0];
+        if (!r.cuenta) return avisar('FALTA UN PASO', 'Hay que actualizar Club.gs en el Apps Script y publicar la versión nueva.', true);
         return abrirFicha(r);
       }
       if (r.codigo === 'clave') return sinPermiso();
@@ -321,11 +344,17 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   /* ---------- Ficha ---------- */
   function fecha(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
 
-  function queCobrar(premio){
-    var m = premio.nombre.match(/(\d+)\s*%/);
-    if (m) return 'Descontale el ' + m[1] + '%. Si el servicio sale $1.000, cobrale $' + (1000 - 10 * Number(m[1])) + '.';
-    if (/gratis/i.test(premio.nombre)) return 'Ese servicio no se lo cobres.';
-    return '';
+  function plata(n){ return '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.'); }
+  function porcentaje(premio){
+    var m = premio && premio.nombre.match(/(\d+)\s*%/);
+    return m ? Math.min(100, Number(m[1])) : 0;
+  }
+
+  /* Acepta 1500, 1.500 o 1500,50. Si no es un precio, NaN. */
+  function leerPrecio(){
+    var t = $('precio').value.replace(/[\s$]/g, '');
+    if (/^\d{1,3}([.,]\d{3})+$/.test(t)) return Number(t.replace(/[.,]/g, ''));
+    return /^\d+([.,]\d{1,2})?$/.test(t) ? Math.round(Number(t.replace(',', '.'))) : NaN;
   }
 
   function cartel(color, uno, dos, tres){
@@ -335,42 +364,41 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     $('cartel-3').textContent = tres;
   }
 
+  /* premio elegido para este cobro: undefined = todavía no eligió, null = ninguno */
+  var elegido, idCobro = '';
+
   function pintarFicha(r){
     ficha = r;
-    var p = r.premio, c = r.clienta, usadoHoy = r.usadoHoy;
-    var sePuede = !!p && p.estado === 'vale' && !usadoHoy;
+    var p = r.premio, c = r.clienta, usadoHoy = r.usadoHoy, cobro = r.cobroHoy;
     $('nombre').textContent = c.nombre;
+    $('sellos').textContent = r.cuenta.sellos + ' de ' + r.cuenta.porTarjeta;
+    $('saldo').textContent = plata(r.cuenta.saldo);
     error('ficha-error', '');
+    error('cobro-error', '');
+    $('cartel').hidden = false;
 
-    if (r.recienUsado) cartel('pd-si', '✓ Listo, premio usado', p.nombre, queCobrar(p));
+    if (cobro) {
+      var suma = [];
+      if (cobro.sello) suma.push('1 sello');
+      if (cobro.cashback) suma.push(plata(cobro.cashback) + ' de saldo');
+      var gano = cobro.ganados.length ? ' 🎁 ¡Completó la tarjeta! Ganó para la próxima: ' + cobro.ganados.join(' y ') + '. Contáselo.' : '';
+      cartel(r.recienCobrado ? 'pd-si' : 'pd-gris', r.recienCobrado ? '✓ Listo, quedó anotado' : 'Hoy ya le cobraste', plata(cobro.cobrado),
+        (cobro.premio ? 'Usó: ' + cobro.premio + '. ' : '') + (suma.length ? 'Sumó ' + suma.join(' y ') + '.' : 'No sumó sello ni saldo.') + gano);
+    }
     else if (p && p.estado === 'usado') cartel('pd-no', '✗ No vale: ya se usó', p.nombre, p.usadoEl ? 'Lo usó el ' + fecha(p.usadoEl) + '.' : '');
     else if (p && p.estado === 'vencido') cartel('pd-no', '✗ No vale: está vencido', p.nombre, p.vence ? 'Venció el ' + fecha(p.vence) + '.' : '');
-    else if (usadoHoy) cartel('pd-no', '✗ Hoy ya usó un premio', usadoHoy.nombre, 'Es uno solo por turno. Los otros le quedan para la próxima.');
-    else if (sePuede) cartel('pd-si', '✓ Vale', p.nombre, queCobrar(p));
-    else if (r.premios.length) cartel('pd-gris', 'Tiene ' + r.premios.length + ' premios', 'Elegí uno', 'Es uno solo por turno.');
-    else cartel('pd-gris', '', 'No tiene premios', 'Por ahora no hay nada para descontar.');
+    else if (p && p.estado === 'anulado') cartel('pd-no', '✗ No vale: se anuló', p.nombre, '');
+    else if (usadoHoy) cartel('pd-gris', 'Hoy ya usó un premio', usadoHoy.nombre, 'Es uno solo por turno.');
+    else $('cartel').hidden = true;
 
-    $('usar').hidden = !sePuede;
-    $('usar').disabled = false;
-    $('usar').textContent = 'Usar este premio';
-    /* Solo el que se usó hoy se puede deshacer. */
-    $('deshacer').hidden = !usadoHoy;
-    $('deshacer').disabled = false;
+    elegido = p && p.estado === 'vale' && !usadoHoy ? p : undefined;
+    $('listo').hidden = !r.recienCobrado;
+    $('volver').hidden = !!r.recienCobrado;
+    $('otro').hidden = !cobro || !!r.recienCobrado;
+    $('deshacer').hidden = !cobro && !usadoHoy;
+    if (cobro) { $('paso-premio').hidden = true; $('cobro').hidden = true; } else prepararCobro();
 
-    var otros = r.premios.filter(function(o){ return !p || o.codigo !== p.codigo; });
-    /* Después de usar uno, no se ofrecen los demás: es uno por turno. */
-    $('otros').hidden = !otros.length || !!usadoHoy;
-    $('otros-titulo').textContent = p ? 'También tiene' : 'Sus premios';
-    $('otros-lista').textContent = '';
-    otros.forEach(function(o){
-      boton($('otros-lista'), o.nombre, 'Hasta el ' + fecha(o.vence), false, function(){
-        ficha.premio = o;
-        ficha.recienUsado = false;
-        pintarFicha(ficha);
-      });
-    });
-
-    $('info').hidden = !!r.recienUsado;
+    $('info').hidden = !!r.recienCobrado;
     var dl = $('datos');
     dl.textContent = '';
     function dato(nombre, valor, enlace){
@@ -386,11 +414,6 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       div.append(dt, dd);
       dl.appendChild(div);
     }
-    if (p) {
-      dato('Código', p.codigo);
-      if (p.estado === 'vale' && p.vence) dato('El premio vence el', fecha(p.vence));
-      dato('Lo ganó por', p.origen);
-    }
     dato('WhatsApp', '+' + c.whatsapp, 'https://wa.me/' + c.whatsapp);
     if (c.cumple) dato('Cumpleaños', Number(c.cumple.slice(0, 2)) + ' de ' + MESES[Number(c.cumple.slice(3)) - 1]);
     dato('Correo', c.email);
@@ -399,32 +422,111 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     ver('ficha');
   }
 
-  function alTocar(id, accion, codigo){
-    $(id).addEventListener('click', function(){
-      var b = this, texto = b.textContent;
-      if (b.disabled) return;
-      b.disabled = true;
-      b.textContent = 'Un momento…';
-      error('ficha-error', '');
-      pedir(accion, {codigo: codigo()}).then(function(r){
-        b.disabled = false;
-        b.textContent = texto;
-        if (!ficha) return; // ya volvió al inicio
-        if (r.ok) return pintarFicha(r);
-        if (r.codigo === 'clave') return sinPermiso();
-        error('ficha-error', r.codigo === 'red' ? 'Se cortó internet. Tocá de nuevo para confirmar que quedó.' : r.mensaje);
-      });
+  /* ---------- Cobrar ----------
+     Una pregunta por vez: primero el premio, si tiene, y después el precio. */
+  function prepararCobro(){
+    var premios = ficha.usadoHoy ? [] : ficha.premios;
+    idCobro = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, '');
+    $('precio').value = '';
+    $('usar-saldo').checked = ficha.cuenta.saldo > 0;
+    $('premios').textContent = '';
+    premios.forEach(function(o){
+      boton($('premios'), o.nombre, 'Hasta el ' + fecha(o.vence), false, function(){ elegir(o); });
+    });
+    boton($('premios'), 'No, ninguno', '', false, function(){ elegir(null); });
+    if (!premios.length) elegido = null;
+    pintarCobro();
+  }
+  function elegir(premio){
+    elegido = premio;
+    pintarCobro();
+    /* Queda a la vista lo que sigue, con el teclado listo. */
+    $('cobro').scrollIntoView({block: 'start'});
+    $('precio').focus({preventScroll: true});
+  }
+
+  function cuentaDelCobro(){
+    var precio = leerPrecio(), pct = porcentaje(elegido);
+    /* Con un servicio gratis, el precio es el de lo demás y puede quedar vacío. */
+    if (elegido && !pct && !$('precio').value.trim()) precio = 0;
+    var descuento = Math.round(precio * pct / 100);
+    var saldo = $('usar-saldo').checked ? Math.min(ficha.cuenta.saldo, precio - descuento) : 0;
+    return {
+      precio: precio, descuento: descuento, saldo: saldo, total: precio - descuento - saldo,
+      vale: precio >= 0 && (precio > 0 || (!!elegido && !pct))
+    };
+  }
+
+  function pintarCobro(){
+    var pct = porcentaje(elegido), hay = ficha.cuenta.saldo;
+    $('paso-premio').hidden = elegido !== undefined;
+    $('cobro').hidden = elegido === undefined;
+    if (elegido === undefined) return;
+    /* "Cambiar" también sirve para arrepentirse de no usar ninguno. */
+    $('elegido').hidden = !elegido && (!ficha.premios.length || !!ficha.usadoHoy);
+    $('elegido').style.background = elegido ? '' : '#2b2b2b';
+    $('elegido-nombre').textContent = elegido ? '✓ Vale: ' + elegido.nombre : 'Hoy no usa premio';
+    $('elegido-txt').textContent = !elegido ? ''
+      : /grande/i.test(elegido.nombre) ? 'Solo para un servicio grande, como la micropigmentación.'
+      : pct ? 'El descuento se calcula solo.' : 'Ese servicio no se lo cobres.';
+    $('precio-txt').textContent = elegido && !pct ? '¿Se hizo algo más? Escribí cuánto sale. Si no, dejalo vacío.'
+      : pct ? '¿Cuánto sale el servicio, sin el descuento?' : '¿Cuánto sale el servicio?';
+    $('usar-saldo-caja').hidden = !hay;
+    $('usar-saldo-txt').textContent = 'Usar su saldo de ' + plata(hay);
+    pintarTotal();
+  }
+
+  function pintarTotal(){
+    var c = cuentaDelCobro(), partes = [];
+    $('total').hidden = !c.vale;
+    if (!c.vale) return;
+    if (c.descuento) partes.push('−' + plata(c.descuento) + ' del premio');
+    if (c.saldo) partes.push('−' + plata(c.saldo) + ' de su saldo');
+    $('total-monto').textContent = plata(c.total);
+    $('total-cuenta').textContent = partes.length ? plata(c.precio) + ' ' + partes.join(' ') : '';
+  }
+  $('precio').addEventListener('input', function(){ error('cobro-error', ''); pintarTotal(); });
+  $('usar-saldo').addEventListener('change', pintarTotal);
+  $('cambiar').addEventListener('click', function(){ elegido = undefined; pintarCobro(); $('paso-premio').scrollIntoView({block: 'center'}); });
+  /* La tecla "Listo" del teclado solo lo cierra: se anota nada más con el botón. */
+  $('cobro').addEventListener('submit', function(e){ e.preventDefault(); $('precio').blur(); });
+
+  function mandar(b, accion, datos, dondeError){
+    var texto = b.textContent, esta = ficha;
+    if (b.disabled) return;
+    b.disabled = true;
+    b.textContent = 'Un momento…';
+    error(dondeError, '');
+    pedir(accion, datos).then(function(r){
+      b.disabled = false;
+      b.textContent = texto;
+      if (ficha !== esta) return; // ya volvió al inicio
+      if (r.ok) { r.premio = null; pintarFicha(r); return; }
+      if (r.codigo === 'clave') return sinPermiso();
+      error(dondeError, r.codigo === 'red' ? 'Se cortó internet. Tocá de nuevo: si ya había quedado, no se anota dos veces.' : r.mensaje);
     });
   }
-  alTocar('usar', 'usar', function(){ return ficha.premio.codigo; });
-  alTocar('deshacer', 'deshacer', function(){ return ficha.usadoHoy.codigo; });
+  $('cobrar').addEventListener('click', function(){
+    var c = cuentaDelCobro();
+    if (!c.vale) { $('precio').focus(); return error('cobro-error', 'Escribí cuánto sale el servicio, solo con números.'); }
+    mandar(this, 'cobrar', {
+      id: idCobro, whatsapp: ficha.clienta.whatsapp, precio: c.precio, total: c.total,
+      codigo: elegido ? elegido.codigo : '', usarSaldo: c.saldo > 0
+    }, 'cobro-error');
+  });
+  $('deshacer').addEventListener('click', function(){
+    if (ficha.cobroHoy) mandar(this, 'deshacer_cobro', {id: ficha.cobroHoy.id}, 'ficha-error');
+    else mandar(this, 'deshacer', {codigo: ficha.usadoHoy.codigo}, 'ficha-error');
+  });
+  $('otro').addEventListener('click', function(){ this.hidden = true; $('cartel').hidden = true; $('deshacer').hidden = true; prepararCobro(); });
+  $('listo').addEventListener('click', function(){ history.back(); });
 
   $('volver').addEventListener('click', function(){ history.back(); });
   $('form').addEventListener('submit', function(e){
     e.preventDefault();
     var texto = $('codigo').value.trim();
     $('codigo').blur();
-    if (!texto) return error('error', 'Escribí el código que está debajo del QR.');
+    if (!texto) return error('error', 'Escribí su WhatsApp o el código del premio.');
     buscar(texto);
   });
 
