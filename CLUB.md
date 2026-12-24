@@ -2,7 +2,7 @@
 
 | Archivo | Qué es |
 | --- | --- |
-| `club.html` | La página del cliente: registro, ruleta, tarjeta con sus regalos y check-in. |
+| `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: registro, ruleta, tarjeta con sus regalos y check-in. |
 | `cartel-qr.html` | El cartel A4 con el QR, listo para imprimir. |
 | `apps-script/Club.gs` | El código que va en el Apps Script de las reservas. |
 | `test/` | Pruebas. Se corren con `node --test`. |
@@ -66,19 +66,26 @@ No uses "Nueva implementación": crea otra dirección y la web seguiría usando 
 
 Enseguida hacé una reserva de prueba en la web y fijate que llegue a la pestaña `reservas`.
 
-### 6. Abrir el club
+### 6. Crear la página en systeme.io
 
-1. Con el pull request fusionado, la página queda en `https://onsellcm.github.io/doryslatin/club.html`.
-2. En **Club Config**, poné `SI` en `Club abierto`.
-3. Anotate con tu número, girá la ruleta y revisá Club Clientes y Club Regalos.
+1. En systeme.io, creá una página nueva en blanco (el bloque ya trae el logo arriba) en el mismo sitio que las demás y ponele `club` como dirección, para que quede en `https://doryslatin.systeme.io/club`.
+2. Agregá un bloque de **código HTML**, igual al que usa la página de la agenda.
+3. Abrí `systeme-io/club-bloque.html`, copiá **todo** y pegalo en el bloque.
+4. Dejá la sección a todo el ancho y sin márgenes. Guardá y publicá.
+5. Entrá a `https://doryslatin.systeme.io/club`. Tiene que decir "Muy pronto".
+
+Si la dirección queda distinta, escribí la real en `Página del club` (Club Config) y ejecutá `clubInstalar` otra vez **antes** de imprimir el QR.
+
+### 7. Abrir el club
+
+1. En **Club Config**, poné `SI` en `Club abierto`.
+2. Anotate con tu número, girá la ruleta y revisá Club Clientes y Club Regalos.
 
 Mientras diga `NO`, la página muestra "Muy pronto" y no guarda nada.
 
-**Si preferís que quede en doryslatin.systeme.io**, hacelo antes de imprimir el QR: creá una página nueva, agregá un bloque de código, pegá lo que está entre `INICIO DEL BLOQUE` y `FIN DEL BLOQUE` de `club.html`, poné la dirección en `Página del club` (Club Config) y ejecutá `clubInstalar` otra vez.
-
 ## Generar e imprimir el QR
 
-1. En **Club Config**, abrí el enlace de `Cartel para imprimir`. El QR ya sale armado.
+1. En **Club Config**, abrí el enlace de `Cartel para imprimir`. El QR ya sale armado. El cartel se publica en GitHub Pages al fusionar el pull request, así que fusionalo antes.
 2. Escaneá el QR de la pantalla con tu celular. Tiene que abrir el club.
 3. Tocá **Imprimir el cartel**. Elegí hoja **A4**, escala **100%** y, si aparece, activá **Gráficos de fondo**.
 4. Pegalo en el mostrador, a la altura de los ojos y sin reflejos.

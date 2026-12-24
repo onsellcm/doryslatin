@@ -17,7 +17,7 @@
 var CLUB_ZONA = 'America/Montevideo';
 var CLUB_MAX_FALLOS = 5;            // intentos de cumpleaños errado por WhatsApp
 var CLUB_BLOQUEO_SEGUNDOS = 6 * 60 * 60;
-var CLUB_PAGINA_INICIAL = 'https://onsellcm.github.io/doryslatin/club.html';
+var CLUB_PAGINA_INICIAL = 'https://doryslatin.systeme.io/club';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 var CLUB_HOJAS = {
