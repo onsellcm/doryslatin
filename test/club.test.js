@@ -683,6 +683,7 @@ test('correo: uno por clienta y por año, el día que empieza su mes', () => {
   for (const texto of [m.body, m.htmlBody]) {
     assert.ok(texto.includes('31 de marzo') && texto.includes('30 de abril'));
     assert.ok(texto.includes('https://doryslatin.systeme.io/club#entrar'));
+    assert.ok(/ver mi tarjeta|tu tarjeta del club/i.test(texto) && texto.includes('https://doryslatin.systeme.io/agenda'));
     assert.ok(texto.includes('20% de descuento') && !texto.includes('>5% de descuento') && !texto.includes('- 5% de'));
     assert.ok(!texto.includes(e.filas('Club Clientes')[0][5]), 'el correo no lleva el token');
   }

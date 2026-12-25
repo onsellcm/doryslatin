@@ -21,11 +21,12 @@ var CLUB_AVISO_WHATSAPP = 'Revisá el WhatsApp. Si no es de Uruguay, escribilo c
 var CLUB_MAX_FALLOS = 5;            // intentos de cumpleaños errado por WhatsApp
 var CLUB_BLOQUEO_SEGUNDOS = 6 * 60 * 60;
 var CLUB_PAGINA_INICIAL = 'https://doryslatin.systeme.io/club';
+var CLUB_PAGINA_AGENDA = 'https://doryslatin.systeme.io/agenda';
 var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 /* Sirve para comprobar desde afuera qué versión quedó publicada. */
-var CLUB_VERSION = '2026-12-24';
+var CLUB_VERSION = '2026-12-24.2';
 
 /* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
 var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo
@@ -654,6 +655,8 @@ function clubCorreoCumple_(cliente, config, codigoBaja) {
       'Girá la ruleta acá: ' + link + '\n' +
       'Entrás con tu WhatsApp y la fecha de tu cumpleaños.\n\n' +
       'Tenés tiempo de girar hasta el ' + hasta + '. El premio que te toque lo podés usar hasta el ' + vence + '.\n\n' +
+      'Para usar el premio, agendá tu cita: ' + CLUB_PAGINA_AGENDA + '\n\n' +
+      'Tu tarjeta del club, con tus premios, sellos y saldo: ' + link + '\n\n' +
       '¿Dudas? Escribinos por WhatsApp al +598 95 449 893.\n\n' +
       'Te escribimos porque te anotaste en el Club Dorys Latin. Si no querés recibir más correos del club: ' + baja,
     htmlBody:
@@ -668,6 +671,9 @@ function clubCorreoCumple_(cliente, config, codigoBaja) {
         '<p style="margin:28px 0 14px;text-align:center;"><a href="' + clubHtml_(link) + '" style="display:inline-block;background:#e31463;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:15px 32px;border-radius:4px;">Girar la ruleta</a></p>' +
         '<p style="color:#a0a0a0;line-height:1.6;font-size:13px;margin:0 0 24px;text-align:center;">Entrás con tu WhatsApp y la fecha de tu cumpleaños.</p>' +
         '<p style="' + claro + '">Tenés tiempo de girar hasta el <strong style="color:#ffffff;">' + hasta + '</strong>. El premio que te toque lo podés usar hasta el <strong style="color:#ffffff;">' + vence + '</strong>.</p>' +
+        '<p style="' + claro + '">Para usar el premio, <a href="' + CLUB_PAGINA_AGENDA + '" style="color:#ff6ba8;font-weight:bold;">agendá tu cita</a>. Ese día, mostrale tu QR a Dorys antes de pagar.</p>' +
+        '<p style="margin:24px 0 0;text-align:center;"><a href="' + clubHtml_(link) + '" style="display:inline-block;border:2px solid #e31463;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 28px;border-radius:4px;">Ver mi tarjeta</a></p>' +
+        '<p style="color:#a0a0a0;line-height:1.6;font-size:13px;margin:12px 0 0;text-align:center;">Ahí están tus premios, tus sellos y tu saldo.</p>' +
         '<p style="color:#a0a0a0;font-size:13px;line-height:1.6;margin:24px 0 0;">¿Dudas? Escribinos por WhatsApp al +598 95 449 893.</p>' +
         '<p style="color:#8a8a8a;font-size:12px;line-height:1.6;margin:20px 0 0;border-top:1px solid #2a2a2a;padding-top:16px;">Te escribimos porque te anotaste en el Club Dorys Latin. <a href="' + clubHtml_(baja) + '" style="color:#b0b0b0;">No quiero recibir más correos</a></p>' +
       '</div>'

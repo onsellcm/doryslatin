@@ -102,6 +102,15 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-top:28px}
 .cl-acciones .cl-link{width:auto;margin:0;padding:13px 28px}
 
+.cl-usar{border:2px solid #ff2d7a;background:rgba(255,45,122,.1);padding:22px 20px;margin:18px 0 6px;text-align:center}
+.cl-usar .cl-h3{font-size:1.9rem;line-height:1.05;margin-bottom:8px}
+.cl-usar p{color:#ffe0ee;font-size:.95rem;line-height:1.6;margin-bottom:12px}
+.cl-agendar{background:#e31463;padding:52px 8%}
+.cl-agendar .cl-tit2{margin-bottom:12px;overflow-wrap:anywhere}
+.cl-agendar p{color:#fff;font-size:1.05rem;line-height:1.6;max-width:620px;margin-bottom:22px}
+.cl-agendar .cl-btn{background:#fff;color:#a50c45}
+.cl-agendar .cl-btn:hover{background:#ffe0ee}
+.cl-wrap .cl-ya-cita{font-size:.95rem;margin:20px 0 0}
 .cl-opciones{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin-top:32px;position:relative}
 .cl-wrap .cl-opcion{width:100%;margin:0;padding:20px 24px;text-align:left;letter-spacing:0;text-transform:none;clip-path:none}
 .cl-opcion b{display:block;font:400 1.7rem/1.1 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;color:#fff}
@@ -189,6 +198,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   .cl-opciones{margin-top:26px}
   .cl-gana article,.cl-cel{padding:26px 22px}
   .cl-ok{padding:18px 5%}
+  .cl-agendar{padding:40px 5%}
   #cl-panel-ruleta .cl-side{display:none} /* la ruleta ya se explica sola */
 }
 @media(max-width:600px){
@@ -276,7 +286,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <p>Completá el formulario y girá en el momento. Te llevás un premio para tu primer turno.</p>
           <div class="cl-caja">
             <h3 class="cl-h3">Cómo se usa</h3>
-            <p>Al anotarte te queda <strong>tu tarjeta con un QR</strong>. El día de tu cita, mostráselo a Dorys desde tu celular: ahí ve tus premios, tus sellos y tu saldo.</p>
+            <p>Al anotarte te queda <strong>tu tarjeta con un QR</strong>. Para usar tu premio, <strong>agendá tu cita</strong>. Ese día, mostrale el QR a Dorys desde tu celular: ahí ve tus premios, tus sellos y tu saldo.</p>
           </div>
           <div class="cl-contacto">
             <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
@@ -382,10 +392,21 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <div class="cl-ruleta"><div class="cl-aguja"></div><svg viewBox="0 0 300 300" aria-hidden="true"><g class="cl-disco" id="cl-disco"></g><circle cx="150" cy="150" r="20" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="3"/></svg></div>
           <div class="cl-ruleta-pie">
             <div class="cl-premio" id="cl-premio" role="status"></div>
+            <div class="cl-usar" id="cl-usar" hidden>
+              <h3 class="cl-h3">Ahora agendá tu cita</h3>
+              <p>El premio se usa en una cita. Ese día mostrale tu QR a Dorys y te lo aplica cuando pagás.</p>
+              <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+            </div>
             <p class="cl-error" id="cl-giro-error" role="alert" hidden></p>
             <button class="cl-btn" type="button" id="cl-girar">Girar la ruleta</button>
           </div>
         </div>
+      </div>
+      <div class="cl-agendar" id="cl-agendar" hidden>
+        <h2 class="cl-tit2" id="cl-agendar-tit"></h2>
+        <p id="cl-agendar-txt"></p>
+        <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+        <p class="cl-ya-cita">¿Ya tenés cita? Ese día mostrale tu QR a Dorys antes de pagar.</p>
       </div>
       <div class="cl-tablero-sec" id="cl-tablero">
         <div class="cl-tablero">
@@ -476,7 +497,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     var conAviso = !!marca && (vista === 'visita' || vista === 'tarjeta' || vista === 'cargando');
     $('marca').hidden = !conAviso;
     var formulario = vista === 'registro' || vista === 'recuperar' || vista === 'checkin';
-    $('portada').hidden = $('cinta').hidden = vista === 'baja' || formulario || (conAviso && vista !== 'tarjeta');
+    $('portada').hidden = vista === 'baja' || formulario || (conAviso && vista !== 'tarjeta');
+    $('cinta').hidden = $('portada').hidden || vista === 'tarjeta'; // invita a anotarse: en la tarjeta sobra
     if (conAviso && vista === 'cargando') $('cargando').hidden = true;
     /* La explicación del club está en la portada y debajo de cada formulario. */
     $('gana').hidden = $('pasos').hidden = vista !== 'inicio' && !formulario;
@@ -626,13 +648,29 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       ul.appendChild(li);
     });
     $('cupones-txt').textContent = tarjeta.cupones.length
-      ? 'Elegí cuál usar el día de tu cita: es uno por turno.'
+      ? 'Para usarlos, agendá tu cita. Es un premio por turno.'
       : tarjeta.giros.length ? 'Girá la ruleta y tu premio aparece acá.'
       : 'Por ahora no tenés premios. Los ganás con la ruleta, en tu cumpleaños y en las promos, y al completar tu tarjeta de sellos.';
   }
 
+  /* Lo primero de la tarjeta: qué hacer con lo que tiene. Mientras está la
+     ruleta sin girar va ella, y después del giro el aviso sale ahí mismo. */
+  function pintarAgendar(){
+    var n = tarjeta.cupones.length, c = tarjeta.cupones[0], saldo = tarjeta.cuenta.saldo;
+    $('agendar').hidden = !$('panel-ruleta').hidden && (!n || !$('usar').hidden);
+    $('agendar-tit').textContent = n > 1 ? 'TENÉS ' + n + ' PREMIOS PARA USAR'
+      : n ? 'TENÉS UN PREMIO: ' + c.premio.toUpperCase()
+      : saldo ? 'TENÉS ' + plata(saldo) + ' A FAVOR' : 'AGENDÁ TU PRÓXIMA CITA';
+    $('agendar-txt').textContent = n > 1 ? 'Para usarlos, agendá tu cita. Se usa uno por turno, y abajo ves hasta cuándo vale cada uno.'
+      : n ? 'Para usarlo, agendá tu cita. Tenés tiempo hasta el ' + fechaCorta(c.vence) + '.'
+      : saldo ? 'Para usarlos, agendá tu cita. Se descuentan de lo que pagás ese día.'
+      : 'Cada visita que pagás te suma un sello y saldo a favor.';
+  }
+
   function pintarRuleta(){
     var giro = tarjeta.giros[0];
+    $('usar').hidden = true;
+    $('girar').className = 'cl-btn';
     $('panel-ruleta').hidden = !giro;
     if (!giro) return;
     $('giro-titulo').textContent = giro.titulo;
@@ -709,6 +747,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     pintarRuleta();
     pintarCuenta();
     pintarCupones();
+    pintarAgendar();
     ver('tarjeta');
   }
 
@@ -768,7 +807,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     var boton = this;
     if (boton.disabled) return;
     if (!tarjeta.giros.length) return $('tablero').scrollIntoView();
-    if (tarjeta.girada) { tarjeta.girada = false; pintarRuleta(); return; }
+    if (tarjeta.girada) { tarjeta.girada = false; pintarRuleta(); pintarAgendar(); return; }
     boton.disabled = true;
     boton.textContent = 'Girando…';
     mostrarError($('giro-error'), '');
@@ -798,6 +837,9 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         $('premio').textContent = '¡Ganaste!';
         $('premio').append(fuerte);
         pintarCupones();
+        $('usar').hidden = false;
+        boton.className = 'cl-link'; // ahora lo principal es agendar
+        pintarAgendar();
         if (r.giros.length) {
           tarjeta.girada = true;
           boton.textContent = 'Tenés otro giro';
@@ -806,6 +848,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           boton.textContent = 'Ver mi tarjeta';
           boton.disabled = false;
         }
+        $('usar').scrollIntoView({block: 'nearest', behavior: 'smooth'});
       });
     });
   });
