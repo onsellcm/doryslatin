@@ -127,17 +127,18 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
         <div class="pd-elegido" id="pd-elegido"><b id="pd-elegido-nombre"></b><span id="pd-elegido-txt"></span><button type="button" id="pd-cambiar">Cambiar</button></div>
         <div id="pd-cual-caja" hidden><label>¿En qué servicio lo usa?</label>
         <div class="pd-dos" style="grid-template-columns:1fr;flex-direction:column"><button class="pd-btn2" type="button" id="pd-cual-comun"></button><button class="pd-btn2" type="button" id="pd-cual-grande"></button></div></div>
-        <div class="pd-elegido" id="pd-sena-web"><b id="pd-sena-web-1"></b><span id="pd-sena-web-2"></span><button type="button" id="pd-sena-cambiar">Cambiar</button></div>
-        <div class="pd-campo" id="pd-sena-caja"><label>¿Te dejó seña?</label>
-        <p class="pd-chico" id="pd-sena-aviso" style="margin:0 0 12px"></p>
-        <div class="pd-dos" style="margin:0"><button class="pd-btn2" type="button" id="pd-sena-si">Sí, dejó</button><button class="pd-btn2" type="button" id="pd-sena-no">No dejó</button></div>
-        <div id="pd-sena-monto" style="margin-top:20px"><label for="pd-sena">¿Cuánto dejó de seña?</label>
-        <input id="pd-sena" type="text" inputmode="numeric" placeholder="$" autocomplete="off" enterkeyhint="done" maxlength="12"></div></div>
         <label for="pd-precio" id="pd-precio-txt"></label>
         <input id="pd-precio" type="text" inputmode="numeric" placeholder="$" autocomplete="off" enterkeyhint="done" maxlength="12">
         <p class="pd-chico">Solo lo que cobrás vos, no lo que cobran las otras chicas.</p>
         <div id="pd-otros-caja" style="margin-top:20px" hidden><label for="pd-otros" id="pd-otros-txt"></label>
         <input id="pd-otros" type="text" inputmode="numeric" placeholder="$" autocomplete="off" enterkeyhint="done" maxlength="12"></div>
+        <div class="pd-elegido" id="pd-sena-web" style="margin:22px 0 0"><b id="pd-sena-web-1"></b><span id="pd-sena-web-2"></span><button type="button" id="pd-sena-cambiar">Cambiar</button></div>
+        <div id="pd-sena-caja" style="margin-top:22px"><label>¿Te dejó seña?</label>
+        <p class="pd-chico" id="pd-sena-aviso" style="margin:0 0 12px"></p>
+        <div class="pd-dos" style="margin:0"><button class="pd-btn2" type="button" id="pd-sena-si">Sí, dejó</button><button class="pd-btn2" type="button" id="pd-sena-no">No dejó</button></div>
+        <div class="pd-elegido" id="pd-sena-sola" style="margin:12px 0 0"><b id="pd-sena-sola-1"></b><span id="pd-sena-sola-2"></span><button type="button" id="pd-sena-otra">Dejó otra cantidad</button></div>
+        <div id="pd-sena-monto" style="margin-top:20px"><label for="pd-sena">¿Cuánto dejó de seña?</label>
+        <input id="pd-sena" type="text" inputmode="numeric" placeholder="$" autocomplete="off" enterkeyhint="done" maxlength="12"></div></div>
         <label class="pd-check" id="pd-usar-saldo-caja"><input type="checkbox" id="pd-usar-saldo"><span id="pd-usar-saldo-txt"></span></label>
         <p class="pd-chico" id="pd-saldo-no" hidden></p>
         <p class="pd-chico" id="pd-falta-sena" hidden></p>
@@ -514,8 +515,11 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   /* premio elegido para este cobro: undefined = todavía no eligió, null = ninguno.
      grande: si va en micropigmentación o Powder Brows; null = todavía no lo tocó. */
   var elegido, grande = null, idCobro = '';
-  /* dejoSena: null = todavía no lo marcó. senaAbierta: se ve la pregunta en vez de lo que encontró la web. */
-  var dejoSena = null, senaAbierta = true;
+  /* La misma seña que pide la página de confirmar la seña, con la misma cuenta. Si cambia allá, cambiarla acá. */
+  var SENA = 0.30;
+  /* dejoSena: null = todavía no lo marcó. senaAbierta: se ve la pregunta en vez de lo que encontró la web.
+     senaOtra: dejó otra cantidad y Dorys la escribe; si no, la pone el sistema. */
+  var dejoSena = null, senaAbierta = true, senaOtra = false;
 
   function pintarFicha(r){
     ficha = r;
@@ -590,8 +594,8 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     /* Lo que ya se sabe por la web queda puesto. Si no se sabe, Dorys lo marca. */
     var web = ficha.sena || {};
     dejoSena = web.caso === 'pagada' ? true : web.caso === 'sin' ? false : null;
-    senaAbierta = dejoSena === null || (dejoSena && !web.monto);
-    if (web.monto) $('sena').value = web.monto;
+    senaAbierta = dejoSena === null;
+    senaOtra = false;
     $('usar-saldo').checked = ficha.cuenta.saldo > 0;
     $('premios').textContent = '';
     premios.forEach(function(o){
@@ -607,7 +611,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     pintarCobro();
     /* Queda a la vista lo que sigue, con el teclado listo. */
     $('cobro').scrollIntoView({block: 'start'});
-    if ((!premio || !premio.grandes) && !senaAbierta) $('precio').focus({preventScroll: true});
+    if (!premio || !premio.grandes) $('precio').focus({preventScroll: true});
   }
 
   function cuentaDelCobro(){
@@ -618,7 +622,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     var otros = $('otros-caja').hidden || !$('otros').value.trim() ? 0 : leerPrecio('otros');
     /* Entre el premio y el saldo, nunca más de la mitad del precio. */
     var descuento = Math.min(Math.round(precio * pct / 100), Math.floor(precio / 2)), todo = precio + otros;
-    var sena = dejoSena ? leerPrecio('sena') : 0, faltaSena = dejoSena === null || (dejoSena && !(sena > 0));
+    var sena = !dejoSena ? 0 : senaOtra ? leerPrecio('sena') : (ficha.sena || {}).monto || Math.round(precio * SENA), faltaSena = dejoSena === null || (dejoSena && !(sena > 0));
     var tope = Math.floor(todo / 2) - descuento;
     var alcanza = Math.max(0, Math.min(ficha.cuenta.saldo, tope, todo - descuento - (sena || 0)));
     var saldo = $('usar-saldo').checked ? alcanza : 0;
@@ -657,7 +661,6 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       $('cual-comun').setAttribute('aria-pressed', grande === false);
       $('cual-grande').setAttribute('aria-pressed', grande === true);
     }
-    pintarSena();
     pintarTotal();
   }
 
@@ -669,26 +672,32 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     $('sena-web').hidden = senaAbierta;
     $('sena-caja').hidden = !senaAbierta;
     $('sena-web').style.background = dejoSena ? '' : '#2b2b2b';
-    $('sena-web-1').textContent = dejoSena ? '✓ Ya dejó ' + plata(web.monto) + ' de seña' : 'No dejó seña';
-    $('sena-web-2').textContent = dejoSena ? 'Mandó el comprobante por la web: ' + turnos + '. Se resta solo.'
+    var sena = cuentaDelCobro().sena, cuanto = sena > 0 ? plata(sena) : '';
+    var cuenta = web.monto ? 'Es la que pagó por la web.' : cuanto ? 'Es el ' + Math.round(SENA * 100) + '% de ' + plata(leerPrecio()) + '.' : 'Escribí arriba el precio y la calculo sola.';
+    $('sena-web-1').textContent = !dejoSena ? 'No dejó seña' : cuanto ? '✓ Ya dejó ' + cuanto + ' de seña' : '✓ Ya dejó la seña';
+    $('sena-web-2').textContent = dejoSena ? 'Mandó el comprobante por la web: ' + turnos + '. ' + (web.monto ? 'Se resta solo.' : cuenta)
       : 'Reservó por la web y no mandó el comprobante: ' + turnos + '. Si te la pagó de otra forma, tocá "Cambiar".';
-    var aviso = web.caso === 'pagada' && !web.monto ? 'Mandó el comprobante por la web, pero falta el monto: ' + turnos + '. Miralo y escribilo.'
-      : web.caso === 'otra' ? 'Por la web dejó ' + (web.monto ? plata(web.monto) + ' de' : 'una') + ' seña para otro turno: ' + turnos + '. Si ese turno es el de hoy, tocá "Sí, dejó".' : '';
+    var aviso = web.caso === 'otra' ? 'Por la web dejó ' + (web.monto ? plata(web.monto) + ' de' : 'una') + ' seña para otro turno: ' + turnos + '. Si ese turno es el de hoy, tocá "Sí, dejó".' : '';
     $('sena-aviso').textContent = aviso;
     $('sena-aviso').hidden = !aviso;
     $('sena-si').setAttribute('aria-pressed', dejoSena === true);
     $('sena-no').setAttribute('aria-pressed', dejoSena === false);
-    $('sena-monto').hidden = !dejoSena;
+    $('sena-sola').hidden = !dejoSena || senaOtra;
+    $('sena-sola-1').textContent = cuanto ? 'Seña: ' + cuanto : 'Seña';
+    $('sena-sola-2').textContent = cuenta;
+    $('sena-monto').hidden = !dejoSena || !senaOtra;
   }
-  function marcarSena(si){
+  function marcarSena(si, otra){
     dejoSena = si;
+    senaOtra = !!otra;
+    if (!otra) $('sena').value = '';
     error('cobro-error', '');
-    pintarSena();
     pintarTotal();
-    $(si && !$('sena').value ? 'sena' : 'precio').focus({preventScroll: true});
+    if (otra) $('sena').focus({preventScroll: true});
   }
 
   function pintarTotal(){
+    pintarSena(); // la seña sale del precio
     var c = cuentaDelCobro(), partes = [], hay = ficha.cuenta.saldo, nada = c.vale && c.alcanza <= 0, listo = c.vale && !c.faltaSena && !(c.sena > c.todo);
     $('usar-saldo-caja').hidden = !hay || nada;
     $('saldo-no').hidden = !hay || !nada;
@@ -710,8 +719,9 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     $(b[0]).addEventListener('click', function(){ grande = b[1]; error('cobro-error', ''); pintarCobro(); });
   });
   $('sena-si').addEventListener('click', function(){ marcarSena(true); });
+  $('sena-otra').addEventListener('click', function(){ marcarSena(true, true); });
   $('sena-no').addEventListener('click', function(){ marcarSena(false); });
-  $('sena-cambiar').addEventListener('click', function(){ senaAbierta = true; pintarSena(); });
+  $('sena-cambiar').addEventListener('click', function(){ senaAbierta = true; pintarSena(); $('sena-caja').scrollIntoView({block: 'center'}); });
   $('cambiar').addEventListener('click', function(){ elegido = undefined; grande = null; pintarCobro(); $('paso-premio').scrollIntoView({block: 'center'}); });
   /* La tecla "Listo" del teclado solo lo cierra: se anota nada más con el botón. */
   $('cobro').addEventListener('submit', function(e){ e.preventDefault(); $('precio').blur(); $('otros').blur(); $('sena').blur(); });

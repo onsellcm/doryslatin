@@ -129,8 +129,8 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 
 - **Cada vez que cobra**, Dorys abre su ícono y toca **Escanear el QR**. La clienta muestra el QR de su tarjeta, que es siempre el mismo.
   1. Si tiene premios, elige cuál usa o toca **No, ninguno**.
-  2. Mira la seña. Si la clienta reservó por la web, aparece sola. Si no, la pantalla pregunta **¿Te dejó seña?**: toca **Sí, dejó** y escribe cuánto, o **No dejó**.
-  3. Escribe cuánto sale el servicio, sin descuentos. La pantalla resta el premio, el saldo y la seña, y muestra **Cobrale $…**. Si la clienta prefiere guardar su saldo, destilda **Usar su saldo**.
+  2. Escribe cuánto sale el servicio, sin descuentos.
+  3. Mira la seña. Si la clienta reservó por la web, aparece sola. Si no, la pantalla pregunta **¿Te dejó seña?**: toca **Sí, dejó** o **No dejó**. El monto lo pone la pantalla. La pantalla resta el premio, el saldo y la seña, y muestra **Cobrale $…**. Si la clienta prefiere guardar su saldo, destilda **Usar su saldo**.
   4. Cobra y toca **Ya le cobré**. El sello y el cashback se suman solos.
 - **Si se equivoca**, toca **Me equivoqué, deshacer** ese mismo día: vuelve todo a como estaba.
 - **Si no tiene el QR**, toca **No tiene el QR: buscarla** y escribe su WhatsApp. Si la clienta marcó su visita ese día, alcanza con tocar su nombre en la lista.
@@ -157,7 +157,7 @@ Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad
 - **Cashback:** 5% de lo cobrado (se cambia en el panel), ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el porcentaje es sobre lo que se paga. Si no paga nada, no suma.
 - **Seña:** es parte de lo que paga la clienta. No cambia el sello ni el cashback, que se calculan sobre el total con la seña incluida; solo baja lo que falta cobrar ese día.
   - Se busca en la pestaña `reservas`, por WhatsApp, y vale si el `Estado` empieza con `Comprobante recibido`, `Pagado` o `Confirmado`, o si tiene `Fecha de pago confirmado`. El club solo lee esa pestaña.
-  - El monto se anota en **Club Señas** cuando la clienta manda el comprobante. Si falta (comprobantes viejos o un servicio sin precio cargado), Dorys lo escribe.
+  - El monto se anota en **Club Señas** cuando la clienta manda el comprobante. Si falta (comprobantes viejos, un servicio sin precio cargado o un turno por WhatsApp), la pantalla calcula el 30% del precio del servicio, sin descuentos ni lo que se haya hecho además. Es la misma cuenta de la página de confirmar la seña: si ese porcentaje cambia, hay que cambiar también `SENA` en `dorys-bloque.html`. Si dejó otro monto, Dorys toca **Dejó otra cantidad** y lo escribe.
   - Con turno hoy y sin comprobante, queda puesto "No dejó seña". Dorys lo puede cambiar.
   - Si la seña es de un turno de otro día (hasta 60 días atrás), la pantalla avisa pero no la resta sola.
   - Cada seña se descuenta una sola vez. Al deshacer el cobro, vuelve a estar disponible.
