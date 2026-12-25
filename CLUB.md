@@ -3,7 +3,7 @@
 | Archivo | Qué es |
 | --- | --- |
 | `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: explicación del club, registro, ruleta, tarjeta con sellos, saldo, premios y QR, y check-in. |
-| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: escanea el QR de la clienta, descuenta su premio y su saldo, y anota lo que cobró. |
+| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: escanea el QR de la clienta, descuenta su premio y su saldo, y anota lo que cobró. Tiene también el panel **Promos y premios**, para administrar el club. |
 | `cartel-qr.html` | El cartel A4 con el QR, listo para imprimir. |
 | `apps-script/Club.gs` | El código que va en el Apps Script de las reservas. |
 | `test/` | Pruebas. Se corren con `node --test`. |
@@ -42,7 +42,7 @@
 
 1. Arriba, en el selector de funciones, elegí `clubInstalar` y tocá **Ejecutar**.
 2. Si Google pide permiso, aceptalo con la cuenta dueña de la hoja.
-3. En la hoja aparecen seis pestañas nuevas al final: Club Config, Club Premios, Club Clientes, Club Cupones, Club Visitas y Club Cobros.
+3. En la hoja aparecen ocho pestañas nuevas al final: Club Config, Club Premios, Club Promos, Club Clientes, Club Cupones, Club Visitas, Club Cobros y Club Señas.
 
 ### 4. Revisar los premios
 
@@ -54,11 +54,11 @@ La pestaña **Club Premios** ya viene cargada:
 | 10% de descuento | 40 | 40 | 50 | SI |
 | 15% de descuento | 0 | 0 | 30 | SI |
 | 20% de descuento | 0 | 0 | 10 | SI |
-| Servicio chico gratis | 10 | 10 | 10 | SI |
+| 30% en el servicio que elijas | 10 | 10 | 10 | SI |
 
-`Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios que hagas en esta pestaña valen desde el próximo giro, sin publicar nada.
+`Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios valen desde el próximo giro, sin publicar nada. Dorys los hace desde su panel, sin abrir la hoja.
 
-**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (la pestaña Club Cobros, columnas, premios nuevos y el link de Dorys), y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
+**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (las pestañas Club Cobros y Club Promos, columnas, premios nuevos, el cashback y el link de Dorys), pasa a Club Promos la promo que hubiera en Club Config, y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
 
 ### 5. Actualizar la versión publicada
 
@@ -104,6 +104,17 @@ Si la dirección queda distinta, escribí la real en `Página de Dorys` (Club Co
 
 **Si Dorys pierde o cambia el celular:** borrá el valor de `Clave de Dorys`, ejecutá `clubInstalar` y mandale el link nuevo. El anterior deja de servir.
 
+### 9. Activar los correos del club
+
+Se hace una sola vez y con la cuenta de Dorys, porque los correos salen de la cuenta que lo activa.
+
+1. En Apps Script, con `Club.gs` ya actualizado, elegí `clubActivarCorreos` y tocá **Ejecutar**. Incluye lo que hace `clubInstalar`.
+2. Aceptá los permisos con la cuenta de Dorys y dejá **todos** marcados. Son dos nuevos: ejecutarse sin que nadie esté presente y ver la dirección de correo de la cuenta.
+3. Tienen que llegarle a Dorys dos correos que empiezan con `[Prueba]`: el de bienvenida y el de cumpleaños.
+4. Recién ahí publicá una versión nueva (paso 5). Si se publica antes de aceptar los permisos, pueden dejar de andar las reservas y el club.
+
+Para mandarte una prueba a vos, escribí tu correo en `Correo de prueba` (Club Config) y ejecutá `clubProbarCorreo`. No gasta el giro de nadie.
+
 ## Generar e imprimir el QR
 
 1. En **Club Config**, abrí el enlace de `Cartel para imprimir`. El QR ya sale armado. El cartel se publica en GitHub Pages al fusionar el pull request, así que fusionalo antes.
@@ -118,23 +129,66 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 
 - **Cada vez que cobra**, Dorys abre su ícono y toca **Escanear el QR**. La clienta muestra el QR de su tarjeta, que es siempre el mismo.
   1. Si tiene premios, elige cuál usa o toca **No, ninguno**.
-  2. Escribe cuánto sale el servicio, sin descuentos. La pantalla resta el premio y el saldo, y muestra **Cobrale $…**. Si la clienta prefiere guardar su saldo, destilda **Usar su saldo**.
-  3. Cobra y toca **Ya le cobré**. El sello y el cashback se suman solos.
+  2. Mira la seña. Si la clienta reservó por la web, aparece sola. Si no, la pantalla pregunta **¿Te dejó seña?**: toca **Sí, dejó** y escribe cuánto, o **No dejó**.
+  3. Escribe cuánto sale el servicio, sin descuentos. La pantalla resta el premio, el saldo y la seña, y muestra **Cobrale $…**. Si la clienta prefiere guardar su saldo, destilda **Usar su saldo**.
+  4. Cobra y toca **Ya le cobré**. El sello y el cashback se suman solos.
 - **Si se equivoca**, toca **Me equivoqué, deshacer** ese mismo día: vuelve todo a como estaba.
 - **Si no tiene el QR**, toca **No tiene el QR: buscarla** y escribe su WhatsApp. Si la clienta marcó su visita ese día, alcanza con tocar su nombre en la lista.
 - Los QR y códigos de premios que ya se entregaron siguen sirviendo.
-- **Para una promo**, completá `Promo: nombre`, `Promo: desde` y `Promo: hasta`. Cada persona tiene un giro por nombre de promo.
+
+### Promos y premios
+
+Abajo de todo en la pantalla de Dorys está el botón **Promos y premios**.
+
+- **Crear una promo:** nombre, primer día y último día. En esas fechas cada clienta tiene un giro, que ve al abrir su tarjeta. No se manda ningún correo. Dura 62 días como máximo y no puede haber dos promos en los mismos días.
+- **Cambiar o terminar una promo:** tocá su nombre. Si ya empezó, solo se cambia el último día. Lo que ya ganaron las clientas sigue valiendo.
+- **Premios de la ruleta:** hay tres, **Al anotarse**, **En su cumpleaños** y **En las promos**, cada una con sus porcentajes. Se cambian con − y +, y solo se guardan si suman 100. **Poner los porcentajes del principio** los vuelve a los de la tabla del paso 4.
+- **Agregar otro premio:** un descuento de 5% a 50%. Entra en 0% y no sale hasta que se le ponga un porcentaje. Para borrarlo tiene que estar en 0% en las tres ruletas.
+- **Premios de cada tarjeta:** los de la 1 a la 6. Se toca una y se cambian tres descuentos, de 5% a 50%: el del sello 4, el del sello 8 y el que vale en su lugar si elige micropigmentación de labios o Powder Brows. Lo que ya ganaron las clientas no cambia.
+- **Días de sello doble:** se tocan los días de la semana y se guarda. Esos días cada visita suma 2 sellos. Al principio no hay ninguno. Conviene elegir uno o dos, los más flojos: con sello doble se regala el doble por visita.
+- **Saldo que se le devuelve:** el cashback, de 1% a 20%. Vale desde el próximo cobro.
+
+La página del club muestra los cambios sola.
+
+Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad de sellos (8) y las tarjetas que pide cada nivel no se cambian desde el panel, porque alterarían las tarjetas ya empezadas. Las filas `Tres tarjetas: %` y `Mitad de tarjeta: %` de Club Config, si están, ya no se usan.
 
 ## Reglas
 
-- **Cashback:** 5% de lo cobrado, ya descontados el premio y el saldo usado, redondeado a pesos enteros. El turno en que se usa un premio de la ruleta no suma cashback, pero sí sello. Los premios de la tarjeta de sellos sí suman cashback sobre lo que se paga.
-- **Sellos:** 1 por visita pagada y no más de uno por día. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
-- **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande.
+- **Cashback:** 5% de lo cobrado (se cambia en el panel), ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el porcentaje es sobre lo que se paga. Si no paga nada, no suma.
+- **Seña:** es parte de lo que paga la clienta. No cambia el sello ni el cashback, que se calculan sobre el total con la seña incluida; solo baja lo que falta cobrar ese día.
+  - Se busca en la pestaña `reservas`, por WhatsApp, y vale si el `Estado` empieza con `Comprobante recibido`, `Pagado` o `Confirmado`, o si tiene `Fecha de pago confirmado`. El club solo lee esa pestaña.
+  - El monto se anota en **Club Señas** cuando la clienta manda el comprobante. Si falta (comprobantes viejos o un servicio sin precio cargado), Dorys lo escribe.
+  - Con turno hoy y sin comprobante, queda puesto "No dejó seña". Dorys lo puede cambiar.
+  - Si la seña es de un turno de otro día (hasta 60 días atrás), la pantalla avisa pero no la resta sola.
+  - Cada seña se descuenta una sola vez. Al deshacer el cobro, vuelve a estar disponible.
+- **Sellos:** 1 por visita pagada, o 2 en los días de sello doble. Un segundo cobro del mismo día no suma. Si no paga nada, no suma sello. Los sellos no vencen.
+- **Dónde vale:** en lo que hace y cobra Dorys, uñas incluidas. Lo que hacen y cobran las otras chicas queda afuera: no suma sello ni saldo, y ahí no se usan premios, porque esa plata no entra a Dorys. Sus clientas se pueden anotar igual y usar su premio con Dorys.
+- **Tope por turno:** entre el premio y el saldo, Dorys nunca descuenta más de la mitad del precio. La pantalla lo calcula sola, y el saldo que sobra le queda a la clienta. Por eso no hay nada gratis.
+- **Premios por tarjeta:** van subiendo. Desde la 7 se repiten los de la 4, la 5 y la 6.
+
+  | Tarjeta | Sello 4 | Sello 8, en el servicio que elija | Si elige micropigmentación de labios o Powder Brows | Nivel |
+  | --- | --- | --- | --- | --- |
+  | 1 | 10% | 25% | 10% | |
+  | 2 | 10% | 30% | 10% | Bronce |
+  | 3 | 15% | 35% | 15% | |
+  | 4 | 15% | 40% | 15% | Plata |
+  | 5 | 20% | 45% | 20% | |
+  | 6 | 20% | 50% | 25% | Oro |
+
+  El premio del sello 8 vale en un solo servicio por turno: Dorys toca en cuál lo usa y escribe aparte el precio de lo demás. El del sello 4 y el "30% en el servicio que elijas" de la ruleta no valen en micropigmentación de labios ni Powder Brows.
+- **Numeración:** la clienta ve su tarjeta en curso y las que le faltan, bloqueadas y con sus premios. Después de la 6 sigue la 7.
+- **Niveles:** Bronce con 2 tarjetas completas, Plata con 4 y Oro con 6. No se pierden. Bronce ve en su tarjeta la próxima promo antes que las demás; Plata tiene prioridad cuando se libera un turno (la maneja Dorys); a Oro, en el mes de su cumpleaños, la pantalla le recuerda a Dorys darle un mimo.
 - **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
 - El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.
+- Para anotarse hacen falta nombre y apellido, WhatsApp, cumpleaños y correo. Quien se anotó antes sin correo entra igual a su tarjeta.
 - Se anotan celulares de cualquier país. Los que no son de Uruguay van con el código de país, por ejemplo +53 para Cuba.
-- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, para el primer turno. Giro y cupón vencen a los 30 días del registro.
+- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o 30% en el servicio que elija, salvo que se cambie en el panel, para el primer turno. Giro y cupón vencen a los 30 días del registro.
 - Cumpleaños: un giro por año, durante todo el mes, con sus propias chances. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
+- Correo de bienvenida: uno solo por clienta. Sale apenas gira la ruleta, con su premio y el botón para agendar. Si no giró, al otro día le recuerda el giro, y ya no se le manda otro. Queda anotado en la columna `Correo de bienvenida` de Club Clientes.
+- Correo de la cita: lo mandan las reservas (`Código.gs`) al recibir el comprobante de la seña, con el link a la tarjeta.
+- Correo de cumpleaños: uno por clienta y por año, el día 1 de su mes entre las 10 y las 11. Sale solo si tiene el giro disponible. Si se anotó sin correo o ya giró, no se le manda.
+- Si un envío falla, se intenta de nuevo al otro día, durante todo ese mes. Google deja mandar unos 100 correos por día: se guardan 40 para las reservas y, si no alcanza, el resto sale al otro día.
+- En Club Clientes, `Correo de cumpleaños` tiene el año del último que se mandó y `Recibe correos` dice `NO` si la clienta pidió no recibir más. Para que vuelva a recibirlos, borrá ese `NO`.
 - Promo: un giro por persona, entre las fechas de la promo.
 - Los cupones de cumpleaños y de promo vencen el último día del mes siguiente a la última visita. La última visita es el último cobro; si no hubo, se cuenta desde el día en que ganó el premio. Marcar la visita con el QR del salón no corre la fecha, y un cupón vencido no revive.
 - El premio lo sortea el servidor, que también controla que cada giro se use una sola vez.

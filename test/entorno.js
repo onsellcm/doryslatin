@@ -43,7 +43,7 @@ function crearEntorno({ ahora = '2027-03-10T15:00:00Z' } = {}) {
     new Hoja('Reseñas', [['Fecha', 'Estrellas']]),
   ];
   const cache = new Map();
-  const env = { ahora: new Date(ahora), azar: Math.random, candado: { tomado: false, ocupado: false, veces: 0 }, errores: [] };
+  const env = { ahora: new Date(ahora), azar: Math.random, candado: { tomado: false, ocupado: false, veces: 0 }, errores: [], correos: [], cupo: 100, fallaCorreo: () => false, activadores: [], cuenta: 'dorys@ejemplo.com' };
   const libro = {
     getSheetByName: n => hojas.find(h => h.nombre === n) || null,
     getSheets: () => hojas,
@@ -54,6 +54,26 @@ function crearEntorno({ ahora = '2027-03-10T15:00:00Z' } = {}) {
   const ctx = vm.createContext({
     console: { error: m => env.errores.push(m), log() {} },
     SHEET_ID: 'hoja-de-reservas',
+    CALENDAR_ID: 'dorys@ejemplo.com',
+    Session: { getEffectiveUser: () => ({ getEmail: () => env.cuenta }) },
+    MailApp: {
+      getRemainingDailyQuota: () => env.cupo,
+      sendEmail(m) {
+        if (env.candado.tomado) throw new Error('Se manda sin el candado');
+        if (env.fallaCorreo(m)) throw new Error('Invalid email');
+        env.cupo--;
+        env.correos.push(m);
+      },
+    },
+    ScriptApp: {
+      getProjectTriggers: () => [...env.activadores],
+      deleteTrigger: t => { env.activadores = env.activadores.filter(x => x !== t); },
+      newTrigger(funcion) {
+        const t = { funcion, getHandlerFunction: () => funcion };
+        const b = { timeBased: () => b, everyDays: n => (t.cada = n, b), atHour: h => (t.hora = h, b), inTimezone: z => (t.zona = z, b), create: () => (env.activadores.push(t), t) };
+        return b;
+      },
+    },
     SpreadsheetApp: { getActiveSpreadsheet: () => null, openById: id => (id === 'hoja-de-reservas' ? libro : null), flush() {}, newDataValidation: () => validacion },
     CacheService: { getScriptCache: () => ({ get: k => cache.get(k) ?? null, put: (k, v) => cache.set(k, v) }) },
     LockService: { getScriptLock: () => ({
@@ -97,6 +117,7 @@ function crearEntorno({ ahora = '2027-03-10T15:00:00Z' } = {}) {
     if (valor !== undefined) fila[1] = valor;
     return fila[1];
   };
+  env.promo = (nombre, desde, hasta) => env.hoja('Club Promos').filas.push([nombre, desde, hasta, 'Activa']);
   env.crudo = cuerpo => ctx.doPost({ postData: { contents: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) } });
   env.post = cuerpo => JSON.parse(env.crudo(cuerpo).texto);
   env.abrir = () => {

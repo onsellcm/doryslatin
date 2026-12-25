@@ -28,11 +28,22 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-sub{font-size:.95rem;line-height:1.85;color:#9ca3af;max-width:560px;font-weight:300}
 .cl-hero .cl-label,.cl-hero .cl-title,.cl-hero .cl-sub{position:relative}
 
+/* AVISO DE VISITA: lo primero que se ve al escanear el cartel del salón */
+.cl-marca{min-height:78vh;min-height:78svh;padding:70px 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#e31463}
+.cl-marca svg{width:112px;height:112px;margin-bottom:24px}
+.cl-marca h2{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:clamp(3.6rem,17vw,7rem);line-height:.95;letter-spacing:.03em;color:#fff;margin-bottom:20px;max-width:11em}
+.cl-marca p{font-size:1.25rem;line-height:1.5;color:#fff;max-width:24em}
+.cl-marca .cl-btn{background:#fff;color:#a50c45;margin-top:32px}
+.cl-marca .cl-btn:hover{background:#ffe0ee}
+.cl-marca-no,.cl-marca-espera{background:#1a1a1a;border-bottom:3px solid #ff2d7a}
+.cl-marca-no svg,.cl-marca-espera svg,.cl-marca-espera .cl-btn{display:none}
+.cl-marca-no h2,.cl-marca-espera h2{font-size:clamp(2.8rem,12vw,5rem)}
+
 /* CINTA */
 .cl-ticker{background:#e31463;padding:12px 0;overflow:hidden;display:flex}
 .cl-ticker-track{display:flex;white-space:nowrap;animation:cl-tick 24s linear infinite}
-.cl-ticker-track span{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:.9rem;letter-spacing:.2em;color:#fff;padding:0 32px;display:inline-flex;align-items:center}
-.cl-ticker-track span::after{content:'✦';margin-left:64px;margin-right:-32px;opacity:.7}
+.cl-ticker-track>span{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:.9rem;letter-spacing:.2em;color:#fff;padding:0 32px;display:inline-flex;align-items:center}
+.cl-ticker-track>span::after{content:'✦';margin-left:64px;margin-right:-32px;opacity:.7}
 @keyframes cl-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* DOS COLUMNAS: información a la izquierda, acción a la derecha.
@@ -72,7 +83,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-campo legend{margin-bottom:6px}
 /* 16px en el celular: con menos, el iPhone hace zoom al tocar el campo */
 .cl-wrap input,.cl-wrap select{width:100%;min-height:46px;background-color:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:0;color:#fff;font:400 16px 'DM Sans',sans-serif;padding:12px 15px;appearance:none;-webkit-appearance:none;transition:border-color .3s}
-.cl-wrap input:focus,.cl-wrap select:focus{border-color:#ff2d7a}
+.cl-wrap input:focus,.cl-wrap select:focus,.cl-wrap [aria-invalid=true]{border-color:#ff2d7a}
 .cl-wrap select{color:#9ca3af;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%23ff2d7a' d='M5.5 7L0 0h11z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
 .cl-wrap select:valid{color:#fff}
 .cl-wrap select option{background:#1a1a1a;color:#fff}
@@ -90,6 +101,25 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-link:hover{border-color:#ff2d7a;color:#ff2d7a}
 .cl-acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-top:28px}
 .cl-acciones .cl-link{width:auto;margin:0;padding:13px 28px}
+
+.cl-usar{border:2px solid #ff2d7a;background:rgba(255,45,122,.1);padding:22px 20px;margin:18px 0 6px;text-align:center}
+.cl-usar .cl-h3{font-size:1.9rem;line-height:1.05;margin-bottom:8px}
+.cl-usar p{color:#ffe0ee;font-size:.95rem;line-height:1.6;margin-bottom:12px}
+.cl-agendar{background:#e31463;padding:52px 8%}
+.cl-agendar .cl-tit2{margin-bottom:12px;overflow-wrap:anywhere}
+.cl-agendar p{color:#fff;font-size:1.05rem;line-height:1.6;max-width:620px;margin-bottom:22px}
+.cl-agendar .cl-btn{background:#fff;color:#a50c45}
+.cl-agendar .cl-btn:hover{background:#ffe0ee}
+.cl-wrap .cl-ya-cita{font-size:.95rem;margin:20px 0 0}
+.cl-opciones{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin-top:32px;position:relative}
+.cl-wrap .cl-opcion{width:100%;margin:0;padding:20px 24px;text-align:left;letter-spacing:0;text-transform:none;clip-path:none}
+.cl-opcion b{display:block;font:400 1.7rem/1.1 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;color:#fff}
+.cl-opcion span{display:block;margin-top:6px;font-size:.95rem;font-weight:400;line-height:1.4;color:#fff}
+.cl-opcion.cl-link{border:2px solid #ff2d7a}
+.cl-opcion.cl-link:hover{background:rgba(255,45,122,.12)}
+.cl-cierre{padding-top:72px}
+.cl-salio{position:relative;margin-top:20px;padding:14px 18px;max-width:560px;border:1px solid rgba(255,45,122,.4);background:#1a1a1a;color:#ffe0ee;font-size:.92rem;line-height:1.6}
+.cl-wrap #cl-salir{border:2px solid #fff;color:#fff}
 
 /* TARJETA */
 .cl-ok{background:rgba(255,45,122,.08);border-bottom:1px solid #ff2d7a;color:#ffe0ee;padding:18px 8%;font-size:.95rem;line-height:1.7}
@@ -132,12 +162,39 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-sellos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0;list-style:none;max-width:420px}
 .cl-sellos li{aspect-ratio:1;border:2px dashed rgba(255,255,255,.28);border-radius:50%;display:grid;place-items:center;font:400 1.3rem 'Bebas Neue',Impact,sans-serif;color:#9ca3af}
 .cl-sellos li.cl-on{background:#e31463;border:2px solid #ff6ba8;color:#fff}
-.cl-sellos li.cl-regalo{border-color:#ff2d7a}
+.cl-sellos li.cl-regalo{border-color:#ff2d7a;color:#fff}
 .cl-dibujo .cl-sellos li{font-size:.95rem;border-width:1.5px}
-.cl-serie{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;margin:18px 0 12px;max-width:420px}
-.cl-serie li{border-top:4px solid rgba(255,255,255,.18);padding-top:8px;font-size:.78rem;line-height:1.35;color:#9ca3af}
-.cl-serie li.cl-ya{border-color:#ff2d7a;color:#ffb4c8}
-.cl-serie li.cl-va{border-color:#fff;color:#fff}
+.cl-hoy{border-left:3px solid #ff2d7a;padding:4px 0 4px 14px;margin:0 0 18px;color:#fff!important}
+.cl-metas{list-style:none;max-width:420px;font-size:.95rem;line-height:1.5;color:#d3d6db}
+.cl-metas li{display:flex;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
+.cl-metas b{flex:none;width:62px;font-weight:500;color:#ff6ba8}
+.cl-niveles{list-style:none;margin:30px 0 12px;max-width:420px}
+.cl-niveles li{display:flex;align-items:center;gap:12px;border:1px dashed rgba(255,255,255,.24);padding:10px 14px;margin-top:8px;font-size:.84rem;line-height:1.45;color:#b3b8c0}
+.cl-niveles li>span{flex:none;font-size:1.6rem;line-height:1;filter:grayscale(1);opacity:.55}
+.cl-niveles li div{flex:1;min-width:0}
+.cl-niveles b{display:block;font:400 1.2rem/1.2 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.03em}
+.cl-niveles small{flex:none;font-size:.8rem}
+.cl-niveles li.cl-on{border:1px solid #ff2d7a;background:rgba(227,20,99,.16);color:#fff}
+.cl-niveles li.cl-on>span{filter:none;opacity:1}
+.cl-tablero .cl-mas{margin:14px 0 18px}
+.cl-tablero #cl-promo-antes{margin:18px 0 0}
+.cl-camino{margin-top:44px;max-width:760px}
+.cl-camino ol{list-style:none;margin-top:18px}
+.cl-camino li{display:grid;grid-template-columns:92px 1fr;gap:4px 18px;padding:16px 0;border-top:1px solid rgba(255,255,255,.12);font-size:.95rem;line-height:1.55;color:#d3d6db}
+.cl-camino li>b{font:400 1.4rem/1.2 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.03em;color:#fff}
+.cl-camino strong{color:#fff;font-weight:500}
+.cl-camino p{color:#b3b8c0;font-size:.92rem;line-height:1.7;margin-top:12px}
+.cl-serie{list-style:none;margin:26px 0 14px;max-width:420px}
+.cl-serie>li{border:1px dashed rgba(255,255,255,.24);padding:16px;margin-top:12px;font-size:.88rem;line-height:1.55;color:#b3b8c0}
+.cl-serie>li.cl-ya{border:1px solid rgba(255,45,122,.45)}
+.cl-serie-tit{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-size:.82rem}
+.cl-serie-tit b{font:400 1.35rem 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.03em;color:#fff;white-space:nowrap}
+.cl-serie-tit span{text-align:right}
+.cl-serie .cl-sellos{grid-template-columns:repeat(8,1fr);gap:6px;margin:0 0 10px}
+.cl-serie .cl-sellos li{border-width:1.5px;font-size:.82rem;color:#7d838d}
+.cl-serie .cl-sellos li.cl-regalo{border-color:rgba(255,45,122,.6);color:#fff}
+.cl-serie .cl-sellos li.cl-on{border-width:1.5px;color:#fff}
+.cl-serie strong{color:#fff;font-weight:500}
 .cl-cel-qr{text-align:center}
 .cl-cel .cl-cupones{margin-top:14px}
 .cl-mov{list-style:none;margin-top:12px;max-width:760px}
@@ -162,10 +219,13 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   .cl-panel{order:-1;padding:56px 5%}
   .cl-side,.cl-sin-ruleta .cl-side{padding:56px 5%;border-right:0;border-top:1px solid rgba(255,45,122,.1)}
   .cl-solo,.cl-pasos-sec{padding:60px 5%}
-  .cl-pasos,.cl-gana,.cl-tablero{grid-template-columns:1fr}
+  .cl-opciones,.cl-pasos,.cl-gana,.cl-tablero{grid-template-columns:1fr}
   .cl-gana-sec,.cl-tablero-sec{padding:52px 5%}
+  .cl-cierre{padding-top:52px}
+  .cl-opciones{margin-top:26px}
   .cl-gana article,.cl-cel{padding:26px 22px}
   .cl-ok{padding:18px 5%}
+  .cl-agendar{padding:40px 5%}
   #cl-panel-ruleta .cl-side{display:none} /* la ruleta ya se explica sola */
 }
 @media(max-width:600px){
@@ -177,19 +237,30 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 </style>
 
 <div class="cl-wrap" id="cl-club">
-  <header class="cl-hero">
+  <section class="cl-marca" id="cl-marca" role="status" hidden>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M28 52l15 15 30-33" fill="none" stroke="#e31463" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 id="cl-marca-tit"></h2>
+    <p id="cl-marca-txt"></p>
+    <button class="cl-btn" type="button" id="cl-marca-boton"></button>
+  </section>
+
+  <header class="cl-hero" id="cl-portada">
     <div class="cl-hero-bg" aria-hidden="true">CLUB</div>
     <span class="cl-label">Club Dorys Latin</span>
-    <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un premio</em></h1>
-    <p class="cl-sub" id="cl-bajada">Girás la ruleta al anotarte y después, con cada visita, sumás sellos y saldo. Es gratis y no necesitás tener una cita.</p>
-    <div class="cl-acciones" id="cl-portada-botones" hidden>
-      <button class="cl-btn" type="button" data-ir="registro">Anotarme gratis</button>
-      <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
+    <h1 class="cl-title" id="cl-titulo">VENÍS, SUMÁS<br><em>y ganás premios</em></h1>
+    <p class="cl-sub" id="cl-bajada">Es el club de clientas de Dorys Latin, y es gratis. Ganás un premio al anotarte y, cada vez que venís, juntás sellos y plata a favor para tu próximo servicio.</p>
+    <p class="cl-salio" id="cl-salio" role="status" hidden>Saliste de tu tarjeta. Tus premios, sellos y saldo siguen guardados.</p>
+    <div class="cl-opciones" id="cl-portada-botones" hidden>
+      <button class="cl-btn cl-opcion" type="button" data-ir="registro"><b>Es mi primera vez</b><span>Anotarme gratis y girar la ruleta</span></button>
+      <button class="cl-link cl-opcion" type="button" data-ir="entrar"><b>Ya estoy en el club</b><span class="cl-entrar-txt">Ver mi tarjeta</span></button>
     </div>
-    <div class="cl-acciones" id="cl-portada-qr" hidden><button class="cl-btn" type="button" id="cl-ir-qr">Mostrar mi QR</button></div>
+    <div class="cl-acciones" id="cl-portada-tarjeta" hidden>
+      <button class="cl-btn" type="button" id="cl-ir-qr">Mostrar mi QR</button>
+      <button class="cl-link" type="button" id="cl-salir">Salir</button>
+    </div>
   </header>
 
-  <div class="cl-ticker" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span></div></div>
+  <div class="cl-ticker" id="cl-cinta" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span><span data-pct="mitad">10</span>% al cuarto sello</span><span>Un premio mejor en cada tarjeta</span><span>Anotarte es gratis</span><span><span data-pct="cashback">5</span>% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span><span data-pct="mitad">10</span>% al cuarto sello</span><span>Un premio mejor en cada tarjeta</span><span>Anotarte es gratis</span><span><span data-pct="cashback">5</span>% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span><span data-pct="mitad">10</span>% al cuarto sello</span><span>Un premio mejor en cada tarjeta</span><span>Anotarte es gratis</span><span><span data-pct="cashback">5</span>% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span><span data-pct="mitad">10</span>% al cuarto sello</span><span>Un premio mejor en cada tarjeta</span><span>Anotarte es gratis</span><span><span data-pct="cashback">5</span>% de vuelta en saldo</span></div></div>
 
   <main>
     <div class="cl-solo" id="cl-cargando" role="status"><p>Cargando el club…</p></div>
@@ -206,60 +277,35 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       <button class="cl-btn" type="button" id="cl-reintentar">Probar de nuevo</button>
     </section>
 
-    <section class="cl-solo" id="cl-visita" hidden>
-      <h2 class="cl-tit2">¡TODO <em>listo!</em></h2>
-      <p id="cl-visita-txt"></p>
-      <button class="cl-btn" type="button" data-ir="recuperar">Ver mi tarjeta</button>
+    <section class="cl-solo" id="cl-baja" hidden>
+      <h2 class="cl-tit2">CORREOS <em>del club</em></h2>
+      <p id="cl-baja-txt" role="status">Si confirmás, no te mandamos más correos del club. Tu tarjeta, tus sellos y tus premios siguen igual.</p>
+      <button class="cl-btn" type="button" id="cl-baja-boton">No quiero recibir más correos</button>
+      <p><button class="cl-link" type="button" id="cl-baja-club">Ir al club</button></p>
     </section>
 
     <section id="cl-checkin" hidden>
       <div class="cl-main">
         <div class="cl-side">
           <span class="cl-label">En el salón</span>
-          <h2 class="cl-tit2">¿YA SOS<br><em>del club?</em></h2>
-          <p>Escribí el WhatsApp con el que te anotaste y queda marcada tu visita de hoy.</p>
-          <div class="cl-caja">
-            <h3 class="cl-h3">¿Es tu primera vez?</h3>
-            <p>Anotate en menos de un minuto y ganá un <strong>premio para tu primer turno</strong>.</p>
-          </div>
+          <h2 class="cl-tit2">¿PARA QUÉ<br><em>la marco?</em></h2>
+          <p>Así Dorys te encuentra enseguida cuando vas a pagar. En ese momento se suman tu sello y tu saldo.</p>
         </div>
         <div class="cl-panel">
           <h2 class="cl-h2">MARCÁ TU VISITA</h2>
-          <p>Una vez por día, cuando estás en el salón.</p>
+          <p>Escribí el WhatsApp con el que te anotaste, así sabemos quién vino. Se marca una vez por día.</p>
           <form class="cl-form" id="cl-f-checkin" novalidate>
             <div class="cl-campo"><label for="cl-c-tel">WhatsApp</label><input id="cl-c-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
             <p class="cl-error" role="alert" hidden></p>
             <button class="cl-btn" type="submit">Marcar mi visita</button>
           </form>
           <button class="cl-link" type="button" data-ir="registro">Es mi primera vez, quiero anotarme</button>
+          <button class="cl-link" type="button" data-ir="inicio">Volver</button>
         </div>
       </div>
     </section>
 
     <section id="cl-registro" hidden>
-      <div class="cl-gana-sec">
-        <span class="cl-label">Cómo funciona</span>
-        <h2 class="cl-tit2">TRES FORMAS<br><em>de ganar</em></h2>
-        <div class="cl-gana">
-          <article>
-            <div class="cl-dibujo" aria-hidden="true"><svg viewBox="0 0 300 300"><path d="M150 150L150 4A146 146 0 0 1 288.9 104.9Z" fill="#e31463"/><path d="M150 150L288.9 104.9A146 146 0 0 1 235.8 268.1Z" fill="#2a2a2a"/><path d="M150 150L235.8 268.1A146 146 0 0 1 64.2 268.1Z" fill="#e31463"/><path d="M150 150L64.2 268.1A146 146 0 0 1 11.1 104.9Z" fill="#2a2a2a"/><path d="M150 150L11.1 104.9A146 146 0 0 1 150 4Z" fill="#8f0d3f"/><circle cx="150" cy="150" r="145" fill="none" stroke="#ff2d7a" stroke-width="6"/><circle cx="150" cy="150" r="26" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="6"/><path d="M126 0h48l-24 46z" fill="#fff"/></svg></div>
-            <h3 class="cl-h3">Ruleta de premios</h3>
-            <p>Girás <strong>al anotarte</strong>, en el mes de tu cumpleaños y en las promos del salón. Siempre ganás: un descuento o un servicio chico gratis.</p>
-          </article>
-          <article>
-            <div class="cl-dibujo" aria-hidden="true"><ul class="cl-sellos"><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-on">✦</li><li>4</li><li>5</li><li>6</li><li>7</li><li class="cl-regalo">🎁</li></ul></div>
-            <h3 class="cl-h3">Tarjeta de sellos</h3>
-            <p>Cada visita que pagás suma un sello. Con <strong>8 sellos</strong> te regalamos un servicio chico.</p>
-            <p>Al completar <strong>3 tarjetas</strong>, ganás 25% en un servicio grande, como la micropigmentación.</p>
-          </article>
-          <article>
-            <div class="cl-dibujo" aria-hidden="true"><div class="cl-cuenta">Pagás $1.000<br><span>te vuelven $50</span></div></div>
-            <h3 class="cl-h3">Cashback del 5%</h3>
-            <p>Cashback quiere decir que te devolvemos una parte de lo que pagás. Te queda como <strong>saldo</strong> y lo usás en tu próximo servicio.</p>
-          </article>
-        </div>
-        <p class="cl-letra"><strong>Hasta cuándo valen:</strong> el premio de bienvenida, 30 días. El saldo y los demás premios, hasta el último día del mes siguiente a tu última visita paga; si volvés antes, se renuevan. Los sellos no vencen. Se usa un premio por turno, y el turno en que usás uno de la ruleta suma sello pero no saldo.</p>
-      </div>
       <div class="cl-main" id="cl-anotate">
         <div class="cl-side">
           <span class="cl-label">Tu regalo</span>
@@ -267,7 +313,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <p>Completá el formulario y girá en el momento. Te llevás un premio para tu primer turno.</p>
           <div class="cl-caja">
             <h3 class="cl-h3">Cómo se usa</h3>
-            <p>Al anotarte te queda <strong>tu tarjeta con un QR</strong>. El día de tu cita, mostráselo a Dorys desde tu celular: ahí ve tus premios, tus sellos y tu saldo.</p>
+            <p>Al anotarte te queda <strong>tu tarjeta con un QR</strong>. Para usar tu premio, <strong>agendá tu cita</strong>. Ese día, mostrale el QR a Dorys desde tu celular: ahí ve tus premios, tus sellos y tu saldo.</p>
           </div>
           <div class="cl-contacto">
             <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
@@ -275,28 +321,20 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           </div>
         </div>
         <div class="cl-panel">
-          <h2 class="cl-h2">ANOTATE EN EL CLUB</h2>
-          <p>Con estos datos te guardamos los premios, los sellos y el saldo.</p>
+          <h2 class="cl-h2">ANOTATE GRATIS</h2>
+          <p>Te pedimos estos datos para crear tu tarjeta. Cuando termines, girás la ruleta y ganás tu primer premio.</p>
           <form class="cl-form" id="cl-f-registro" novalidate>
-            <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Tu nombre"></div>
-            <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
-            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
-            <div class="cl-campo"><label for="cl-r-email">Correo (opcional)</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com"></div>
+            <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ana Pérez" required aria-describedby="cl-r-nombre-nota"><p class="cl-nota" id="cl-r-nombre-nota">Para que Dorys sepa de quién es la tarjeta.</p></div>
+            <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" required aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Con este número volvés a entrar a tu tarjeta. Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
+            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div><p class="cl-nota">Te regalamos otro giro en tu mes.</p></fieldset>
+            <div class="cl-campo"><label for="cl-r-email">Correo</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required aria-describedby="cl-r-email-nota"><p class="cl-nota" id="cl-r-email-nota">Solo para avisarte de tus premios del club.</p></div>
             <p class="cl-error" role="alert" hidden></p>
             <button class="cl-btn" type="submit">Quiero mi giro ✦</button>
             <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus premios. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
           </form>
-          <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
+          <button class="cl-link" type="button" data-ir="entrar">Ya estoy en el club</button>
+          <button class="cl-link" type="button" data-ir="inicio">Volver</button>
         </div>
-      </div>
-      <div class="cl-pasos-sec">
-        <span class="cl-label">¿Cuándo se gira?</span>
-        <h2 class="cl-tit2">TU GIRO EN<br><em>3 momentos</em></h2>
-        <ol class="cl-pasos">
-          <li><div class="cl-num" aria-hidden="true">01</div><h3 class="cl-h3">Al anotarte</h3><p>Siempre ganás: es un premio para tu primer turno.</p></li>
-          <li><div class="cl-num" aria-hidden="true">02</div><h3 class="cl-h3">En tu cumpleaños</h3><p>Tenés todo el mes de tu cumple para girar, con premios más grandes.</p></li>
-          <li><div class="cl-num" aria-hidden="true">03</div><h3 class="cl-h3">En las promos</h3><p>Cuando el salón tenga una, la ves en esta página.</p></li>
-        </ol>
       </div>
     </section>
 
@@ -313,15 +351,64 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         </div>
         <div class="cl-panel">
           <h2 class="cl-h2">ENTRÁ A TU TARJETA</h2>
-          <p>Usá el WhatsApp y el cumpleaños con los que te anotaste.</p>
+          <p>Escribí el WhatsApp y el cumpleaños con los que te anotaste. Así nadie más puede ver ni usar tus premios.</p>
           <form class="cl-form" id="cl-f-recuperar" novalidate>
             <div class="cl-campo"><label for="cl-e-tel">WhatsApp</label><input id="cl-e-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
             <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
             <p class="cl-error" role="alert" hidden></p>
             <button class="cl-btn" type="submit">Ver mi tarjeta</button>
           </form>
-          <button class="cl-link" type="button" data-ir="registro">Todavía no estoy, quiero anotarme</button>
+          <button class="cl-link" type="button" data-ir="registro">Es mi primera vez, quiero anotarme</button>
+          <button class="cl-link" type="button" data-ir="inicio">Volver</button>
         </div>
+      </div>
+    </section>
+
+    <section class="cl-gana-sec" id="cl-gana" hidden>
+      <span class="cl-label">Cómo funciona</span>
+      <h2 class="cl-tit2">TRES FORMAS<br><em>de ganar</em></h2>
+      <div class="cl-gana">
+        <article>
+          <div class="cl-dibujo" aria-hidden="true"><svg viewBox="0 0 300 300"><path d="M150 150L150 4A146 146 0 0 1 288.9 104.9Z" fill="#e31463"/><path d="M150 150L288.9 104.9A146 146 0 0 1 235.8 268.1Z" fill="#2a2a2a"/><path d="M150 150L235.8 268.1A146 146 0 0 1 64.2 268.1Z" fill="#e31463"/><path d="M150 150L64.2 268.1A146 146 0 0 1 11.1 104.9Z" fill="#2a2a2a"/><path d="M150 150L11.1 104.9A146 146 0 0 1 150 4Z" fill="#8f0d3f"/><circle cx="150" cy="150" r="145" fill="none" stroke="#ff2d7a" stroke-width="6"/><circle cx="150" cy="150" r="26" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="6"/><path d="M126 0h48l-24 46z" fill="#fff"/></svg></div>
+          <h3 class="cl-h3">Ruleta de premios</h3>
+          <p>Girás <strong>al anotarte</strong>, en el mes de tu cumpleaños y en las promos del salón. Siempre ganás un descuento.</p>
+        </article>
+        <article>
+          <div class="cl-dibujo" aria-hidden="true"><ul class="cl-sellos"><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-regalo"><span><span data-pct="mitad">10</span>%</span></li><li>5</li><li>6</li><li>7</li><li class="cl-regalo">🎁</li></ul></div>
+          <h3 class="cl-h3">Tarjeta de sellos</h3>
+          <p>Cada visita que pagás suma un sello. Con <strong>4 sellos</strong> ganás <span data-pct="mitad">10</span>% de descuento, y con <strong>8 sellos</strong> completás la tarjeta y ganás un premio más grande.</p>
+          <p>Después seguís con otra tarjeta, y <strong>los premios mejoran</strong>. Cada 2 tarjetas subís de nivel: Bronce, Plata y Oro.</p>
+        </article>
+        <article>
+          <div class="cl-dibujo" aria-hidden="true"><div class="cl-cuenta">Pagás $1.000<br><span>te vuelven $<b data-pct="vuelto" style="font:inherit">50</b></span></div></div>
+          <h3 class="cl-h3">Cashback del <span data-pct="cashback">5</span>%</h3>
+          <p>Cashback quiere decir que te devolvemos una parte de lo que pagás. Te queda como <strong>saldo</strong> y lo usás en tu próximo servicio, para pagar hasta la mitad.</p>
+        </article>
+      </div>
+      <div class="cl-camino" id="cl-camino" hidden>
+        <h3 class="cl-h3">Lo que ganás, tarjeta por tarjeta</h3>
+        <ol id="cl-camino-lista"></ol>
+        <p id="cl-camino-txt"></p>
+      </div>
+      <p class="cl-letra"><strong>Dónde vale:</strong> en los servicios que te hace Dorys, uñas incluidas. Las otras chicas del salón tienen sus propias promos.</p>
+      <p class="cl-letra"><strong>Hasta cuándo valen:</strong> el premio de bienvenida, 30 días. El saldo y los demás premios, hasta el último día del mes siguiente a tu última visita paga; si volvés antes, se renuevan. Los sellos no vencen. Se usa un premio por turno. El del sello 8 es para un solo servicio, el que elijas. El del sello 4 no vale en micropigmentación de labios ni Powder Brows. Entre el premio y el saldo podés pagar hasta la mitad de cada turno; el saldo que sobra te queda. Aunque uses un premio, igual sumás sello y saldo por lo que pagás.</p>
+    </section>
+
+    <section class="cl-pasos-sec" id="cl-pasos" hidden>
+      <span class="cl-label">¿Cuándo se gira?</span>
+      <h2 class="cl-tit2">TU GIRO EN<br><em>3 momentos</em></h2>
+      <ol class="cl-pasos">
+        <li><div class="cl-num" aria-hidden="true">01</div><h3 class="cl-h3">Al anotarte</h3><p>Siempre ganás: es un premio para tu primer turno.</p></li>
+        <li><div class="cl-num" aria-hidden="true">02</div><h3 class="cl-h3">En tu cumpleaños</h3><p>Tenés todo el mes de tu cumple para girar, con premios más grandes.</p></li>
+        <li><div class="cl-num" aria-hidden="true">03</div><h3 class="cl-h3">En las promos</h3><p>Cuando el salón tenga una, la ves en esta página.</p></li>
+      </ol>
+    </section>
+
+    <section class="cl-gana-sec cl-cierre" id="cl-cierre" hidden>
+      <h2 class="cl-tit2">¿TE SUMÁS <em>al club?</em></h2>
+      <div class="cl-opciones">
+      <button class="cl-btn cl-opcion" type="button" data-ir="registro"><b>Es mi primera vez</b><span>Anotarme gratis y girar la ruleta</span></button>
+      <button class="cl-link cl-opcion" type="button" data-ir="entrar"><b>Ya estoy en el club</b><span class="cl-entrar-txt">Ver mi tarjeta</span></button>
       </div>
     </section>
 
@@ -338,10 +425,21 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <div class="cl-ruleta"><div class="cl-aguja"></div><svg viewBox="0 0 300 300" aria-hidden="true"><g class="cl-disco" id="cl-disco"></g><circle cx="150" cy="150" r="20" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="3"/></svg></div>
           <div class="cl-ruleta-pie">
             <div class="cl-premio" id="cl-premio" role="status"></div>
+            <div class="cl-usar" id="cl-usar" hidden>
+              <h3 class="cl-h3">Ahora agendá tu cita</h3>
+              <p>El premio se usa en una cita. Ese día mostrale tu QR a Dorys y te lo aplica cuando pagás.</p>
+              <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+            </div>
             <p class="cl-error" id="cl-giro-error" role="alert" hidden></p>
             <button class="cl-btn" type="button" id="cl-girar">Girar la ruleta</button>
           </div>
         </div>
+      </div>
+      <div class="cl-agendar" id="cl-agendar" hidden>
+        <h2 class="cl-tit2" id="cl-agendar-tit"></h2>
+        <p id="cl-agendar-txt"></p>
+        <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
+        <p class="cl-ya-cita">¿Ya tenés cita? Ese día mostrale tu QR a Dorys antes de pagar.</p>
       </div>
       <div class="cl-tablero-sec" id="cl-tablero">
         <div class="cl-tablero">
@@ -350,8 +448,14 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
             <div class="cl-grande" id="cl-sellos-titulo"></div>
             <p id="cl-sellos-txt"></p>
             <ul class="cl-sellos" id="cl-sellos"></ul>
+            <p class="cl-hoy" id="cl-dobles" hidden></p>
+            <ul class="cl-metas" id="cl-metas"></ul>
             <ul class="cl-serie" id="cl-serie"></ul>
+            <button class="cl-link cl-mas" type="button" id="cl-mas" hidden></button>
             <p id="cl-serie-txt"></p>
+            <ul class="cl-niveles" id="cl-niveles"></ul>
+            <p id="cl-niveles-txt"></p>
+            <p class="cl-hoy" id="cl-promo-antes" hidden></p>
           </div>
           <div class="cl-cel cl-cel-saldo">
             <h2 class="cl-h3">Tu saldo (cashback)</h2>
@@ -371,13 +475,12 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         </div>
         <div class="cl-acciones">
           <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
-          <button class="cl-link" type="button" id="cl-salir">¿No sos vos? Cambiar de clienta</button>
         </div>
         <div class="cl-movs" id="cl-movs" hidden>
           <h2 class="cl-h2">MOVIMIENTOS</h2>
           <ul class="cl-mov" id="cl-mov"></ul>
         </div>
-        <p class="cl-letra"><strong>Para tener en cuenta:</strong> el sello y el saldo se suman cuando pagás. Se usa un premio por turno, y el turno en que usás uno de la ruleta suma sello pero no saldo. El saldo sí se puede usar junto con un premio.</p>
+        <p class="cl-letra"><strong>Para tener en cuenta:</strong> el club vale en los servicios que te hace Dorys, uñas incluidas. El sello y el saldo se suman cuando pagás. Se usa un premio por turno. El del sello 8 es para un solo servicio, el que elijas. El del sello 4 no vale en micropigmentación de labios ni Powder Brows. El saldo se puede usar junto con un premio: entre los dos, hasta la mitad de lo que sale el turno, y lo que sobra te queda. Aunque uses un premio, igual sumás sello y saldo por lo que pagás.</p>
       </div>
     </section>
   </main>
@@ -393,10 +496,11 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   /* Lo que abre el QR de la clienta: la pantalla de Dorys. */
   var PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
   var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
-  var VISTAS = ['cargando','cerrado','falla','checkin','visita','registro','recuperar','tarjeta'];
+  var VISTAS = ['cargando','cerrado','falla','baja','inicio','checkin','registro','recuperar','tarjeta'];
   var claveQR = new URLSearchParams(location.search).get('k') || '';
   var telefono = '';   // se recuerda al pasar de un formulario a otro
   var tarjeta = null;
+  var marca = '';      // aviso grande de la visita: '', 'espera', 'si' o 'no'
   var dibujada = '', sectores = 0;
 
   function $(id){ return document.getElementById('cl-' + id); }
@@ -413,18 +517,54 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   $('club').addEventListener('click', function(){ tocada = true; }, true);
   $('club').addEventListener('submit', function(){ tocada = true; }, true);
 
-  function ver(vista){
+  /* De una: el desplazamiento suave de systeme.io se corta a mitad de camino
+     cuando al mismo tiempo cambia lo que hay en la página. */
+  function subir(){
+    try { window.scrollTo({top: 0, left: 0, behavior: 'instant'}); } catch(e){ window.scrollTo(0, 0); }
+  }
+
+  /* 'inicio' es la portada con las dos opciones: ahí no se pide ningún dato.
+     'visita' no tiene pantalla propia: es solo el aviso grande, para quien
+     marcó con su número y no entró a su tarjeta. */
+  function ver(vista, desdeArriba){
     /* Fuera de la tarjeta no puede quedar el nombre de quien entró antes. */
     if (vista !== 'tarjeta' && vista !== 'cargando') {
       $('titulo').innerHTML = PORTADA.titulo;
       $('bajada').textContent = PORTADA.bajada;
     }
-    VISTAS.forEach(function(v){ $(v).hidden = v !== vista; });
-    $('portada-botones').hidden = vista !== 'registro';
-    $('portada-qr').hidden = vista !== 'tarjeta' || !tarjeta.qr;
+    VISTAS.forEach(function(v){ if ($(v)) $(v).hidden = v !== vista; });
+    var conAviso = !!marca && (vista === 'visita' || vista === 'tarjeta' || vista === 'cargando');
+    $('marca').hidden = !conAviso;
+    var formulario = vista === 'registro' || vista === 'recuperar' || vista === 'checkin';
+    $('portada').hidden = vista === 'baja' || formulario || (conAviso && vista !== 'tarjeta');
+    $('cinta').hidden = $('portada').hidden || vista === 'tarjeta'; // invita a anotarse: en la tarjeta sobra
+    if (conAviso && vista === 'cargando') $('cargando').hidden = true;
+    /* La explicación del club está en la portada y debajo de cada formulario. */
+    $('gana').hidden = $('pasos').hidden = vista !== 'inicio' && !formulario;
+    $('portada-botones').hidden = $('cierre').hidden = vista !== 'inicio';
+    document.querySelectorAll('#cl-club .cl-entrar-txt').forEach(function(t){
+      t.textContent = claveQR ? 'Marcar mi visita de hoy' : 'Ver mis premios, sellos y saldo';
+    });
+    $('portada-tarjeta').hidden = vista !== 'tarjeta';
+    $('ir-qr').hidden = vista !== 'tarjeta' || !tarjeta.qr;
+    $('salio').hidden = true;
     var form = $('f-' + vista);
     if (form && telefono) form.elements.whatsapp.value = telefono;
-    if (tocada && vista !== 'cargando') $(vista === 'registro' ? 'anotate' : vista).scrollIntoView();
+    if (conAviso || desdeArriba || vista === 'inicio') { if (tocada || conAviso) subir(); }
+    else if (tocada && vista !== 'cargando') $(vista).scrollIntoView({behavior: 'instant'});
+  }
+
+  /* La clave del cartel se saca de la dirección apenas deja de hacer falta,
+     para que nadie la comparta sin querer. Mientras la visita no tenga
+     respuesta se deja: si se corta internet, recargar vuelve a intentar. */
+  function soltarClave(){
+    claveQR = '';
+    try {
+      var u = new URL(location.href);
+      if (!u.searchParams.has('k')) return;
+      u.searchParams.delete('k');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch(e){}
   }
 
   /* El token queda en el teléfono para no pedir los datos cada vez.
@@ -491,28 +631,91 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     return svg;
   }
 
-  function pintarCuenta(){
-    var c = tarjeta.cuenta, faltan = c.porTarjeta - c.sellos, ul = $('sellos'), serie = $('serie');
-    $('sellos-titulo').textContent = c.sellos + ' de ' + c.porTarjeta + ' sellos';
-    $('sellos-txt').textContent = !c.sellos && c.tarjeta === 1
-      ? 'Cada visita que pagás suma un sello. Al llegar a ' + c.porTarjeta + ', te regalamos un servicio chico.'
-      : (faltan === 1 ? 'Te falta 1 sello' : 'Te faltan ' + faltan + ' sellos') + ' para tu servicio chico gratis.';
+  function lista(textos){ return textos.length < 2 ? textos.join('') : textos.slice(0, -1).join(', ') + ' y ' + textos[textos.length - 1]; }
+  function avisoDobles(dobles){ return dobles.length ? 'Los ' + lista(dobles.map(function(d){ return /s$/.test(d) ? d : d + 's'; })) + ' tu visita vale doble: sumás 2 sellos.' : ''; }
+
+  /* El premio sin la aclaración entre paréntesis, para los títulos. */
+  function corto(premio){ return premio.replace(/\s*\(.*\)$/, ''); }
+
+  /* Lo que se gana en una tarjeta, en renglones: "Sello 4 · 10% de descuento". */
+  function ponerMetas(ul, c, carta, sellos){
+    ul.textContent = '';
+    [[c.selloMitad, carta.mitad + '% de descuento'], [c.porTarjeta, carta.premio]].forEach(function(m){
+      var li = crear('li');
+      li.append(crear('b', (sellos >= m[0] ? '✓ ' : '') + 'Sello ' + m[0]), crear('span', m[1]));
+      ul.appendChild(li);
+    });
+  }
+
+  /* Cada nivel con lo que da. La prioridad y el mimo los maneja Dorys. */
+  var MIMOS = ['Te enterás de las promos antes que las demás', 'Prioridad cuando se libera un turno', 'Un mimo de Dorys en el mes de tu cumpleaños'];
+  function pintarNiveles(c){
+    var ul = $('niveles'), nombres = c.niveles, completas = c.tarjeta - 1,
+      tiene = Math.min(Math.floor(completas / c.porNivel), nombres.length), faltan = (tiene + 1) * c.porNivel - completas;
+    ul.textContent = '';
+    nombres.forEach(function(n, i){
+      var li = crear('li', '', i < tiene ? 'cl-on' : ''), medalla = crear('span', ['🥉', '🥈', '🥇'][i]), caja = crear('div');
+      medalla.setAttribute('aria-hidden', 'true');
+      caja.append(crear('b', 'Clienta ' + n), MIMOS[i]);
+      li.append(medalla, caja, crear('small', (i + 1) * c.porNivel + ' tarjetas'));
+      ul.appendChild(li);
+    });
+    $('niveles-txt').textContent = (tiene ? 'Sos Clienta ' + nombres[tiene - 1] + '. ' : '') +
+      (tiene < nombres.length ? 'Completá ' + (faltan === 1 ? 'esta tarjeta' : faltan + ' tarjetas' + (tiene ? ' más' : '')) + ' y pasás a ser Clienta ' + nombres[tiene] + '.' : 'Es el nivel más alto, y no se pierde.');
+    $('promo-antes').hidden = !c.promo;
+    if (c.promo) $('promo-antes').textContent = 'Por ser Clienta ' + nombres[tiene - 1] + ', te enterás antes: ' + c.promo.nombre + ', ' +
+      (c.promo.desde === c.promo.hasta ? 'el ' + fechaCorta(c.promo.desde) : 'del ' + fechaCorta(c.promo.desde) + ' al ' + fechaCorta(c.promo.hasta)) + '. Vas a tener un giro en la ruleta.';
+  }
+
+  /* Los sellos de una tarjeta. Es un dibujo: lo mismo se dice al lado en palabras. */
+  function ponerSellos(ul, c, carta, hasta){
     ul.textContent = '';
     for (var i = 1; i <= c.porTarjeta; i++) {
-      ul.appendChild(crear('li', i <= c.sellos ? '✦' : i === c.porTarjeta ? '🎁' : String(i), i <= c.sellos ? 'cl-on' : i === c.porTarjeta ? 'cl-regalo' : ''));
+      var regalo = i === c.porTarjeta ? '🎁' : i === c.selloMitad ? carta.mitad + '%' : '';
+      ul.appendChild(crear('li', i <= hasta ? '✦' : regalo || String(i), i <= hasta ? 'cl-on' : regalo ? 'cl-regalo' : ''));
     }
-    ul.setAttribute('aria-hidden', 'true'); // lo mismo ya está dicho en el título
+    ul.setAttribute('aria-hidden', 'true');
+  }
+
+  /* Las tarjetas que vienen, bloqueadas pero con sus premios a la vista. Se
+     muestran dos; las demás, con el botón. */
+  function pintarSerie(c, todas){
+    var serie = $('serie'), siguen = c.cartas.slice(1), ver = todas ? siguen : siguen.slice(0, 2);
     serie.textContent = '';
-    for (var t = 1; t <= c.tarjetas; t++) {
-      serie.appendChild(crear('li', 'Tarjeta ' + t + (t < c.tarjeta ? ' completa' : t === c.tarjeta ? ' en curso' : ''), t < c.tarjeta ? 'cl-ya' : t === c.tarjeta ? 'cl-va' : ''));
-    }
-    $('serie-txt').textContent = c.tarjeta === c.tarjetas
-      ? 'Es la última: al completarla ganás además 25% en un servicio grande.'
-      : 'Al completar las ' + c.tarjetas + ' tarjetas ganás 25% en un servicio grande, como la micropigmentación. Los sellos no vencen.';
+    ver.forEach(function(carta){
+      var li = crear('li'), tit = crear('div', '', 'cl-serie-tit'), mini = crear('ul', '', 'cl-sellos'), metas = crear('ul', '', 'cl-metas');
+      tit.append(crear('b', '🔒 Tarjeta ' + carta.numero), crear('span', 'Se abre al completar la ' + (carta.numero - 1)));
+      ponerSellos(mini, c, carta, 0);
+      ponerMetas(metas, c, carta, 0);
+      li.append(tit, mini, metas);
+      if (carta.nivel) li.appendChild(crear('strong', 'Al completarla sos Clienta ' + carta.nivel));
+      serie.appendChild(li);
+    });
+    $('mas').hidden = ver.length === siguen.length;
+    $('mas').textContent = 'Ver hasta la tarjeta ' + siguen[siguen.length - 1].numero;
+  }
+  $('mas').addEventListener('click', function(){ pintarSerie(tarjeta.cuenta, true); });
+
+  function pintarCuenta(){
+    /* Se muestra siempre el premio más cercano: primero el de mitad de tarjeta. */
+    var c = tarjeta.cuenta, carta = c.cartas[0], antes = c.sellos < c.selloMitad,
+      faltan = (antes ? c.selloMitad : c.porTarjeta) - c.sellos, premio = antes ? carta.mitad + '% de descuento' : corto(carta.premio);
+    $('sellos-titulo').textContent = 'Tarjeta ' + c.tarjeta + ': ' + c.sellos + ' de ' + c.porTarjeta;
+    $('sellos-txt').textContent = !c.sellos && c.tarjeta === 1
+      ? 'Cada visita que pagás suma un sello. Tu primer premio está a solo ' + faltan + ' visitas: ' + premio + '.'
+      : (c.sellos === c.selloMitad ? '¡Ya vas por la mitad! ' : '') + (faltan === 1 ? 'Te falta 1 sello' : 'Te faltan ' + faltan + ' sellos') + ' para tu próximo premio: ' + premio + '.';
+    ponerSellos($('sellos'), c, carta, c.sellos);
+    $('dobles').textContent = avisoDobles(c.dobles);
+    $('dobles').hidden = !c.dobles.length;
+    ponerMetas($('metas'), c, carta, c.sellos);
+    pintarSerie(c, false);
+    $('serie-txt').textContent = (c.tarjeta > 6 ? 'Los sellos no vencen.' : 'Los premios mejoran con cada tarjeta y los sellos no vencen.') +
+      (c.tarjeta > 4 ? ' Desde la tarjeta 7 se repiten los premios de la 4, la 5 y la 6.' : '');
+    pintarNiveles(c);
 
     $('saldo').textContent = plata(c.saldo);
     $('saldo-txt').textContent = c.saldo
-      ? 'Es para tu próximo servicio y vale hasta el ' + fechaCorta(c.vence) + '. Si venís antes, se renueva.'
+      ? 'Sirve para pagar hasta la mitad de tu próximo servicio y vale hasta el ' + fechaCorta(c.vence) + '. Si venís antes, se renueva.'
       : 'Te devolvemos el ' + c.cashback + '% de cada servicio que pagás, para usar en el próximo. Por ejemplo, si pagás $1.000, te quedan ' + plata(10 * c.cashback) + '.';
 
     $('qr-caja').hidden = !tarjeta.qr;
@@ -523,14 +726,19 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     mov.textContent = '';
     tarjeta.movimientos.forEach(function(m){
       var li = crear('li'), que = crear('span', {
-        visita: 'Visita paga', uso: 'Usaste tu saldo', vencio: 'Se venció tu saldo', tarjeta: 'Completaste una tarjeta de sellos'
+        visita: 'Visita paga', uso: 'Usaste tu saldo', vencio: 'Se venció tu saldo', tarjeta: 'Completaste una tarjeta de sellos',
+        mitad: 'Llegaste a la mitad de la tarjeta'
       }[m.tipo]);
+      if (m.tipo === 'tarjeta' && m.numero) {
+        var nivel = m.numero % c.porNivel ? '' : c.niveles[m.numero / c.porNivel - 1];
+        que.textContent = 'Completaste la tarjeta ' + m.numero + (nivel ? ': ya sos Clienta ' + nivel : '');
+      }
       if (m.tipo === 'visita' && m.premio) que.textContent = 'Visita con premio: ' + m.premio;
       que.appendChild(crear('small', fechaCorta(m.fecha)));
       var suma = [];
       if (m.saldo) suma.push((m.saldo > 0 ? '+' : '−') + plata(Math.abs(m.saldo)));
-      if (m.sello) suma.push('+1 sello');
-      if (m.tipo === 'tarjeta') suma.push('🎁');
+      if (m.sello) suma.push(m.sello > 1 ? '+' + m.sello + ' sellos' : '+1 sello');
+      if (m.tipo === 'tarjeta' || m.tipo === 'mitad') suma.push('🎁');
       li.append(que, crear('b', suma.join(' · ')));
       mov.appendChild(li);
     });
@@ -542,18 +750,35 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     ul.textContent = '';
     tarjeta.cupones.forEach(function(r){
       var li = crear('li');
-      li.append(crear('b', r.premio),
-        crear('span', (r.bienvenida ? 'Para tu primer turno. ' : r.ruleta === false ? 'Por tus sellos. ' : '') + 'Vale hasta el ' + fechaCorta(r.vence) + '. Código ' + r.codigo));
+      var aparte = r.premio.match(/\((\d+%) en (.*)\)$/);
+      li.append(crear('b', corto(r.premio)),
+        crear('span', (r.bienvenida ? 'Para tu primer turno. ' : r.ruleta === false ? 'Por tus sellos. ' : '') + 'Hasta el ' + fechaCorta(r.vence) + '. ' + 'Vale en los servicios que te hace Dorys, uñas incluidas. ' + (aparte ? 'En ' + aparte[2] + ', es ' + aparte[1] + '. ' : '') + (r.noVale ? 'No vale en ' + r.noVale + '. ' : '') + 'Código ' + r.codigo));
       ul.appendChild(li);
     });
     $('cupones-txt').textContent = tarjeta.cupones.length
-      ? 'Elegí cuál usar el día de tu cita: es uno por turno.'
+      ? 'Para usarlos, agendá tu cita. Es un premio por turno.'
       : tarjeta.giros.length ? 'Girá la ruleta y tu premio aparece acá.'
-      : 'Por ahora no tenés premios. Los ganás con la ruleta, en tu cumpleaños y en las promos, y al completar tu tarjeta de sellos.';
+      : 'Por ahora no tenés premios. Los ganás con la ruleta, en tu cumpleaños y en las promos, y con tu tarjeta de sellos.';
+  }
+
+  /* Lo primero de la tarjeta: qué hacer con lo que tiene. Mientras está la
+     ruleta sin girar va ella, y después del giro el aviso sale ahí mismo. */
+  function pintarAgendar(){
+    var n = tarjeta.cupones.length, c = tarjeta.cupones[0], saldo = tarjeta.cuenta.saldo;
+    $('agendar').hidden = !$('panel-ruleta').hidden && (!n || !$('usar').hidden);
+    $('agendar-tit').textContent = n > 1 ? 'TENÉS ' + n + ' PREMIOS PARA USAR'
+      : n ? 'TENÉS UN PREMIO: ' + corto(c.premio).toUpperCase()
+      : saldo ? 'TENÉS ' + plata(saldo) + ' A FAVOR' : 'AGENDÁ TU PRÓXIMA CITA';
+    $('agendar-txt').textContent = n > 1 ? 'Para usarlos, agendá tu cita. Se usa uno por turno, y abajo ves hasta cuándo vale cada uno.'
+      : n ? 'Para usarlo, agendá tu cita. Tenés tiempo hasta el ' + fechaCorta(c.vence) + '.'
+      : saldo ? 'Para usarlos, agendá tu cita. Se descuentan de lo que pagás ese día.'
+      : 'Cada visita que pagás te suma un sello y saldo a favor.';
   }
 
   function pintarRuleta(){
     var giro = tarjeta.giros[0];
+    $('usar').hidden = true;
+    $('girar').className = 'cl-btn';
     $('panel-ruleta').hidden = !giro;
     if (!giro) return;
     $('giro-titulo').textContent = giro.titulo;
@@ -611,16 +836,25 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     });
   }
 
-  /* Si la página se actualizó antes que el Apps Script, falta la cuenta. */
+  /* Si la página se actualizó antes que el Apps Script, faltan datos de la cuenta. */
   function completar(r){
-    r.cuenta = r.cuenta || {saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, tarjetas: 3, cashback: 5};
+    var base = {
+      saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, selloMitad: 4, cashback: 5, dobles: [], promo: null,
+      niveles: ['Bronce', 'Plata', 'Oro'], porNivel: 2, cartas: []
+    };
+    r.cuenta = Object.assign(base, r.cuenta);
+    if (!r.cuenta.cartas.length) return Object.assign(r, {falta: true});
     r.movimientos = r.movimientos || [];
     return r;
   }
 
   function mostrarTarjeta(r, aviso){
-    tarjeta = completar(r);
+    r = completar(r);
+    if (r.falta) return ver('falla');
+    tarjeta = r;
+    $('marca-boton').textContent = tarjeta.giros.length ? 'Girar la ruleta' : 'Ver mi tarjeta';
     token(r.token);
+    tarjeta.guardada = !!token();
     $('titulo').textContent = 'HOLA, ' + r.nombre.toUpperCase();
     $('bajada').textContent = 'Esta es tu tarjeta del club: tus sellos, tu saldo y tus premios.';
     $('aviso').textContent = aviso || '';
@@ -628,11 +862,20 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     pintarRuleta();
     pintarCuenta();
     pintarCupones();
+    pintarAgendar();
     ver('tarjeta');
   }
 
-  function textoVisita(r){
-    return r.yaMarcada ? 'Tu visita de hoy ya estaba marcada.' : '¡Visita marcada! Dorys te suma el sello y el saldo cuando pagás.';
+  /* El check-in solo marca la visita: el sello y el saldo salen del cobro. */
+  function avisarVisita(estado, r){
+    marca = estado;
+    $('marca').className = 'cl-marca' + (estado === 'si' ? '' : ' cl-marca-' + estado);
+    $('marca-tit').textContent = estado === 'espera' ? 'Marcando tu visita…'
+      : estado === 'no' ? 'No se marcó tu visita'
+      : r.yaMarcada ? 'Ya marcaste tu visita de hoy' : '¡Visita marcada!';
+    $('marca-txt').textContent = estado === 'espera' ? 'Un momento, por favor.'
+      : estado === 'no' ? r.mensaje : 'Tu sello y tu saldo se suman cuando le pagás a Dorys.';
+    $('marca-boton').textContent = 'Ver mi tarjeta';
   }
 
   /* La rueda arranca apenas se toca el botón y sigue girando pareja mientras
@@ -679,12 +922,14 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     var boton = this;
     if (boton.disabled) return;
     if (!tarjeta.giros.length) return $('tablero').scrollIntoView();
-    if (tarjeta.girada) { tarjeta.girada = false; pintarRuleta(); return; }
+    if (tarjeta.girada) { tarjeta.girada = false; pintarRuleta(); pintarAgendar(); return; }
     boton.disabled = true;
     boton.textContent = 'Girando…';
     mostrarError($('giro-error'), '');
     empezarAGirar();
+    var mia = tarjeta; // si sale mientras gira, la respuesta ya no se muestra
     pedir({action:'club_girar', token: token() || tarjeta.token, giro: tarjeta.giros[0].clave}).then(function(r){
+      if (tarjeta !== mia) return;
       if (!r.ok) {
         soltar();
         /* Si el giro anterior llegó pero se cortó la respuesta, el premio ya
@@ -698,12 +943,18 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       /* Si Dorys cambió los premios recién, se redibuja con los del sorteo. */
       if (r.ruleta.join('|') !== dibujada) dibujarDisco(r.ruleta);
       frenarEn(r.indice, function(){
+        if (tarjeta !== mia) return;
+        var guardada = tarjeta.guardada;
         tarjeta = completar(r);
+        tarjeta.guardada = guardada;
         var fuerte = document.createElement('strong');
         fuerte.textContent = r.premio;
         $('premio').textContent = '¡Ganaste!';
         $('premio').append(fuerte);
         pintarCupones();
+        $('usar').hidden = false;
+        boton.className = 'cl-link'; // ahora lo principal es agendar
+        pintarAgendar();
         if (r.giros.length) {
           tarjeta.girada = true;
           boton.textContent = 'Tenés otro giro';
@@ -712,6 +963,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           boton.textContent = 'Ver mi tarjeta';
           boton.disabled = false;
         }
+        $('usar').scrollIntoView({block: 'nearest', behavior: 'smooth'});
       });
     });
   });
@@ -726,6 +978,20 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     MESES.forEach(function(m, i){ s.add(new Option(m, i + 1)); });
   });
 
+  /* Lo que falta en el registro, en el orden del formulario. El formato del
+     WhatsApp y la fecha los revisa el Apps Script. */
+  function revisarRegistro(d){
+    var palabras = d.nombre.trim().split(/\s+/).filter(function(p){ return /\p{L}.*\p{L}/u.test(p); });
+    if (!palabras.length) return ['nombre', 'Escribí tu nombre y apellido.'];
+    if (palabras.length < 2) return ['nombre', 'Nos falta tu apellido. Escribí tu nombre y apellido.'];
+    if (!d.whatsapp.trim()) return ['whatsapp', 'Escribí tu WhatsApp.'];
+    if (!d.dia) return ['dia', 'Elegí el día y el mes de tu cumpleaños.'];
+    if (!d.mes) return ['mes', 'Elegí el día y el mes de tu cumpleaños.'];
+    if (!d.email.trim()) return ['email', 'Escribí tu correo, así te avisamos de tus premios.'];
+    if (!/^[a-z0-9][^\s@<>"',;]*@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(d.email.trim())) return ['email', 'Revisá el correo, parece que le falta algo.'];
+    return null;
+  }
+
   function alEnviar(vista, accion, exito){
     var form = $('f-' + vista), boton = form.querySelector('.cl-btn'), error = form.querySelector('.cl-error');
     form.addEventListener('submit', function(e){
@@ -735,6 +1001,12 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       new FormData(form).forEach(function(v, k){ datos[k] = v; });
       if (vista === 'checkin') datos.k = claveQR;
       telefono = datos.whatsapp;
+      var falta = vista === 'registro' ? revisarRegistro(datos) : null;
+      Array.prototype.forEach.call(form.elements, function(c){ c.removeAttribute('aria-invalid'); });
+      if (falta) {
+        form.elements[falta[0]].setAttribute('aria-invalid', 'true');
+        return mostrarError(error, falta[1]);
+      }
       var texto = boton.textContent;
       boton.disabled = true;
       boton.textContent = 'Un momento…';
@@ -756,59 +1028,136 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     /* Se anotó desde el QR del salón: de paso queda marcada la visita. */
     if (!claveQR) return mostrarTarjeta(r, aviso);
     token(r.token);
+    avisarVisita('espera');
     ver('cargando');
     pedir({action:'club_checkin', k: claveQR, token: r.token}).then(function(c){
-      if (c.ok) mostrarTarjeta(c, (aviso + ' ' + textoVisita(c)).trim());
-      else mostrarTarjeta(r, (aviso + ' ' + c.mensaje).trim());
+      if (c.codigo !== 'red') soltarClave();
+      avisarVisita(c.ok ? 'si' : 'no', c);
+      mostrarTarjeta(c.ok ? c : r, aviso);
     });
   }
 
   alEnviar('registro', 'club_registro', alEntrar);
   alEnviar('recuperar', 'club_recuperar', alEntrar);
   alEnviar('checkin', 'club_checkin', function(r){
-    $('visita-txt').textContent = textoVisita(r);
+    soltarClave();
+    avisarVisita('si', r);
     ver('visita');
   });
 
   document.querySelectorAll('#cl-club [data-ir]').forEach(function(b){
-    b.addEventListener('click', function(){ abrirFormulario(b.getAttribute('data-ir'), ''); });
+    b.addEventListener('click', function(){
+      var destino = b.getAttribute('data-ir');
+      if (destino === 'inicio') return ver('inicio');
+      abrirFormulario(destino === 'entrar' ? (claveQR ? 'checkin' : 'recuperar') : destino, '');
+    });
+  });
+  $('marca-boton').addEventListener('click', function(){
+    if ($('tarjeta').hidden) { marca = ''; return abrirFormulario('recuperar', ''); }
+    $(tarjeta.giros.length ? 'tarjeta' : 'tablero').scrollIntoView();
   });
   $('ir-qr').addEventListener('click', function(){ $('qr-caja').scrollIntoView(); });
-  $('salir').addEventListener('click', function(){ token(''); claveQR = ''; telefono = ''; abrirFormulario('recuperar', ''); });
+  /* Cierra la tarjeta en este celular. Para volver a verla hay que poner los datos. */
+  function salir(){
+    token('');
+    soltar();
+    soltarClave();
+    marca = telefono = '';
+    tarjeta = null;
+    /* Que la próxima no encuentre escritos los datos de la anterior. */
+    document.querySelectorAll('#cl-club form').forEach(function(f){ f.reset(); });
+    ver('inicio', true);
+    $('salio').hidden = false;
+  }
+  $('salir').addEventListener('click', salir);
+  /* Si salió en otra pestaña, o vuelve atrás a una tarjeta que ya cerró, también se cierra acá. */
+  function cerrarSiSalio(){ if (tarjeta && tarjeta.guardada && !token()) salir(); }
+  window.addEventListener('storage', cerrarSiSalio);
+  window.addEventListener('pageshow', cerrarSiSalio);
   $('reintentar').addEventListener('click', iniciar);
+
+  /* El link del final del correo. Se confirma con un toque, porque algunos
+     correos abren los links solos para revisarlos. */
+  var baja = (location.hash.match(/^#baja-(\w+)$/) || [])[1];
+  $('baja-boton').addEventListener('click', function(){
+    var boton = this;
+    boton.disabled = true;
+    pedir({action:'club_baja', codigo: baja}).then(function(r){
+      boton.disabled = false;
+      boton.hidden = r.ok || r.codigo === 'no_existe';
+      $('baja-txt').textContent = r.ok ? 'Listo, no te mandamos más correos del club. Tu tarjeta sigue igual.' : r.mensaje;
+    });
+  });
+  $('baja-club').addEventListener('click', function(){
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch(e){}
+    iniciar();
+  });
 
   /* ---------- Arranque ---------- */
   function cargarTarjeta(aviso){
     var guardado = token();
-    if (!guardado) return ver(claveQR ? 'checkin' : 'registro');
+    /* Desde el correo de cumpleaños ya es del club: entra, no se anota. */
+    if (!guardado) return ver(location.hash === '#entrar' ? 'recuperar' : 'inicio');
+    /* Si ya hay otro aviso para mostrar, la visita se marcó antes. */
+    var marcar = claveQR && !aviso;
+    if (marcar) avisarVisita('espera'); else marca = '';
     ver('cargando');
-    pedir(claveQR ? {action:'club_checkin', k: claveQR, token: guardado} : {action:'club_tarjeta', token: guardado}).then(function(r){
-      if (r.ok) return mostrarTarjeta(r, aviso || (claveQR ? textoVisita(r) : ''));
+    pedir(marcar ? {action:'club_checkin', k: claveQR, token: guardado} : {action:'club_tarjeta', token: guardado}).then(function(r){
+      if (r.ok) {
+        if (marcar) { soltarClave(); avisarVisita('si', r); }
+        return mostrarTarjeta(r, aviso);
+      }
       if (r.codigo === 'token') { token(''); return ver(claveQR ? 'checkin' : 'recuperar'); }
       if (r.codigo === 'qr' || r.codigo === 'horario') {
         /* La tarjeta se puede ver igual; solo se avisa que no se marcó la visita. */
         return pedir({action:'club_tarjeta', token: guardado}).then(function(t){
-          if (t.ok) mostrarTarjeta(t, r.mensaje); else ver('falla');
+          if (!t.ok) return ver('falla');
+          soltarClave();
+          avisarVisita('no', r);
+          mostrarTarjeta(t, '');
         });
       }
       ver(r.codigo === 'cerrado' ? 'cerrado' : 'falla');
     });
   }
 
+  /* La escalera de premios de la portada. */
+  function pintarCamino(r){
+    var ol = $('camino-lista');
+    $('camino').hidden = !r.cartas;
+    if (!r.cartas) return;
+    ol.textContent = '';
+    r.cartas.forEach(function(carta){
+      var li = crear('li'), caja = crear('div');
+      caja.append(crear('div', 'Sello 4: ' + carta.mitad + '% de descuento'), crear('strong', 'Sello 8: ' + carta.premio));
+      if (carta.nivel) caja.appendChild(crear('div', ({Bronce: '🥉', Plata: '🥈', Oro: '🥇'}[carta.nivel] || '') + ' Pasás a ser Clienta ' + carta.nivel));
+      li.append(crear('b', 'Tarjeta ' + carta.numero), caja);
+      ol.appendChild(li);
+    });
+    $('camino-txt').textContent = 'Después de la 6 seguís siendo Clienta Oro y se repiten los premios de la 4, la 5 y la 6. ' + avisoDobles(r.dobles);
+  }
+
   /* Antes de mostrar un formulario se pregunta si el club ya está instalado y
      abierto. Así nunca se mandan datos a un Apps Script que no los entiende. */
   function iniciar(){
+    if (claveQR && token()) avisarVisita('espera');
     ver('cargando');
     fetch(APPS_SCRIPT_URL + '?action=club_estado')
       .then(function(r){ return r.text(); })
       .then(function(t){
         var r = {};
         try { r = JSON.parse(t); } catch(e){}
+        /* Dorys los cambia desde su panel. */
+        pintarCamino(r);
+        [['cashback', r.cashback], ['mitad', r.cartas && r.cartas[0].mitad]].forEach(function(k){
+          if (k[1]) document.querySelectorAll('#cl-club [data-pct=' + k[0] + ']').forEach(function(s){ s.textContent = k[1]; });
+        });
+        if (r.cashback) document.querySelector('#cl-club [data-pct=vuelto]').textContent = 10 * r.cashback;
         if (r.club && r.abierto) cargarTarjeta(); else ver('cerrado');
       })
       .catch(function(){ ver('falla'); });
   }
-  iniciar();
+  if (baja) ver('baja'); else iniciar();
 })();
 </script>
 <!-- FIN DEL BLOQUE DEL CLUB -->
