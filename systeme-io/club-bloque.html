@@ -164,6 +164,11 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-sellos li.cl-on{background:#e31463;border:2px solid #ff6ba8;color:#fff}
 .cl-sellos li.cl-regalo{border-color:#ff2d7a;color:#fff}
 .cl-dibujo .cl-sellos li{font-size:.95rem;border-width:1.5px}
+.cl-niveles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;margin:26px 0 12px;max-width:420px}
+.cl-niveles li{border:1px dashed rgba(255,255,255,.24);padding:10px 6px;text-align:center;font:400 1.15rem/1.2 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.03em;color:#9ca3af}
+.cl-niveles li span{display:block;font-size:1.5rem;line-height:1.3;filter:grayscale(1);opacity:.55}
+.cl-niveles li.cl-on{border:1px solid #ff2d7a;background:rgba(227,20,99,.16);color:#fff}
+.cl-niveles li.cl-on span{filter:none;opacity:1}
 .cl-serie{list-style:none;margin:26px 0 14px;max-width:420px}
 .cl-serie>li{border:1px dashed rgba(255,255,255,.24);padding:16px;margin-top:12px;font-size:.88rem;line-height:1.55;color:#b3b8c0}
 .cl-serie>li.cl-ya{border:1px solid rgba(255,45,122,.45)}
@@ -357,7 +362,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <div class="cl-dibujo" aria-hidden="true"><ul class="cl-sellos"><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-regalo"><span><span data-pct="mitad">10</span>%</span></li><li>5</li><li>6</li><li>7</li><li class="cl-regalo">🎁</li></ul></div>
           <h3 class="cl-h3">Tarjeta de sellos</h3>
           <p>Cada visita que pagás suma un sello. Con <strong>4 sellos</strong> ganás <span data-pct="mitad">10</span>% de descuento, y con <strong>8 sellos</strong> te regalamos un servicio chico.</p>
-          <p>Después empezás otra tarjeta, con los mismos dos premios. Al completar la <strong>tercera</strong>, ganás además <span data-pct="mayor">25</span>% en un servicio grande, como la micropigmentación, y volvés a empezar.</p>
+          <p>Después seguís con otra tarjeta, con los mismos dos premios. <strong>Cada 3 tarjetas</strong> completas ganás además <span data-pct="mayor">25</span>% en un servicio grande, como la micropigmentación.</p>
+          <p>Además, con la primera, la segunda y la tercera subís de nivel: <strong>Clienta Bronce, Plata y Oro</strong>.</p>
         </article>
         <article>
           <div class="cl-dibujo" aria-hidden="true"><div class="cl-cuenta">Pagás $1.000<br><span>te vuelven $<b data-pct="vuelto" style="font:inherit">50</b></span></div></div>
@@ -422,6 +428,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
             <div class="cl-grande" id="cl-sellos-titulo"></div>
             <p id="cl-sellos-txt"></p>
             <ul class="cl-sellos" id="cl-sellos"></ul>
+            <ul class="cl-niveles" id="cl-niveles" aria-hidden="true"></ul>
+            <p id="cl-niveles-txt"></p>
             <ul class="cl-serie" id="cl-serie"></ul>
             <p id="cl-serie-txt"></p>
           </div>
@@ -609,6 +617,20 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     ul.setAttribute('aria-hidden', 'true');
   }
 
+  /* Bronce, Plata y Oro: uno por cada una de las primeras tarjetas completas. */
+  function pintarNiveles(c){
+    var ul = $('niveles'), nombres = c.niveles || [], tiene = Math.min(c.tarjeta - 1, nombres.length);
+    ul.hidden = $('niveles-txt').hidden = !nombres.length;
+    ul.textContent = '';
+    nombres.forEach(function(n, i){
+      var li = crear('li', '', i < tiene ? 'cl-on' : '');
+      li.append(crear('span', ['🥉', '🥈', '🥇'][i] || '★'), n);
+      ul.appendChild(li);
+    });
+    $('niveles-txt').textContent = (tiene ? 'Sos Clienta ' + nombres[tiene - 1] + '. ' : '') +
+      (tiene < nombres.length ? 'Completá esta tarjeta y pasás a ser Clienta ' + nombres[tiene] + '.' : 'Es el nivel más alto, y no se pierde.');
+  }
+
   function pintarCuenta(){
     /* Se muestra siempre el premio más cercano: primero el de mitad de tarjeta. */
     var c = tarjeta.cuenta, antes = c.mitad && c.sellos < c.selloMitad,
@@ -619,9 +641,12 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       : (c.mitad && c.sellos === c.selloMitad ? '¡Ya vas por la mitad! ' : '') + (faltan === 1 ? 'Te falta 1 sello' : 'Te faltan ' + faltan + ' sellos') +
         (antes ? ' para tu ' + c.mitad + '% de descuento.' : ' para tu servicio chico gratis.');
     ponerSellos(ul, c, c.sellos);
-    /* Las otras tarjetas, con sus premios a la vista aunque falte llegar. */
+    pintarNiveles(c);
+    /* Van de a tres, que es cada cuánto sale el premio mayor: 1 a 3, 4 a 6...
+       Se ven las otras tarjetas, con sus premios a la vista aunque falte llegar. */
     serie.textContent = '';
-    for (var t = 1; t <= c.tarjetas; t++) {
+    var ultima = Math.ceil(c.tarjeta / c.tarjetas) * c.tarjetas;
+    for (var t = ultima - c.tarjetas + 1; t <= ultima; t++) {
       if (t === c.tarjeta) continue;
       var lista = t < c.tarjeta, li = crear('li', '', lista ? 'cl-ya' : ''), tit = crear('div', '', 'cl-serie-tit'), mini = crear('ul', '', 'cl-sellos');
       tit.append(crear('b', (lista ? '✓ ' : '🔒 ') + 'Tarjeta ' + t), crear('span', lista ? 'Completa' : 'Se abre al completar la ' + (t - 1)));
@@ -630,13 +655,14 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       if (!lista) {
         if (c.mitad) li.appendChild(crear('div', 'Sello ' + c.selloMitad + ': ' + c.mitad + '% de descuento'));
         li.appendChild(crear('div', 'Sello ' + c.porTarjeta + ': servicio chico gratis'));
-        if (t === c.tarjetas) li.appendChild(crear('strong', 'Y además, ' + c.mayor + '% en un servicio grande'));
+        if (c.niveles && c.niveles[t - 1]) li.appendChild(crear('div', 'Al completarla sos Clienta ' + c.niveles[t - 1]));
+        if (t === ultima) li.appendChild(crear('strong', 'Y además, ' + c.mayor + '% en un servicio grande'));
       }
       serie.appendChild(li);
     }
-    $('serie-txt').textContent = c.tarjeta === c.tarjetas
-      ? 'Es la última: al completarla ganás además ' + c.mayor + '% en un servicio grande. Después empezás de nuevo.'
-      : 'Los sellos no vencen. Al completar la última tarjeta, empezás de nuevo.';
+    $('serie-txt').textContent = c.tarjeta === ultima
+      ? 'Al completar la tarjeta ' + ultima + ' ganás además ' + c.mayor + '% en un servicio grande. Los sellos no vencen.'
+      : 'Los sellos no vencen. Cada ' + c.tarjetas + ' tarjetas completas ganás ' + c.mayor + '% en un servicio grande.';
 
     $('saldo').textContent = plata(c.saldo);
     $('saldo-txt').textContent = c.saldo
@@ -654,6 +680,10 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         visita: 'Visita paga', uso: 'Usaste tu saldo', vencio: 'Se venció tu saldo', tarjeta: 'Completaste una tarjeta de sellos',
         mitad: 'Llegaste a la mitad de la tarjeta'
       }[m.tipo]);
+      if (m.tipo === 'tarjeta' && m.numero) {
+        var nivel = (c.niveles || [])[m.numero - 1];
+        que.textContent = 'Completaste la tarjeta ' + m.numero + (nivel ? ': ya sos Clienta ' + nivel : '');
+      }
       if (m.tipo === 'visita' && m.premio) que.textContent = 'Visita con premio: ' + m.premio;
       que.appendChild(crear('small', fechaCorta(m.fecha)));
       var suma = [];

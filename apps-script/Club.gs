@@ -26,13 +26,14 @@ var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 /* Sirve para comprobar desde afuera qué versión quedó publicada. */
-var CLUB_VERSION = '2026-12-25.2';
+var CLUB_VERSION = '2026-12-25.3';
 
 /* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
 var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo, si en Club Config no hay otro
 var CLUB_SELLOS = 8;                // sellos para completar una tarjeta
 var CLUB_SELLO_MITAD = 4;           // sello que da un descuento a mitad de la tarjeta
-var CLUB_TARJETAS = 3;              // tarjetas para el premio mayor
+var CLUB_TARJETAS = 3;              // cada cuántas tarjetas completas sale el premio mayor
+var CLUB_NIVELES = ['Bronce', 'Plata', 'Oro']; // con 1, 2 y 3 tarjetas completas; no se pierde
 var CLUB_PREMIO_TARJETA = 'Servicio chico gratis';
 var CLUB_MAYOR = 25;                // % del premio mayor, si en Club Config no hay otro
 var CLUB_MITAD = 10;                // % de mitad de tarjeta, si en Club Config no hay otro
@@ -1165,7 +1166,7 @@ function clubCuenta_(whatsapp) {
     cuenta.ultima = fecha;
     if (usado) cuenta.movimientos.push({ fecha: fecha, tipo: 'uso', saldo: -usado });
     cuenta.movimientos.push({ fecha: fecha, tipo: 'visita', saldo: cashback, sello: sello, premio: c['Premio usado'] });
-    if (sello && cuenta.totalSellos % CLUB_SELLOS === 0) cuenta.movimientos.push({ fecha: fecha, tipo: 'tarjeta', saldo: 0 });
+    if (sello && cuenta.totalSellos % CLUB_SELLOS === 0) cuenta.movimientos.push({ fecha: fecha, tipo: 'tarjeta', saldo: 0, numero: cuenta.totalSellos / CLUB_SELLOS });
     if (sello && cuenta.totalSellos % CLUB_SELLOS === CLUB_SELLO_MITAD && c['Premios ganados']) cuenta.movimientos.push({ fecha: fecha, tipo: 'mitad', saldo: 0 });
   });
   vencer(clubHoy_());
@@ -1179,7 +1180,8 @@ function clubCuentaPublica_(whatsapp) {
     saldo: cuenta.saldo,
     vence: cuenta.saldo ? clubFinMesSiguiente_(cuenta.ultima) : '',
     sellos: cuenta.totalSellos % CLUB_SELLOS,
-    tarjeta: Math.floor(cuenta.totalSellos / CLUB_SELLOS) % CLUB_TARJETAS + 1,
+    tarjeta: Math.floor(cuenta.totalSellos / CLUB_SELLOS) + 1, // no vuelve a 1: después de la 3 viene la 4
+    niveles: CLUB_NIVELES,
     porTarjeta: CLUB_SELLOS, selloMitad: CLUB_SELLO_MITAD, tarjetas: CLUB_TARJETAS,
     cashback: clubCashback_(), mitad: clubMitad_(), mayor: clubMayor_()
   };

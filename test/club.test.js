@@ -494,7 +494,7 @@ function conClienta(opciones) {
 test('recién registrada: tarjeta 1 con 0 de 8 sellos y saldo 0', () => {
   const { tarjeta } = conClienta();
   const t = tarjeta();
-  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, selloMitad: 4, tarjetas: 3, cashback: 5, mitad: 10, mayor: 25 });
+  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, niveles: ['Bronce', 'Plata', 'Oro'], porTarjeta: 8, selloMitad: 4, tarjetas: 3, cashback: 5, mitad: 10, mayor: 25 });
   assert.deepEqual(t.movimientos, []);
 });
 
@@ -563,12 +563,20 @@ test('8 sellos dan un servicio chico; la tercera tarjeta suma el 25%, y ese sí 
     if (i === 7) assert.deepEqual([tarjeta().cuenta.sellos, tarjeta().cuenta.tarjeta], [0, 2]);
   }
   const t = tarjeta();
-  assert.deepEqual([t.cuenta.sellos, t.cuenta.tarjeta, t.cuenta.saldo], [0, 1, 1200]);
+  assert.deepEqual([t.cuenta.sellos, t.cuenta.tarjeta, t.cuenta.saldo], [0, 4, 1200]);
+  assert.equal(t.movimientos.find(m => m.tipo === 'tarjeta').numero, 3);
   dia(fecha(24));
   const mayor = t.cupones.find(c => /25%/.test(c.premio));
   assert.equal(mayor.ruleta, false);
   const r = cobrar(6000, { codigo: mayor.codigo });
   assert.deepEqual([r.cobroHoy.cobrado, r.cobroHoy.cashback], [4500, 225]);
+  // Sigue con la 4, y el premio mayor vuelve a salir en la 6.
+  for (let i = 25; i < 48; i++) {
+    dia(fecha(i));
+    const { ganados } = cobrar(1000).cobroHoy;
+    assert.equal(ganados.includes('25% en un servicio grande'), i === 47);
+  }
+  assert.equal(tarjeta().cuenta.tarjeta, 7);
 });
 
 test('el cuarto sello da un descuento para otro turno, y se deshace con el cobro', () => {

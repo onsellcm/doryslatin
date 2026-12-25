@@ -152,7 +152,8 @@ Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad
 - **Cashback:** 5% de lo cobrado (se cambia en el panel), ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el porcentaje es sobre lo que se paga. Si no paga nada, no suma.
 - **Sellos:** 1 por visita pagada y no más de uno por día. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
 - **Mitad de tarjeta:** al llegar al sello 4 de cada tarjeta, 10% de descuento para otro turno (se cambia en el panel). La clienta ve también las tarjetas que le faltan, bloqueadas y con sus premios.
-- **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande (se cambia en el panel).
+- **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas (la 3, la 6, la 9…), además, 25% en un servicio grande (se cambia en el panel). La numeración sigue: después de la 3 viene la 4.
+- **Niveles:** al completar la primera tarjeta es Clienta Bronce; la segunda, Plata; la tercera, Oro. Es un reconocimiento, sin descuento extra, y no se pierde. La clienta lo ve en su tarjeta y Dorys al cobrar.
 - **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
 - El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.
 - Para anotarse hacen falta nombre y apellido, WhatsApp, cumpleaños y correo. Quien se anotó antes sin correo entra igual a su tarjeta.
