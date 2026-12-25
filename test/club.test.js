@@ -494,7 +494,7 @@ function conClienta(opciones) {
 test('recién registrada: tarjeta 1 con 0 de 8 sellos y saldo 0', () => {
   const { tarjeta } = conClienta();
   const t = tarjeta();
-  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, niveles: ['Bronce', 'Plata', 'Oro'], porTarjeta: 8, selloMitad: 4, tarjetas: 3, cashback: 5, mitad: 10, mayor: 25 });
+  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, niveles: ['Bronce', 'Plata', 'Oro'], porNivel: 2, porTarjeta: 8, selloMitad: 4, tarjetas: 3, cashback: 5, mitad: 10, mayor: 25 });
   assert.deepEqual(t.movimientos, []);
 });
 

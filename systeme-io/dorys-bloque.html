@@ -467,7 +467,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     var p = r.premio, c = r.clienta, usadoHoy = r.usadoHoy, cobro = r.cobroHoy;
     $('nombre').textContent = c.nombre;
     var completas = r.cuenta.tarjeta - 1, niveles = r.cuenta.niveles || [];
-    var nivel = niveles[Math.min(completas, niveles.length) - 1];
+    var subidos = completas / r.cuenta.porNivel, nivel = niveles[Math.min(Math.floor(subidos), niveles.length) - 1];
     $('nivel').textContent = nivel ? ['🥉', '🥈', '🥇'][niveles.indexOf(nivel)] + ' Clienta ' + nivel : '';
     $('nivel').hidden = !nivel;
     $('sellos').textContent = r.cuenta.sellos + ' de ' + r.cuenta.porTarjeta;
@@ -480,7 +480,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       var suma = [];
       if (cobro.sello) suma.push('1 sello');
       if (cobro.cashback) suma.push(plata(cobro.cashback) + ' de saldo');
-      var gano = cobro.ganados.length ? ' 🎁 ' + (r.cuenta.sellos ? '¡Llegó a la mitad de la tarjeta!' : '¡Completó la tarjeta!' + (niveles[completas - 1] ? ' Ahora es Clienta ' + niveles[completas - 1] + '.' : '')) + ' Ganó para la próxima: ' + cobro.ganados.join(' y ') + '. Contáselo.' : '';
+      var gano = cobro.ganados.length ? ' 🎁 ' + (r.cuenta.sellos ? '¡Llegó a la mitad de la tarjeta!' : '¡Completó la tarjeta!' + (niveles[subidos - 1] ? ' Ahora es Clienta ' + niveles[subidos - 1] + '.' : '')) + ' Ganó para la próxima: ' + cobro.ganados.join(' y ') + '. Contáselo.' : '';
       cartel(r.recienCobrado ? 'pd-si' : 'pd-gris', r.recienCobrado ? '✓ Listo, quedó anotado' : 'Hoy ya le cobraste', plata(cobro.cobrado),
         (cobro.premio ? 'Usó: ' + cobro.premio + '. ' : '') + (suma.length ? 'Sumó ' + suma.join(' y ') + '.' : 'No sumó sello ni saldo.') + gano);
     }
