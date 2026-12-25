@@ -102,6 +102,16 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 .cl-acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-top:28px}
 .cl-acciones .cl-link{width:auto;margin:0;padding:13px 28px}
 
+.cl-opciones{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin-top:32px;position:relative}
+.cl-wrap .cl-opcion{width:100%;margin:0;padding:20px 24px;text-align:left;letter-spacing:0;text-transform:none;clip-path:none}
+.cl-opcion b{display:block;font:400 1.7rem/1.1 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;color:#fff}
+.cl-opcion span{display:block;margin-top:6px;font-size:.95rem;font-weight:400;line-height:1.4;color:#fff}
+.cl-opcion.cl-link{border:2px solid #ff2d7a}
+.cl-opcion.cl-link:hover{background:rgba(255,45,122,.12)}
+.cl-cierre{padding-top:72px}
+.cl-salio{position:relative;margin-top:20px;padding:14px 18px;max-width:560px;border:1px solid rgba(255,45,122,.4);background:#1a1a1a;color:#ffe0ee;font-size:.92rem;line-height:1.6}
+.cl-wrap #cl-salir{border:2px solid #fff;color:#fff}
+
 /* TARJETA */
 .cl-ok{background:rgba(255,45,122,.08);border-bottom:1px solid #ff2d7a;color:#ffe0ee;padding:18px 8%;font-size:.95rem;line-height:1.7}
 .cl-cupones{list-style:none;display:grid;gap:12px}
@@ -173,8 +183,10 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   .cl-panel{order:-1;padding:56px 5%}
   .cl-side,.cl-sin-ruleta .cl-side{padding:56px 5%;border-right:0;border-top:1px solid rgba(255,45,122,.1)}
   .cl-solo,.cl-pasos-sec{padding:60px 5%}
-  .cl-pasos,.cl-gana,.cl-tablero{grid-template-columns:1fr}
+  .cl-opciones,.cl-pasos,.cl-gana,.cl-tablero{grid-template-columns:1fr}
   .cl-gana-sec,.cl-tablero-sec{padding:52px 5%}
+  .cl-cierre{padding-top:52px}
+  .cl-opciones{margin-top:26px}
   .cl-gana article,.cl-cel{padding:26px 22px}
   .cl-ok{padding:18px 5%}
   #cl-panel-ruleta .cl-side{display:none} /* la ruleta ya se explica sola */
@@ -198,13 +210,17 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   <header class="cl-hero" id="cl-portada">
     <div class="cl-hero-bg" aria-hidden="true">CLUB</div>
     <span class="cl-label">Club Dorys Latin</span>
-    <h1 class="cl-title" id="cl-titulo">SUMATE AL CLUB<br><em>y ganá un premio</em></h1>
-    <p class="cl-sub" id="cl-bajada">Girás la ruleta al anotarte y después, con cada visita, sumás sellos y saldo. Es gratis y no necesitás tener una cita.</p>
-    <div class="cl-acciones" id="cl-portada-botones" hidden>
-      <button class="cl-btn" type="button" data-ir="registro">Anotarme gratis</button>
-      <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
+    <h1 class="cl-title" id="cl-titulo">VENÍS, SUMÁS<br><em>y ganás premios</em></h1>
+    <p class="cl-sub" id="cl-bajada">Es el club de clientas de Dorys Latin, y es gratis. Ganás un premio al anotarte y, cada vez que venís, juntás sellos y plata a favor para tu próximo servicio.</p>
+    <p class="cl-salio" id="cl-salio" role="status" hidden>Saliste de tu tarjeta. Tus premios, sellos y saldo siguen guardados.</p>
+    <div class="cl-opciones" id="cl-portada-botones" hidden>
+      <button class="cl-btn cl-opcion" type="button" data-ir="registro"><b>Es mi primera vez</b><span>Anotarme gratis y girar la ruleta</span></button>
+      <button class="cl-link cl-opcion" type="button" data-ir="entrar"><b>Ya estoy en el club</b><span class="cl-entrar-txt">Ver mi tarjeta</span></button>
     </div>
-    <div class="cl-acciones" id="cl-portada-qr" hidden><button class="cl-btn" type="button" id="cl-ir-qr">Mostrar mi QR</button></div>
+    <div class="cl-acciones" id="cl-portada-tarjeta" hidden>
+      <button class="cl-btn" type="button" id="cl-ir-qr">Mostrar mi QR</button>
+      <button class="cl-link" type="button" id="cl-salir">Salir</button>
+    </div>
   </header>
 
   <div class="cl-ticker" id="cl-cinta" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span></div></div>
@@ -235,22 +251,78 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       <div class="cl-main">
         <div class="cl-side">
           <span class="cl-label">En el salón</span>
-          <h2 class="cl-tit2">¿YA SOS<br><em>del club?</em></h2>
-          <p>Escribí el WhatsApp con el que te anotaste y queda marcada tu visita de hoy.</p>
-          <div class="cl-caja">
-            <h3 class="cl-h3">¿Es tu primera vez?</h3>
-            <p>Anotate en menos de un minuto y ganá un <strong>premio para tu primer turno</strong>.</p>
-          </div>
+          <h2 class="cl-tit2">¿PARA QUÉ<br><em>la marco?</em></h2>
+          <p>Así Dorys te encuentra enseguida cuando vas a pagar. En ese momento se suman tu sello y tu saldo.</p>
         </div>
         <div class="cl-panel">
           <h2 class="cl-h2">MARCÁ TU VISITA</h2>
-          <p>Una vez por día, cuando estás en el salón.</p>
+          <p>Escribí el WhatsApp con el que te anotaste, así sabemos quién vino. Se marca una vez por día.</p>
           <form class="cl-form" id="cl-f-checkin" novalidate>
             <div class="cl-campo"><label for="cl-c-tel">WhatsApp</label><input id="cl-c-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
             <p class="cl-error" role="alert" hidden></p>
             <button class="cl-btn" type="submit">Marcar mi visita</button>
           </form>
           <button class="cl-link" type="button" data-ir="registro">Es mi primera vez, quiero anotarme</button>
+          <button class="cl-link" type="button" data-ir="inicio">Volver</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cl-registro" hidden>
+      <div class="cl-main" id="cl-anotate">
+        <div class="cl-side">
+          <span class="cl-label">Tu regalo</span>
+          <h2 class="cl-tit2">GIRÁ LA RULETA<br><em>y ganá siempre</em></h2>
+          <p>Completá el formulario y girá en el momento. Te llevás un premio para tu primer turno.</p>
+          <div class="cl-caja">
+            <h3 class="cl-h3">Cómo se usa</h3>
+            <p>Al anotarte te queda <strong>tu tarjeta con un QR</strong>. El día de tu cita, mostráselo a Dorys desde tu celular: ahí ve tus premios, tus sellos y tu saldo.</p>
+          </div>
+          <div class="cl-contacto">
+            <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
+            <a href="https://doryslatin.systeme.io/agenda">📅 Agendar mi cita</a>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2">ANOTATE GRATIS</h2>
+          <p>Te pedimos estos datos para crear tu tarjeta. Cuando termines, girás la ruleta y ganás tu primer premio.</p>
+          <form class="cl-form" id="cl-f-registro" novalidate>
+            <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ana Pérez" required aria-describedby="cl-r-nombre-nota"><p class="cl-nota" id="cl-r-nombre-nota">Para que Dorys sepa de quién es la tarjeta.</p></div>
+            <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" required aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Con este número volvés a entrar a tu tarjeta. Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
+            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div><p class="cl-nota">Te regalamos otro giro en tu mes.</p></fieldset>
+            <div class="cl-campo"><label for="cl-r-email">Correo</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required aria-describedby="cl-r-email-nota"><p class="cl-nota" id="cl-r-email-nota">Solo para avisarte de tus premios del club.</p></div>
+            <p class="cl-error" role="alert" hidden></p>
+            <button class="cl-btn" type="submit">Quiero mi giro ✦</button>
+            <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus premios. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
+          </form>
+          <button class="cl-link" type="button" data-ir="entrar">Ya estoy en el club</button>
+          <button class="cl-link" type="button" data-ir="inicio">Volver</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cl-recuperar" hidden>
+      <div class="cl-main">
+        <div class="cl-side">
+          <span class="cl-label">Tu tarjeta</span>
+          <h2 class="cl-tit2">TODO EN<br><em>un solo lugar</em></h2>
+          <p>En tu tarjeta ves tus sellos, tu saldo, tus premios y el QR para mostrarle a Dorys.</p>
+          <div class="cl-contacto">
+            <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
+            <a href="https://doryslatin.systeme.io/agenda">📅 Agendar mi cita</a>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <h2 class="cl-h2">ENTRÁ A TU TARJETA</h2>
+          <p>Escribí el WhatsApp y el cumpleaños con los que te anotaste. Así nadie más puede ver ni usar tus premios.</p>
+          <form class="cl-form" id="cl-f-recuperar" novalidate>
+            <div class="cl-campo"><label for="cl-e-tel">WhatsApp</label><input id="cl-e-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
+            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
+            <p class="cl-error" role="alert" hidden></p>
+            <button class="cl-btn" type="submit">Ver mi tarjeta</button>
+          </form>
+          <button class="cl-link" type="button" data-ir="registro">Es mi primera vez, quiero anotarme</button>
+          <button class="cl-link" type="button" data-ir="inicio">Volver</button>
         </div>
       </div>
     </section>
@@ -276,64 +348,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <p>Cashback quiere decir que te devolvemos una parte de lo que pagás. Te queda como <strong>saldo</strong> y lo usás en tu próximo servicio.</p>
         </article>
       </div>
-      <p class="cl-letra"><strong>Hasta cuándo valen:</strong> el premio de bienvenida, 30 días. El saldo y los demás premios, hasta el último día del mes siguiente a tu última visita paga; si volvés antes, se renuevan. Los sellos no vencen. Se usa un premio por turno, y el turno en que usás uno de la ruleta suma sello pero no saldo.</p>
-    </section>
-
-    <section id="cl-registro" hidden>
-      <div class="cl-main" id="cl-anotate">
-        <div class="cl-side">
-          <span class="cl-label">Tu regalo</span>
-          <h2 class="cl-tit2">GIRÁ LA RULETA<br><em>y ganá siempre</em></h2>
-          <p>Completá el formulario y girá en el momento. Te llevás un premio para tu primer turno.</p>
-          <div class="cl-caja">
-            <h3 class="cl-h3">Cómo se usa</h3>
-            <p>Al anotarte te queda <strong>tu tarjeta con un QR</strong>. El día de tu cita, mostráselo a Dorys desde tu celular: ahí ve tus premios, tus sellos y tu saldo.</p>
-          </div>
-          <div class="cl-contacto">
-            <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
-            <a href="https://doryslatin.systeme.io/agenda">📅 Agendar mi cita</a>
-          </div>
-        </div>
-        <div class="cl-panel">
-          <h2 class="cl-h2">ANOTATE EN EL CLUB</h2>
-          <p>Con estos datos te guardamos los premios, los sellos y el saldo.</p>
-          <form class="cl-form" id="cl-f-registro" novalidate>
-            <div class="cl-campo"><label for="cl-r-nombre">Nombre y apellido</label><input id="cl-r-nombre" name="nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ana Pérez" required></div>
-            <div class="cl-campo"><label for="cl-r-tel">WhatsApp</label><input id="cl-r-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456" required aria-describedby="cl-r-tel-nota"><p class="cl-nota" id="cl-r-tel-nota">Si no es de Uruguay, escribilo con el código de país: Brasil +55, Cuba +53, Venezuela +58, Colombia +57.</p></div>
-            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
-            <div class="cl-campo"><label for="cl-r-email">Correo</label><input id="cl-r-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required aria-describedby="cl-r-email-nota"><p class="cl-nota" id="cl-r-email-nota">Lo usamos solo para avisarte de tus premios del club.</p></div>
-            <p class="cl-error" role="alert" hidden></p>
-            <button class="cl-btn" type="submit">Quiero mi giro ✦</button>
-            <p class="cl-nota">Al anotarte aceptás que Dorys Latin guarde estos datos para el club y te avise de tus premios. Podés pedir que los borremos por WhatsApp al 095 449 893.</p>
-          </form>
-          <button class="cl-link" type="button" data-ir="recuperar">Ya estoy en el club</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="cl-recuperar" hidden>
-      <div class="cl-main">
-        <div class="cl-side">
-          <span class="cl-label">Tu tarjeta</span>
-          <h2 class="cl-tit2">TODO EN<br><em>un solo lugar</em></h2>
-          <p>En tu tarjeta ves tus sellos, tu saldo, tus premios y el QR para mostrarle a Dorys.</p>
-          <div class="cl-contacto">
-            <a href="https://wa.me/59895449893">💬 WhatsApp: 095 449 893</a>
-            <a href="https://doryslatin.systeme.io/agenda">📅 Agendar mi cita</a>
-          </div>
-        </div>
-        <div class="cl-panel">
-          <h2 class="cl-h2">ENTRÁ A TU TARJETA</h2>
-          <p>Usá el WhatsApp y el cumpleaños con los que te anotaste.</p>
-          <form class="cl-form" id="cl-f-recuperar" novalidate>
-            <div class="cl-campo"><label for="cl-e-tel">WhatsApp</label><input id="cl-e-tel" name="whatsapp" type="tel" autocomplete="tel" placeholder="099 123 456"></div>
-            <fieldset class="cl-campo"><legend>Tu cumpleaños</legend><div class="cl-dos"><select name="dia" aria-label="Día" required></select><select name="mes" aria-label="Mes" required></select></div></fieldset>
-            <p class="cl-error" role="alert" hidden></p>
-            <button class="cl-btn" type="submit">Ver mi tarjeta</button>
-          </form>
-          <button class="cl-link" type="button" data-ir="registro">Todavía no estoy, quiero anotarme</button>
-        </div>
-      </div>
+      <p class="cl-letra"><strong>Hasta cuándo valen:</strong> el premio de bienvenida, 30 días. El saldo y los demás premios, hasta el último día del mes siguiente a tu última visita paga; si volvés antes, se renuevan. Los sellos no vencen. Se usa un premio por turno. Aunque uses un premio, igual sumás sello y saldo por lo que pagás.</p>
     </section>
 
     <section class="cl-pasos-sec" id="cl-pasos" hidden>
@@ -344,6 +359,14 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         <li><div class="cl-num" aria-hidden="true">02</div><h3 class="cl-h3">En tu cumpleaños</h3><p>Tenés todo el mes de tu cumple para girar, con premios más grandes.</p></li>
         <li><div class="cl-num" aria-hidden="true">03</div><h3 class="cl-h3">En las promos</h3><p>Cuando el salón tenga una, la ves en esta página.</p></li>
       </ol>
+    </section>
+
+    <section class="cl-gana-sec cl-cierre" id="cl-cierre" hidden>
+      <h2 class="cl-tit2">¿TE SUMÁS <em>al club?</em></h2>
+      <div class="cl-opciones">
+      <button class="cl-btn cl-opcion" type="button" data-ir="registro"><b>Es mi primera vez</b><span>Anotarme gratis y girar la ruleta</span></button>
+      <button class="cl-link cl-opcion" type="button" data-ir="entrar"><b>Ya estoy en el club</b><span class="cl-entrar-txt">Ver mi tarjeta</span></button>
+      </div>
     </section>
 
     <section id="cl-tarjeta" hidden>
@@ -392,13 +415,12 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         </div>
         <div class="cl-acciones">
           <a class="cl-btn" href="https://doryslatin.systeme.io/agenda">Agendar mi cita</a>
-          <button class="cl-link" type="button" id="cl-salir">¿No sos vos? Cambiar de clienta</button>
         </div>
         <div class="cl-movs" id="cl-movs" hidden>
           <h2 class="cl-h2">MOVIMIENTOS</h2>
           <ul class="cl-mov" id="cl-mov"></ul>
         </div>
-        <p class="cl-letra"><strong>Para tener en cuenta:</strong> el sello y el saldo se suman cuando pagás. Se usa un premio por turno, y el turno en que usás uno de la ruleta suma sello pero no saldo. El saldo sí se puede usar junto con un premio.</p>
+        <p class="cl-letra"><strong>Para tener en cuenta:</strong> el sello y el saldo se suman cuando pagás. Se usa un premio por turno. Aunque uses un premio, igual sumás sello y saldo por lo que pagás. El saldo sí se puede usar junto con un premio.</p>
       </div>
     </section>
   </main>
@@ -414,7 +436,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   /* Lo que abre el QR de la clienta: la pantalla de Dorys. */
   var PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
   var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
-  var VISTAS = ['cargando','cerrado','falla','baja','checkin','registro','recuperar','tarjeta'];
+  var VISTAS = ['cargando','cerrado','falla','baja','inicio','checkin','registro','recuperar','tarjeta'];
   var claveQR = new URLSearchParams(location.search).get('k') || '';
   var telefono = '';   // se recuerda al pasar de un formulario a otro
   var tarjeta = null;
@@ -435,7 +457,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   $('club').addEventListener('click', function(){ tocada = true; }, true);
   $('club').addEventListener('submit', function(){ tocada = true; }, true);
 
-  /* 'visita' no tiene pantalla propia: es solo el aviso grande, para quien
+  /* 'inicio' es la portada con las dos opciones: ahí no se pide ningún dato.
+     'visita' no tiene pantalla propia: es solo el aviso grande, para quien
      marcó con su número y no entró a su tarjeta. */
   function ver(vista, desdeArriba){
     /* Fuera de la tarjeta no puede quedar el nombre de quien entró antes. */
@@ -443,22 +466,25 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       $('titulo').innerHTML = PORTADA.titulo;
       $('bajada').textContent = PORTADA.bajada;
     }
-    VISTAS.forEach(function(v){ $(v).hidden = v !== vista; });
+    VISTAS.forEach(function(v){ if ($(v)) $(v).hidden = v !== vista; });
     var conAviso = !!marca && (vista === 'visita' || vista === 'tarjeta' || vista === 'cargando');
     $('marca').hidden = !conAviso;
-    $('portada').hidden = $('cinta').hidden = vista === 'baja' || (conAviso && vista !== 'tarjeta');
+    var formulario = vista === 'registro' || vista === 'recuperar' || vista === 'checkin';
+    $('portada').hidden = $('cinta').hidden = vista === 'baja' || formulario || (conAviso && vista !== 'tarjeta');
     if (conAviso && vista === 'cargando') $('cargando').hidden = true;
-    /* La explicación acompaña a todos los formularios. En la portada va antes;
-       si vino a hacer algo puntual, primero el formulario y después se explica. */
-    var explica = vista === 'registro' || vista === 'recuperar' || vista === 'checkin';
-    $('gana').hidden = $('pasos').hidden = !explica;
-    $('gana').parentNode.insertBefore($('gana'), vista === 'registro' && !claveQR ? $('registro') : $('pasos'));
-    $('portada-botones').hidden = vista !== 'registro';
-    $('portada-qr').hidden = vista !== 'tarjeta' || !tarjeta.qr;
+    /* La explicación del club está en la portada y debajo de cada formulario. */
+    $('gana').hidden = $('pasos').hidden = vista !== 'inicio' && !formulario;
+    $('portada-botones').hidden = $('cierre').hidden = vista !== 'inicio';
+    document.querySelectorAll('#cl-club .cl-entrar-txt').forEach(function(t){
+      t.textContent = claveQR ? 'Marcar mi visita de hoy' : 'Ver mis premios, sellos y saldo';
+    });
+    $('portada-tarjeta').hidden = vista !== 'tarjeta';
+    $('ir-qr').hidden = vista !== 'tarjeta' || !tarjeta.qr;
+    $('salio').hidden = true;
     var form = $('f-' + vista);
     if (form && telefono) form.elements.whatsapp.value = telefono;
-    if (conAviso || desdeArriba) window.scrollTo(0, 0);
-    else if (tocada && vista !== 'cargando') $(vista === 'registro' ? 'anotate' : vista).scrollIntoView();
+    if (conAviso || desdeArriba || vista === 'inicio') { if (tocada || conAviso) window.scrollTo(0, 0); }
+    else if (tocada && vista !== 'cargando') $(vista).scrollIntoView();
   }
 
   /* La clave del cartel se saca de la dirección apenas deja de hacer falta,
@@ -669,6 +695,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     tarjeta = completar(r);
     $('marca-boton').textContent = tarjeta.giros.length ? 'Girar la ruleta' : 'Ver mi tarjeta';
     token(r.token);
+    tarjeta.guardada = !!token();
     $('titulo').textContent = 'HOLA, ' + r.nombre.toUpperCase();
     $('bajada').textContent = 'Esta es tu tarjeta del club: tus sellos, tu saldo y tus premios.';
     $('aviso').textContent = aviso || '';
@@ -740,7 +767,9 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     boton.textContent = 'Girando…';
     mostrarError($('giro-error'), '');
     empezarAGirar();
+    var mia = tarjeta; // si sale mientras gira, la respuesta ya no se muestra
     pedir({action:'club_girar', token: token() || tarjeta.token, giro: tarjeta.giros[0].clave}).then(function(r){
+      if (tarjeta !== mia) return;
       if (!r.ok) {
         soltar();
         /* Si el giro anterior llegó pero se cortó la respuesta, el premio ya
@@ -754,7 +783,10 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       /* Si Dorys cambió los premios recién, se redibuja con los del sorteo. */
       if (r.ruleta.join('|') !== dibujada) dibujarDisco(r.ruleta);
       frenarEn(r.indice, function(){
+        if (tarjeta !== mia) return;
+        var guardada = tarjeta.guardada;
         tarjeta = completar(r);
+        tarjeta.guardada = guardada;
         var fuerte = document.createElement('strong');
         fuerte.textContent = r.premio;
         $('premio').textContent = '¡Ganaste!';
@@ -850,21 +882,34 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   });
 
   document.querySelectorAll('#cl-club [data-ir]').forEach(function(b){
-    b.addEventListener('click', function(){ abrirFormulario(b.getAttribute('data-ir'), ''); });
+    b.addEventListener('click', function(){
+      var destino = b.getAttribute('data-ir');
+      if (destino === 'inicio') return ver('inicio');
+      abrirFormulario(destino === 'entrar' ? (claveQR ? 'checkin' : 'recuperar') : destino, '');
+    });
   });
   $('marca-boton').addEventListener('click', function(){
     if ($('tarjeta').hidden) { marca = ''; return abrirFormulario('recuperar', ''); }
     $(tarjeta.giros.length ? 'tarjeta' : 'tablero').scrollIntoView();
   });
   $('ir-qr').addEventListener('click', function(){ $('qr-caja').scrollIntoView(); });
-  $('salir').addEventListener('click', function(){
+  /* Cierra la tarjeta en este celular. Para volver a verla hay que poner los datos. */
+  function salir(){
     token('');
+    soltar();
     soltarClave();
     marca = telefono = '';
+    tarjeta = null;
     /* Que la próxima no encuentre escritos los datos de la anterior. */
     document.querySelectorAll('#cl-club form').forEach(function(f){ f.reset(); });
-    ver('registro', true);
-  });
+    ver('inicio', true);
+    $('salio').hidden = false;
+  }
+  $('salir').addEventListener('click', salir);
+  /* Si salió en otra pestaña, o vuelve atrás a una tarjeta que ya cerró, también se cierra acá. */
+  function cerrarSiSalio(){ if (tarjeta && tarjeta.guardada && !token()) salir(); }
+  window.addEventListener('storage', cerrarSiSalio);
+  window.addEventListener('pageshow', cerrarSiSalio);
   $('reintentar').addEventListener('click', iniciar);
 
   /* El link del final del correo. Se confirma con un toque, porque algunos
@@ -888,7 +933,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   function cargarTarjeta(aviso){
     var guardado = token();
     /* Desde el correo de cumpleaños ya es del club: entra, no se anota. */
-    if (!guardado) return ver(claveQR ? 'checkin' : location.hash === '#entrar' ? 'recuperar' : 'registro');
+    if (!guardado) return ver(location.hash === '#entrar' ? 'recuperar' : 'inicio');
     /* Si ya hay otro aviso para mostrar, la visita se marcó antes. */
     var marcar = claveQR && !aviso;
     if (marcar) avisarVisita('espera'); else marca = '';

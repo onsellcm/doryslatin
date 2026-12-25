@@ -138,7 +138,7 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 
 ## Reglas
 
-- **Cashback:** 5% de lo cobrado, ya descontados el premio y el saldo usado, redondeado a pesos enteros. El turno en que se usa un premio de la ruleta no suma cashback, pero sí sello. Los premios de la tarjeta de sellos sí suman cashback sobre lo que se paga.
+- **Cashback:** 5% de lo cobrado, ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el 5% es sobre lo que se paga. Si no paga nada, no suma.
 - **Sellos:** 1 por visita pagada y no más de uno por día. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
 - **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande.
 - **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.

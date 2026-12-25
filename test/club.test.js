@@ -20,7 +20,7 @@ test('las reservas siguen igual: el club ignora lo que no es suyo', () => {
 test('una reserva funciona aunque el club no esté instalado', () => {
   const e = crearEntorno();
   assert.equal(e.crudo({ action: 'reserva', nombre: 'Eva', whatsapp: '1' }), 'POST de reservas');
-  assert.deepEqual(JSON.parse(e.ctx.doGet({ parameter: { action: 'club_estado' } }).texto), { ok: true, club: true, abierto: false });
+  assert.deepEqual(JSON.parse(e.ctx.doGet({ parameter: { action: 'club_estado' } }).texto), { ok: true, club: true, abierto: false, version: e.ctx.CLUB_VERSION });
 });
 
 test('instalar agrega pestañas al final y repetirlo no pisa nada', () => {
@@ -529,16 +529,17 @@ test('cashback: 5% de lo cobrado, después de descontar el saldo usado', () => {
   assert.equal(tarjeta().cuenta.sellos, 3);
 });
 
-test('con un premio de la ruleta: descuenta, suma sello y no suma cashback, tampoco en otro cobro del día', () => {
+test('con un premio de la ruleta: descuenta, suma sello y también cashback sobre lo pagado', () => {
   const { e, token, cobrar, tarjeta } = conClienta();
   e.azar = () => 0.6;
   const codigo = e.post({ action: 'club_girar', token, giro: 'bienvenida' }).cupones[0].codigo;
   e.azar = Math.random;
   const r = cobrar(1000, { codigo });
   assert.equal(r.cobroHoy.cobrado, 900);
-  assert.equal(r.cobroHoy.cashback, 0);
+  assert.equal(r.cobroHoy.cashback, 45);
   assert.equal(r.cobroHoy.sello, 1);
-  assert.equal(cobrar(500).cobroHoy.cashback, 0);
+  assert.equal(tarjeta().cuenta.saldo, 45);
+  assert.equal(cobrar(500).cobroHoy.cashback, 25);
   assert.equal(tarjeta().cuenta.sellos, 1); // un sello por visita
   assert.equal(tarjeta().cupones.length, 0);
   assert.equal(cobrar(500, { codigo, total: 450 }).codigo, 'cambio');
@@ -550,7 +551,7 @@ test('servicio gratis: puede salir $0 y ahí no hay sello; si paga algo más, s�
   const codigo = e.post({ action: 'club_girar', token, giro: 'bienvenida' }).cupones[0].codigo;
   e.azar = Math.random;
   const r = cobrar(0, { codigo });
-  assert.deepEqual([r.cobroHoy.cobrado, r.cobroHoy.sello], [0, 0]);
+  assert.deepEqual([r.cobroHoy.cobrado, r.cobroHoy.sello, r.cobroHoy.cashback], [0, 0, 0]);
   dorys('deshacer_cobro', { id: r.cobroHoy.id });
   assert.equal(tarjeta().cupones.length, 1);
   assert.deepEqual([cobrar(700, { codigo }).cobroHoy.cobrado, tarjeta().cuenta.sellos], [700, 1]);

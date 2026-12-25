@@ -24,6 +24,9 @@ var CLUB_PAGINA_INICIAL = 'https://doryslatin.systeme.io/club';
 var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
+/* Sirve para comprobar desde afuera qué versión quedó publicada. */
+var CLUB_VERSION = '2026-12-24';
+
 /* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
 var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo
 var CLUB_SELLOS = 8;                // sellos para completar una tarjeta
@@ -190,7 +193,7 @@ function clubActualizarPremios_() {
 function clubGet(e) {
   if (!e || !e.parameter || e.parameter.action !== 'club_estado') return null;
   return clubResponder_(function () {
-    return { ok: true, club: true, abierto: clubAbierto_(clubConfig_()) };
+    return { ok: true, club: true, abierto: clubAbierto_(clubConfig_()), version: CLUB_VERSION };
   });
 }
 
@@ -419,7 +422,6 @@ function clubDorysCobrar_(datos) {
   if (Number(datos.total) !== cobrado) return clubError_('cambio', 'Cambiaron los datos de la clienta. Volvé y buscala de nuevo.');
 
   var hoy = clubHoy_();
-  var conRuleta = clubEsDeRuleta_(cupon) || clubEsDeRuleta_(usadoHoy);
   // Un sello por visita pagada: ni un servicio gratis solo ni un segundo cobro del mismo día suman otro.
   var yaTieneSello = clubCobrosDe_(whatsapp).some(function (c) { return clubFecha_(c['Fecha']) === hoy && c['Sello'] === '1'; });
   var sello = cobrado + saldoUsado > 0 && !yaTieneSello ? 1 : 0;
@@ -429,7 +431,7 @@ function clubDorysCobrar_(datos) {
     'Nombre': cliente['Nombre'], 'WhatsApp': whatsapp, 'Precio': precio,
     'Premio usado': cupon ? cupon['Premio'] : '', 'Código del premio': cupon ? cupon['Código'] : '',
     'Descuento': descuento, 'Saldo usado': saldoUsado, 'Cobrado': cobrado,
-    'Cashback': conRuleta ? 0 : Math.round(cobrado * CLUB_CASHBACK / 100),
+    'Cashback': Math.round(cobrado * CLUB_CASHBACK / 100),
     'Sello': sello, 'Premios ganados': '', 'Estado': 'OK', 'Id': id
   });
   if (cupon) {
