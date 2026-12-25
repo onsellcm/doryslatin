@@ -58,7 +58,7 @@ La pestaña **Club Premios** ya viene cargada:
 
 `Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios valen desde el próximo giro, sin publicar nada. Dorys los hace desde su panel, sin abrir la hoja.
 
-**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (las pestañas Club Cobros y Club Promos, columnas, premios nuevos, los porcentajes y el link de Dorys), pasa a Club Promos la promo que hubiera en Club Config, y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
+**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (las pestañas Club Cobros y Club Promos, columnas, premios nuevos, el cashback y el link de Dorys), pasa a Club Promos la promo que hubiera en Club Config, y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
 
 ### 5. Actualizar la versión publicada
 
@@ -143,17 +143,32 @@ Abajo de todo en la pantalla de Dorys está el botón **Promos y premios**.
 - **Cambiar o terminar una promo:** tocá su nombre. Si ya empezó, solo se cambia el último día. Lo que ya ganaron las clientas sigue valiendo.
 - **Premios de la ruleta:** hay tres, **Al anotarse**, **En su cumpleaños** y **En las promos**, cada una con sus porcentajes. Se cambian con − y +, y solo se guardan si suman 100. **Poner los porcentajes del principio** los vuelve a los de la tabla del paso 4.
 - **Agregar otro premio:** un descuento de 5% a 50% o algo gratis. Entra en 0% y no sale hasta que se le ponga un porcentaje. Para borrarlo tiene que estar en 0% en las tres ruletas.
-- **Porcentajes:** el cashback (de 1% a 20%) el descuento al llegar a 4 sellos y el descuento al completar 3 tarjetas (de 5% a 50% cada uno). Valen desde el próximo cobro. La página del club muestra los nuevos.
+- **Premios de cada tarjeta:** los de la 1 a la 6. Se toca una y se cambia el descuento del sello 4 (de 5% a 50%) y el premio del sello 8, que puede ser algo gratis o un descuento en un servicio. Lo que ya ganaron las clientas no cambia.
+- **Días de sello doble:** se tocan los días de la semana y se guarda. Esos días cada visita suma 2 sellos. Al principio no hay ninguno. Conviene elegir uno o dos, los más flojos: con sello doble se regala el doble por visita.
+- **Saldo que se le devuelve:** el cashback, de 1% a 20%. Vale desde el próximo cobro.
 
-Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad de sellos (8) y de tarjetas (3) no se cambia desde el panel, porque alteraría las tarjetas ya empezadas.
+La página del club muestra los cambios sola.
+
+Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad de sellos (8) y las tarjetas que pide cada nivel no se cambian desde el panel, porque alterarían las tarjetas ya empezadas. Las filas `Tres tarjetas: %` y `Mitad de tarjeta: %` de Club Config, si están, ya no se usan.
 
 ## Reglas
 
 - **Cashback:** 5% de lo cobrado (se cambia en el panel), ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el porcentaje es sobre lo que se paga. Si no paga nada, no suma.
-- **Sellos:** 1 por visita pagada y no más de uno por día. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
-- **Mitad de tarjeta:** al llegar al sello 4 de cada tarjeta, 10% de descuento para otro turno (se cambia en el panel). La clienta ve también las tarjetas que le faltan, bloqueadas y con sus premios.
-- **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas (la 3, la 6, la 9…), además, 25% en un servicio grande (se cambia en el panel). La numeración sigue: después de la 3 viene la 4.
-- **Niveles:** con 2 tarjetas completas es Clienta Bronce; con 4, Plata; con 6, Oro. Es un reconocimiento, sin descuento extra, y no se pierde. La clienta lo ve en su tarjeta y Dorys al cobrar.
+- **Sellos:** 1 por visita pagada, o 2 en los días de sello doble. Un segundo cobro del mismo día no suma. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
+- **Premios por tarjeta:** van subiendo. Desde la 7 se repiten los de la 4, la 5 y la 6.
+
+  | Tarjeta | Sello 4 | Sello 8 | Nivel |
+  | --- | --- | --- | --- |
+  | 1 | 10% | 50% en diseño de cejas con henna | |
+  | 2 | 10% | Depilación de bozo o nasal gratis | Bronce |
+  | 3 | 15% | Diseño de cejas con henna gratis | |
+  | 4 | 15% | Spa de pies gratis | Plata |
+  | 5 | 20% | 25% en micropigmentación de labios o Powder Brows | |
+  | 6 | 20% | Limpieza facial profunda gratis | Oro |
+
+  El descuento del sello 4 no vale en micropigmentación de labios ni Powder Brows. Al usar un descuento que no vale para todo, la pantalla de Dorys pide aparte el precio de lo demás, para no descontarlo.
+- **Numeración:** la clienta ve su tarjeta en curso y las que le faltan, bloqueadas y con sus premios. Después de la 6 sigue la 7.
+- **Niveles:** Bronce con 2 tarjetas completas, Plata con 4 y Oro con 6. No se pierden. Bronce ve en su tarjeta la próxima promo antes que las demás; Plata tiene prioridad cuando se libera un turno (la maneja Dorys); a Oro, en el mes de su cumpleaños, la pantalla le recuerda a Dorys darle un mimo.
 - **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
 - El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.
 - Para anotarse hacen falta nombre y apellido, WhatsApp, cumpleaños y correo. Quien se anotó antes sin correo entra igual a su tarjeta.
