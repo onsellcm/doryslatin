@@ -3,7 +3,7 @@
 | Archivo | Qué es |
 | --- | --- |
 | `systeme-io/club-bloque.html` | La página del cliente, para pegar en systeme.io: explicación del club, registro, ruleta, tarjeta con sellos, saldo, premios y QR, y check-in. |
-| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: escanea el QR de la clienta, descuenta su premio y su saldo, y anota lo que cobró. |
+| `systeme-io/dorys-bloque.html` | La pantalla de Dorys, para pegar en systeme.io: escanea el QR de la clienta, descuenta su premio y su saldo, y anota lo que cobró. Tiene también el panel **Promos y premios**, para administrar el club. |
 | `cartel-qr.html` | El cartel A4 con el QR, listo para imprimir. |
 | `apps-script/Club.gs` | El código que va en el Apps Script de las reservas. |
 | `test/` | Pruebas. Se corren con `node --test`. |
@@ -42,7 +42,7 @@
 
 1. Arriba, en el selector de funciones, elegí `clubInstalar` y tocá **Ejecutar**.
 2. Si Google pide permiso, aceptalo con la cuenta dueña de la hoja.
-3. En la hoja aparecen seis pestañas nuevas al final: Club Config, Club Premios, Club Clientes, Club Cupones, Club Visitas y Club Cobros.
+3. En la hoja aparecen siete pestañas nuevas al final: Club Config, Club Premios, Club Promos, Club Clientes, Club Cupones, Club Visitas y Club Cobros.
 
 ### 4. Revisar los premios
 
@@ -56,9 +56,9 @@ La pestaña **Club Premios** ya viene cargada:
 | 20% de descuento | 0 | 0 | 10 | SI |
 | Servicio chico gratis | 10 | 10 | 10 | SI |
 
-`Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios que hagas en esta pestaña valen desde el próximo giro, sin publicar nada.
+`Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios valen desde el próximo giro, sin publicar nada. Dorys los hace desde su panel, sin abrir la hoja.
 
-**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (la pestaña Club Cobros, columnas, premios nuevos y el link de Dorys), y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
+**Si el club ya estaba instalado**, reemplazá `Club.gs` y ejecutá `clubInstalar` otra vez: agrega lo que falta (las pestañas Club Cobros y Club Promos, columnas, premios nuevos, los porcentajes y el link de Dorys), pasa a Club Promos la promo que hubiera en Club Config, y no toca clientas, cupones ni chances cambiadas a mano. Después publicá una versión nueva (paso 5).
 
 ### 5. Actualizar la versión publicada
 
@@ -134,18 +134,29 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 - **Si se equivoca**, toca **Me equivoqué, deshacer** ese mismo día: vuelve todo a como estaba.
 - **Si no tiene el QR**, toca **No tiene el QR: buscarla** y escribe su WhatsApp. Si la clienta marcó su visita ese día, alcanza con tocar su nombre en la lista.
 - Los QR y códigos de premios que ya se entregaron siguen sirviendo.
-- **Para una promo**, completá `Promo: nombre`, `Promo: desde` y `Promo: hasta`. Cada persona tiene un giro por nombre de promo.
+
+### Promos y premios
+
+Abajo de todo en la pantalla de Dorys está el botón **Promos y premios**.
+
+- **Crear una promo:** nombre, primer día y último día. En esas fechas cada clienta tiene un giro, que ve al abrir su tarjeta. No se manda ningún correo. Dura 62 días como máximo y no puede haber dos promos en los mismos días.
+- **Cambiar o terminar una promo:** tocá su nombre. Si ya empezó, solo se cambia el último día. Lo que ya ganaron las clientas sigue valiendo.
+- **Premios de la ruleta:** hay tres, **Al anotarse**, **En su cumpleaños** y **En las promos**, cada una con sus porcentajes. Se cambian con − y +, y solo se guardan si suman 100. **Poner los porcentajes del principio** los vuelve a los de la tabla del paso 4.
+- **Agregar otro premio:** un descuento de 5% a 50% o algo gratis. Entra en 0% y no sale hasta que se le ponga un porcentaje. Para borrarlo tiene que estar en 0% en las tres ruletas.
+- **Porcentajes:** el cashback (de 1% a 20%) y el descuento al completar 3 tarjetas (de 5% a 50%). Valen desde el próximo cobro. La página del club muestra los nuevos.
+
+Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad de sellos (8) y de tarjetas (3) no se cambia desde el panel, porque alteraría las tarjetas ya empezadas.
 
 ## Reglas
 
-- **Cashback:** 5% de lo cobrado, ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el 5% es sobre lo que se paga. Si no paga nada, no suma.
+- **Cashback:** 5% de lo cobrado (se cambia en el panel), ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el porcentaje es sobre lo que se paga. Si no paga nada, no suma.
 - **Sellos:** 1 por visita pagada y no más de uno por día. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
-- **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande.
+- **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande (se cambia en el panel).
 - **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
 - El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.
 - Para anotarse hacen falta nombre y apellido, WhatsApp, cumpleaños y correo. Quien se anotó antes sin correo entra igual a su tarjeta.
 - Se anotan celulares de cualquier país. Los que no son de Uruguay van con el código de país, por ejemplo +53 para Cuba.
-- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, para el primer turno. Giro y cupón vencen a los 30 días del registro.
+- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, salvo que se cambie en el panel, para el primer turno. Giro y cupón vencen a los 30 días del registro.
 - Cumpleaños: un giro por año, durante todo el mes, con sus propias chances. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
 - Correo de bienvenida: uno solo por clienta. Sale apenas gira la ruleta, con su premio y el botón para agendar. Si no giró, al otro día le recuerda el giro, y ya no se le manda otro. Queda anotado en la columna `Correo de bienvenida` de Club Clientes.
 - Correo de la cita: lo mandan las reservas (`Código.gs`) al recibir el comprobante de la seña, con el link a la tarjeta.

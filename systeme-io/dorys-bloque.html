@@ -53,6 +53,28 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 .pd-total b{display:block;font-size:22px}
 .pd-total strong{display:block;font:400 60px/1 'Bebas Neue',Impact,'Arial Narrow',sans-serif;margin:4px 0 6px}
 .pd-total span{display:block;font-size:18px;color:#d0d0d0}
+.pd-admin{margin-top:64px;padding-top:28px;border-top:1px solid #333}
+.pd-admin .pd-btn2{margin-top:0}
+.pd-wrap .pd-texto{text-transform:none;letter-spacing:0;font-size:24px;text-align:left}
+.pd-wrap input[type=date]{letter-spacing:0;font-size:24px;-webkit-appearance:none;appearance:none}
+.pd-campo{margin-bottom:22px}
+.pd-chico{margin-top:8px;font-size:18px;color:#d0d0d0}
+.pd-menu em{max-width:50%;text-align:right}
+.pd-reparto{list-style:none;display:grid;gap:12px}
+.pd-fila{background:#1f1f1f;border:1px solid #4a4a4a;padding:12px 14px}
+.pd-fila.pd-cero{background:#141414;color:#b5b5b5}
+.pd-fila>b{display:block;font-size:22px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.pd-pasos{display:flex;align-items:center;gap:12px;margin-top:10px}
+.pd-pasos span{flex:1;text-align:center;font:400 38px/1 'Bebas Neue',Impact,'Arial Narrow',sans-serif}
+.pd-pasos button{flex:none;width:68px;height:60px;background:#e31463;border:0;color:#fff;font:700 34px/1 'DM Sans',sans-serif;cursor:pointer}
+.pd-pasos button[disabled]{background:#3a3a3a;color:#8b8b8b}
+.pd-borrar{background:none;border:0;color:#ff8fbd;font:500 18px 'DM Sans',sans-serif;text-decoration:underline;min-height:48px;padding:0;margin-top:4px;cursor:pointer}
+.pd-fila.pd-cero .pd-pasos span{font-size:30px;white-space:nowrap}
+#pd-suma{position:sticky;bottom:0;z-index:1}
+.pd-suma{padding:14px 18px;margin-top:16px;font-size:22px;font-weight:700}
+.pd-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.pd-dos .pd-btn2{margin:0}
+.pd-dos [aria-pressed=true]{background:#e31463;border-color:#e31463}
 .pd-carga{font-size:24px;padding:60px 0;text-align:center}
 </style>
 
@@ -74,6 +96,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
         <h2>O tocá su nombre</h2>
         <ul class="pd-lista" id="pd-hoy-lista"></ul>
       </div>
+      <div class="pd-admin"><button class="pd-btn2" type="button" id="pd-administrar">⚙ Promos y premios</button></div>
     </section>
 
     <section id="pd-camara" hidden>
@@ -110,6 +133,71 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
         <h2>Sus datos</h2>
         <dl class="pd-datos" id="pd-datos"></dl>
       </div>
+    </section>
+
+    <section id="pd-panel" hidden>
+      <h1>PROMOS Y <span>PREMIOS</span></h1>
+      <div class="pd-cartel pd-si" id="pd-guardado" role="status" hidden></div>
+      <h2>Días de promo</h2>
+      <p class="pd-ayuda">En esos días, cada clienta tiene un giro de regalo en la ruleta.</p>
+      <ul class="pd-lista pd-menu" id="pd-promos"></ul>
+      <button class="pd-btn" type="button" id="pd-promo-nueva">Crear una promo</button>
+      <h2>Premios de la ruleta</h2>
+      <ul class="pd-lista pd-menu" id="pd-ruletas"></ul>
+      <h2>Saldo y tarjeta de sellos</h2>
+      <ul class="pd-lista pd-menu" id="pd-porc-menu"></ul>
+      <button class="pd-btn2" type="button" data-atras>Volver</button>
+    </section>
+
+    <section id="pd-promo" hidden>
+      <h1 id="pd-promo-titulo"></h1>
+      <form id="pd-promo-form" novalidate>
+        <div class="pd-campo" id="pd-promo-nombre-caja"><label for="pd-promo-nombre">Nombre de la promo</label>
+        <input class="pd-texto" id="pd-promo-nombre" type="text" maxlength="40" placeholder="Día de la Madre" autocomplete="off" enterkeyhint="done">
+        <p class="pd-chico">Es el título que ven las clientas.</p></div>
+        <div class="pd-campo"><label for="pd-desde">Empieza el</label><input id="pd-desde" type="date"></div>
+        <div class="pd-campo"><label for="pd-hasta">Termina el</label><input id="pd-hasta" type="date"></div>
+        <div class="pd-suma pd-gris" id="pd-promo-dias" role="status" hidden></div>
+        <p class="pd-error" id="pd-promo-error" role="alert" hidden></p>
+        <button class="pd-btn" type="submit" id="pd-promo-guardar"></button>
+      </form>
+      <button class="pd-btn2" type="button" id="pd-promo-fin"></button>
+      <button class="pd-btn2" type="button" data-atras="promo-error">Volver</button>
+    </section>
+
+    <section id="pd-ruleta" hidden>
+      <h1>RULETA <span id="pd-ruleta-titulo"></span></h1>
+      <p class="pd-ayuda">De cada 100 giros, cuántas veces sale cada premio. Tiene que sumar 100.</p>
+      <ul class="pd-reparto" id="pd-reparto"></ul>
+      <button class="pd-btn2" type="button" id="pd-regalo-nuevo">+ Agregar otro premio</button>
+      <div class="pd-suma" id="pd-suma" role="status"></div>
+      <p class="pd-error" id="pd-ruleta-error" role="alert" hidden></p>
+      <button class="pd-btn" type="button" id="pd-ruleta-guardar">Guardar</button>
+      <button class="pd-btn2" type="button" id="pd-originales">Poner los porcentajes del principio</button>
+      <button class="pd-btn2" type="button" data-atras="ruleta-error">Volver</button>
+      <p class="pd-chico" style="margin-top:20px">Vale desde el próximo giro. Los premios que ya ganaron no cambian.</p>
+    </section>
+
+    <section id="pd-regalo" hidden>
+      <h1>AGREGAR UN <span>PREMIO</span></h1>
+      <div class="pd-dos"><button class="pd-btn2" type="button" id="pd-es-descuento">Un descuento</button><button class="pd-btn2" type="button" id="pd-es-regalo">Algo gratis</button></div>
+      <form id="pd-regalo-form" novalidate>
+        <div id="pd-regalo-pct"><ul class="pd-reparto" id="pd-regalo-pasos"></ul></div>
+        <div class="pd-campo" id="pd-regalo-texto"><label for="pd-regalo-nombre">¿Qué se regala?</label>
+        <input class="pd-texto" id="pd-regalo-nombre" type="text" maxlength="30" placeholder="Esmaltado gratis" autocomplete="off" enterkeyhint="done"></div>
+        <p class="pd-error" id="pd-regalo-error" role="alert" hidden></p>
+        <button class="pd-btn" type="submit">Agregar</button>
+      </form>
+      <button class="pd-btn2" type="button" data-atras>Volver</button>
+    </section>
+
+    <section id="pd-porc" hidden>
+      <h1>SALDO Y <span>TARJETA</span></h1>
+      <ul class="pd-reparto" id="pd-porc-pasos"></ul>
+      <p class="pd-error" id="pd-porc-error" role="alert" hidden></p>
+      <button class="pd-btn" type="button" id="pd-porc-guardar">Guardar</button>
+      <button class="pd-btn2" type="button" data-atras="porc-error">Volver</button>
+      <p class="pd-chico" style="margin-top:20px">Vale desde el próximo cobro. El saldo y los premios que ya tienen no cambian.</p>
     </section>
 
     <section id="pd-aviso" hidden>
@@ -180,7 +268,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   /* ---------- Pantallas ---------- */
   function ver(cual){
     if (cual !== 'camara') apagarCamara();
-    ['carga','inicio','camara','ficha','aviso'].forEach(function(v){ $(v).hidden = v !== cual; });
+    ['carga','inicio','camara','ficha','panel','promo','ruleta','regalo','porc','aviso'].forEach(function(v){ $(v).hidden = v !== cual; });
     window.scrollTo(0, 0);
   }
   function error(id, texto){ $(id).textContent = texto || ''; $(id).hidden = !texto; }
@@ -339,7 +427,12 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     if (!history.state) history.pushState('ficha', ''); else history.replaceState('ficha', '');
     pintarFicha(r);
   }
-  window.addEventListener('popstate', function(){ if (clave()) inicio(); else sinPermiso(); });
+  window.addEventListener('popstate', function(){
+    if (!clave()) return sinPermiso();
+    if (club && history.state === 'panel-ruleta') return verRuleta();
+    if (club && /^panel/.test(history.state || '')) return verPanel();
+    inicio();
+  });
 
   /* ---------- Ficha ---------- */
   function fecha(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
@@ -529,6 +622,286 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     if (!texto) return error('error', 'Escribí su WhatsApp o el código del premio.');
     buscar(texto);
   });
+
+  /* ---------- Promos y premios ----------
+     "club" es lo último que mandó el sistema. Cada paso trabaja sobre una copia
+     y recién cambia algo cuando Dorys toca Guardar. */
+  var club = null, guardado = '';
+  var promo = null;          // la que se está cambiando, o null si es nueva
+  var cual = '', reparto = [], antes = '';   // ruleta abierta y sus porcentajes
+  var tipoRegalo = 'descuento', pctRegalo = 15;
+  var porc = {}, sinGuardar = false, avisado = false;
+
+  var AVISOS = {
+    promo: '✓ Listo, la promo quedó guardada', promo_fin: '✓ La promo quedó terminada',
+    ruleta: '✓ Listo, la ruleta quedó guardada', porcentajes: '✓ Listo, quedó guardado'
+  };
+
+  /* "viernes 5 de marzo": el día de la semana ayuda a ver si la fecha está mal. */
+  function dia(iso){
+    var p = iso.split('-').map(Number);
+    return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ' ' + p[2] + ' de ' + MESES[p[1] - 1];
+  }
+  function corta(iso){ var p = iso.split('-'); return Number(p[2]) + '/' + Number(p[1]); }
+  function cuantosDias(a, b){ return Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1; }
+
+  function paso(estado){ if (history.state !== estado) history.pushState(estado, ''); }
+  function empezar(){ sinGuardar = false; avisado = false; }
+  function cambio(){ sinGuardar = true; avisado = false; }
+
+  /* Manda un cambio. Si sale bien, deja en "club" cómo quedó todo. */
+  function guardar(b, accion, datos, dondeError, alTerminar){
+    var texto = b.textContent, estado = history.state;
+    if (b.disabled) return;
+    b.disabled = true;
+    b.textContent = 'Un momento…';
+    error(dondeError, '');
+    pedir(accion, datos).then(function(r){
+      b.disabled = false;
+      b.textContent = texto;
+      if (r.ok) club = r;
+      if (history.state !== estado) { if (r.ok && history.state === 'panel') verPanel(); return; } // ya se fue de ese paso
+      if (r.ok) return alTerminar();
+      if (r.codigo === 'clave') return sinPermiso();
+      error(dondeError, r.codigo === 'red' ? 'Se cortó internet y no sabemos si quedó. Tocá "Volver" y fijate.' : r.mensaje);
+      $(dondeError).scrollIntoView({block: 'center'});
+    });
+  }
+  function alMenu(){ empezar(); guardado = AVISOS[club.guardado] || ''; history.back(); }
+
+  $('administrar').addEventListener('click', function(){
+    ver('carga');
+    paso('panel');
+    pedir('panel').then(function(r){
+      if (history.state !== 'panel') return;
+      if (r.ok) { club = r; return verPanel(); }
+      if (r.codigo === 'clave') return sinPermiso();
+      history.replaceState(null, '');
+      ver('inicio');
+      error('error', r.codigo === 'accion' ? 'Falta actualizar Club.gs en el Apps Script y publicar la versión nueva.' : r.mensaje);
+    });
+  });
+
+  function verPanel(){
+    empezar();
+    $('guardado').hidden = !guardado;
+    $('guardado').textContent = guardado;
+    guardado = '';
+    $('promos').textContent = '';
+    club.promos.forEach(function(p){
+      boton($('promos'), p.nombre, p.enCurso ? 'Ahora, hasta el ' + corta(p.hasta) : 'Del ' + corta(p.desde) + ' al ' + corta(p.hasta), false, function(){ abrirPromo(p); });
+    });
+    $('ruletas').textContent = '';
+    club.ruletas.forEach(function(x){
+      var salen = x.premios.filter(function(p){ return p.chance; }).length;
+      boton($('ruletas'), x.titulo, salen ? salen + (salen === 1 ? ' premio' : ' premios') : 'Sin premios', !salen, function(){ cual = x.clave; cargarReparto(); paso('panel-ruleta'); verRuleta(); });
+    });
+    $('porc-menu').textContent = '';
+    boton($('porc-menu'), 'Porcentajes', club.cashback + '% y ' + club.mayor + '%', false, abrirPorcentajes);
+    ver('panel');
+  }
+
+  /* El primer toque con cambios sin guardar avisa; el segundo sale. */
+  document.querySelectorAll('#pd-app [data-atras]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var donde = b.getAttribute('data-atras');
+      if (donde && sinGuardar && !avisado) {
+        avisado = true;
+        error(donde, 'Todavía no guardaste. Tocá "Guardar", o tocá "Volver" otra vez para dejar todo como estaba.');
+        $(donde).scrollIntoView({block: 'center'});
+        return;
+      }
+      history.back();
+    });
+  });
+
+  /* Un renglón con − y +. Va de a "salto", siempre a números redondos. */
+  function pasos(ul, nombre, valor, texto, min, max, salto, alCambiar){
+    var li = crear('li', '', 'pd-fila' + (valor ? '' : ' pd-cero'));
+    var caja = crear('div', '', 'pd-pasos'), menos = crear('button', '−'), mas = crear('button', '+');
+    menos.type = mas.type = 'button';
+    menos.setAttribute('aria-label', 'Bajar ' + nombre);
+    mas.setAttribute('aria-label', 'Subir ' + nombre);
+    menos.disabled = valor <= min;
+    mas.disabled = valor >= max;
+    menos.addEventListener('click', function(){ alCambiar(Math.max(min, Math.ceil(valor / salto) * salto - salto)); });
+    mas.addEventListener('click', function(){ alCambiar(Math.min(max, Math.floor(valor / salto) * salto + salto)); });
+    caja.append(menos, crear('span', texto), mas);
+    li.append(crear('b', nombre), caja);
+    ul.appendChild(li);
+    return li;
+  }
+  function crear(tipo, texto, clase){
+    var e = document.createElement(tipo);
+    e.textContent = texto;
+    if (clase) e.className = clase;
+    return e;
+  }
+
+  /* ---------- Una promo ---------- */
+  $('promo-nueva').addEventListener('click', function(){ abrirPromo(null); });
+  function abrirPromo(p){
+    promo = p;
+    empezar();
+    $('promo-titulo').textContent = p ? p.nombre : 'PROMO NUEVA';
+    $('promo-nombre-caja').hidden = !!p;
+    $('promo-nombre').value = '';
+    $('desde').value = p ? p.desde : '';
+    $('hasta').value = p ? p.hasta : '';
+    $('desde').min = $('hasta').min = club.hoy;
+    $('desde').disabled = !!p && p.enCurso; // ya empezó
+    $('promo-guardar').textContent = p ? 'Guardar' : 'Guardar la promo';
+    $('promo-fin').hidden = !p;
+    $('promo-fin').removeAttribute('data-seguro');
+    $('promo-fin').textContent = p && p.enCurso ? 'Terminarla ahora' : 'Borrar esta promo';
+    error('promo-error', '');
+    pintarDias();
+    paso('panel-promo');
+    ver('promo');
+  }
+  function pintarDias(){
+    var a = $('desde').value, b = $('hasta').value, n = a && b ? cuantosDias(a, b) : 0;
+    $('promo-dias').hidden = !(n > 0);
+    if (n > 0) $('promo-dias').textContent = n === 1 ? 'Solo el ' + dia(a) + '.' : 'Del ' + dia(a) + ' al ' + dia(b) + ': ' + n + ' días.';
+  }
+  ['promo-nombre', 'desde', 'hasta'].forEach(function(id){
+    $(id).addEventListener('input', function(){
+      cambio();
+      error('promo-error', '');
+      /* Para una promo de un solo día alcanza con elegir el primero. */
+      if (id === 'desde' && $('desde').value && (!$('hasta').value || $('hasta').value < $('desde').value)) $('hasta').value = $('desde').value;
+      pintarDias();
+    });
+  });
+  $('promo-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (document.activeElement) document.activeElement.blur();
+    guardar($('promo-guardar'), 'promo', {
+      actual: promo ? promo.nombre : '', nombre: $('promo-nombre').value, desde: $('desde').value, hasta: $('hasta').value
+    }, 'promo-error', alMenu);
+  });
+  $('promo-fin').addEventListener('click', function(){
+    if (!this.getAttribute('data-seguro')) {
+      this.setAttribute('data-seguro', '1');
+      this.textContent = '¿Segura? Tocá otra vez';
+      return;
+    }
+    this.removeAttribute('data-seguro');
+    guardar(this, 'promo_fin', {nombre: promo.nombre}, 'promo-error', alMenu);
+  });
+
+  /* ---------- Una ruleta ---------- */
+  function ruletaAbierta(){ return club.ruletas.filter(function(x){ return x.clave === cual; })[0]; }
+  function foto(){ return JSON.stringify(reparto.map(function(p){ return [p.nombre, p.chance]; })); }
+  function cargarReparto(){
+    reparto = ruletaAbierta().premios.map(function(p){ return {nombre: p.nombre, chance: p.chance, original: p.original}; });
+    antes = foto();
+    error('ruleta-error', '');
+  }
+  function verRuleta(){
+    $('ruleta-titulo').textContent = ruletaAbierta().titulo;
+    pintarReparto();
+    ver('ruleta');
+  }
+  function pintarReparto(){
+    var suma = reparto.reduce(function(s, p){ return s + p.chance; }, 0), falta = 100 - suma;
+    sinGuardar = foto() !== antes;
+    avisado = false;
+    $('reparto').textContent = '';
+    reparto.forEach(function(p){
+      var li = pasos($('reparto'), p.nombre, p.chance, p.chance ? p.chance + '%' : 'No sale', 0, 100, 5, function(n){
+        var y = window.scrollY;
+        p.chance = n;
+        error('ruleta-error', '');
+        pintarReparto();
+        window.scrollTo(0, y);
+      });
+      if (p.chance) return;
+      var b = crear('button', 'Borrarlo de la lista', 'pd-borrar');
+      b.type = 'button';
+      b.addEventListener('click', function(){ borrarRegalo(b, p); });
+      li.appendChild(b);
+    });
+    $('suma').className = 'pd-suma ' + (falta ? 'pd-no' : 'pd-si');
+    $('suma').textContent = !falta ? '✓ Suma 100%' : falta > 0 ? 'Suma ' + suma + '%: te faltan ' + falta : 'Suma ' + suma + '%: te pasaste por ' + -falta;
+    $('ruleta-guardar').disabled = !!falta || !sinGuardar;
+    $('originales').hidden = reparto.every(function(p){ return p.chance === p.original; }) ||
+      reparto.reduce(function(s, p){ return s + p.original; }, 0) !== 100;
+  }
+  $('originales').addEventListener('click', function(){
+    reparto.forEach(function(p){ p.chance = p.original; });
+    error('ruleta-error', '');
+    pintarReparto();
+  });
+  $('ruleta-guardar').addEventListener('click', function(){
+    guardar(this, 'ruleta', {
+      ruleta: cual, premios: reparto.map(function(p){ return {nombre: p.nombre, chance: p.chance}; })
+    }, 'ruleta-error', alMenu);
+  });
+  function borrarRegalo(b, p){
+    guardar(b, 'regalo_borrar', {nombre: p.nombre}, 'ruleta-error', function(){ actualizarLista(); pintarReparto(); });
+  }
+  /* Suma o saca premios de la lista sin perder los porcentajes que venía tocando. */
+  function actualizarLista(){
+    var tocados = {};
+    reparto.forEach(function(p){ tocados[p.nombre] = p.chance; });
+    cargarReparto();
+    reparto.forEach(function(p){ if (p.nombre in tocados) p.chance = tocados[p.nombre]; });
+  }
+
+  /* ---------- Un premio nuevo ---------- */
+  $('regalo-nuevo').addEventListener('click', function(){
+    $('regalo-nombre').value = '';
+    error('regalo-error', '');
+    elegirTipo('descuento');
+    paso('panel-regalo');
+    ver('regalo');
+  });
+  function elegirTipo(tipo){
+    tipoRegalo = tipo;
+    $('es-descuento').setAttribute('aria-pressed', tipo === 'descuento');
+    $('es-regalo').setAttribute('aria-pressed', tipo === 'regalo');
+    $('regalo-pct').hidden = tipo !== 'descuento';
+    $('regalo-texto').hidden = tipo !== 'regalo';
+    error('regalo-error', '');
+    pintarDescuento();
+  }
+  function pintarDescuento(){
+    $('regalo-pasos').textContent = '';
+    pasos($('regalo-pasos'), '¿De cuánto es el descuento?', pctRegalo, pctRegalo + '%', 5, club.topes.descuento, 5, function(n){ pctRegalo = n; error('regalo-error', ''); pintarDescuento(); });
+  }
+  $('es-descuento').addEventListener('click', function(){ elegirTipo('descuento'); });
+  $('es-regalo').addEventListener('click', function(){ elegirTipo('regalo'); $('regalo-nombre').focus(); });
+  $('regalo-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    guardar(this.querySelector('.pd-btn'), 'regalo', {tipo: tipoRegalo, porcentaje: pctRegalo, nombre: $('regalo-nombre').value}, 'regalo-error', function(){
+      actualizarLista();
+      history.back();
+    });
+  });
+
+  /* ---------- Cashback y premio mayor ---------- */
+  function abrirPorcentajes(){
+    porc = {cashback: club.cashback, mayor: club.mayor};
+    empezar();
+    error('porc-error', '');
+    pintarPorcentajes();
+    paso('panel-porc');
+    ver('porc');
+  }
+  function pintarPorcentajes(){
+    var ul = $('porc-pasos');
+    function mover(cual){ return function(n){ porc[cual] = n; error('porc-error', ''); pintarPorcentajes(); }; }
+    ul.textContent = '';
+    pasos(ul, 'Saldo que se le devuelve en cada visita', porc.cashback, porc.cashback + '%', 1, club.topes.cashback, 1, mover('cashback'))
+      .appendChild(crear('p', 'Si paga $1.000, le quedan ' + plata(10 * porc.cashback) + ' para la próxima.', 'pd-chico'));
+    pasos(ul, 'Descuento al completar 3 tarjetas', porc.mayor, porc.mayor + '%', 5, club.topes.descuento, 5, mover('mayor'))
+      .appendChild(crear('p', 'Es para un servicio grande, como la micropigmentación.', 'pd-chico'));
+    sinGuardar = porc.cashback !== club.cashback || porc.mayor !== club.mayor;
+    avisado = false;
+    $('porc-guardar').disabled = !sinGuardar;
+  }
+  $('porc-guardar').addEventListener('click', function(){ guardar(this, 'porcentajes', {cashback: porc.cashback, mayor: porc.mayor}, 'porc-error', alMenu); });
 
   /* ---------- Arranque ---------- */
   function iniciar(){

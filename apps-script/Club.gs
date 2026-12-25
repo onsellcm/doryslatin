@@ -1,7 +1,7 @@
 /**
  * CLUB DORYS LATIN: registro, giro de bienvenida, ruleta, check-in por QR,
- * tarjeta de sellos, cashback, pantalla de Dorys para cobrar y usar premios, y
- * correo automático de cumpleaños.
+ * tarjeta de sellos, cashback, pantalla de Dorys para cobrar y administrar el
+ * club, y correos automáticos.
  *
  * Este archivo va en el MISMO proyecto de Apps Script que las reservas, como un
  * archivo nuevo. No toca las pestañas "reservas" ni "Reseñas". Todo lo que
@@ -26,17 +26,22 @@ var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 /* Sirve para comprobar desde afuera qué versión quedó publicada. */
-var CLUB_VERSION = '2026-12-24.3';
+var CLUB_VERSION = '2026-12-25.1';
 
 /* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
-var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo
+var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo, si en Club Config no hay otro
 var CLUB_SELLOS = 8;                // sellos para completar una tarjeta
 var CLUB_TARJETAS = 3;              // tarjetas para el premio mayor
 var CLUB_PREMIO_TARJETA = 'Servicio chico gratis';
-var CLUB_PREMIO_MAYOR = '25% en un servicio grande';
+var CLUB_MAYOR = 25;                // % del premio mayor, si en Club Config no hay otro
 var CLUB_ORIGEN_TARJETA = 'Tarjeta de sellos ';
 var CLUB_ORIGEN_MAYOR = 'Tres tarjetas ';
 var CLUB_PRECIO_MAXIMO = 500000;    // para frenar un cero de más
+
+/* Topes del panel de Dorys, para que un toque de más no salga caro. */
+var CLUB_CASHBACK_MAXIMO = 20;
+var CLUB_DESCUENTO_MAXIMO = 50;
+var CLUB_PROMO_DIAS = 62;
 
 /* Correos de bienvenida y de cumpleaños. Google deja mandar unos 100 por día y las reservas usan
    la misma cuenta: siempre se les guarda un resto, y lo que falte sale al otro día. */
@@ -51,6 +56,7 @@ var CLUB_HOJAS = {
   premios: { nombre: 'Club Premios', columnas: ['Premio', 'Chance', 'Chance en bienvenida', 'Chance en cumpleaños', 'Activo'] },
   clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token', 'Correo de cumpleaños', 'Recibe correos', 'Correo de bienvenida'] },
   cupones: { nombre: 'Club Cupones', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Premio', 'Vence', 'Estado', 'Usado el'] },
+  promos: { nombre: 'Club Promos', columnas: ['Promo', 'Desde', 'Hasta', 'Estado'] },
   visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] },
   // El saldo y los sellos no se guardan: se calculan siempre a partir de estas filas.
   cobros: { nombre: 'Club Cobros', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp', 'Precio', 'Premio usado', 'Código del premio', 'Descuento', 'Saldo usado', 'Cobrado', 'Cashback', 'Sello', 'Premios ganados', 'Estado', 'Id'] }
@@ -59,9 +65,8 @@ var CLUB_HOJAS = {
 var CLUB_CONFIG_INICIAL = [
   ['Club abierto', 'NO', 'Poné SI para abrir el club. Con NO la página dice "Muy pronto".'],
   ['Bienvenida: días de validez', '30', 'Días desde el registro para girar y usar el premio de bienvenida.'],
-  ['Promo: nombre', '', 'Para habilitar un giro por promo. Un giro por persona y por nombre de promo. Vacío = sin promo.'],
-  ['Promo: desde', '', 'Primer día de la promo, por ejemplo 01/03/2027.'],
-  ['Promo: hasta', '', 'Último día de la promo, por ejemplo 08/03/2027.'],
+  ['Cashback: %', String(CLUB_CASHBACK), 'Qué parte de lo cobrado vuelve como saldo. Se cambia desde el panel de Dorys.'],
+  ['Tres tarjetas: %', String(CLUB_MAYOR), 'Descuento en un servicio grande al completar 3 tarjetas. Se cambia desde el panel de Dorys.'],
   ['Check-in: desde', '08:00', 'Antes de esta hora el QR no marca visitas.'],
   ['Check-in: hasta', '21:00', 'Después de esta hora el QR no marca visitas.'],
   ['Página del club', CLUB_PAGINA_INICIAL, 'Dirección de la página del club. Si la cambiás, corré clubInstalar otra vez y reimprimí el QR.'],
@@ -103,6 +108,7 @@ function clubInstalar() {
     if (clave === 'premios') {
       hoja.getRange(2, 1, CLUB_PREMIOS_INICIALES.length, def.columnas.length).setValues(CLUB_PREMIOS_INICIALES);
     }
+    if (clave === 'promos') clubMudarPromo_();
   });
 
   clubActualizarPremios_();
@@ -129,6 +135,19 @@ function clubInstalar() {
   config = clubConfig_();
   // Va después del #: así el navegador no se la manda a systeme.io.
   clubGuardarConfig_('Link de Dorys', config['Página de Dorys'] + '#dorys-' + config['Clave de Dorys']);
+}
+
+/** Antes había una sola promo y se escribía en Club Config. Se pasa una vez, al crear la pestaña. */
+function clubMudarPromo_() {
+  clubOlvidar_();
+  var config = clubConfig_();
+  var desde = clubFecha_(config['Promo: desde']), hasta = clubFecha_(config['Promo: hasta']);
+  if (config['Promo: nombre'] && desde && hasta) {
+    clubAgregar_('promos', { 'Promo': config['Promo: nombre'], 'Desde': desde, 'Hasta': hasta, 'Estado': 'Activa' });
+  }
+  clubFilas_('config').forEach(function (f) {
+    if (f['Dato'].indexOf('Promo: ') === 0) clubEscribir_('config', f, 'Qué es', 'Ya no se usa: las promos están en Club Promos y se cargan desde el panel de Dorys.');
+  });
 }
 
 /** Agrega al final las columnas que no existían cuando se instaló. */
@@ -195,7 +214,7 @@ function clubActualizarPremios_() {
 function clubGet(e) {
   if (!e || !e.parameter || e.parameter.action !== 'club_estado') return null;
   return clubResponder_(function () {
-    return { ok: true, club: true, abierto: clubAbierto_(clubConfig_()), version: CLUB_VERSION };
+    return { ok: true, club: true, abierto: clubAbierto_(clubConfig_()), version: CLUB_VERSION, cashback: clubCashback_(), mayor: clubMayor_() };
   });
 }
 
@@ -356,6 +375,13 @@ function clubDorys_(datos, config) {
     case 'club_dorys_usar': return clubConCandado_(function () { return clubDorysUsar_(datos); });
     case 'club_dorys_deshacer': return clubConCandado_(function () { return clubDorysDeshacer_(datos); });
     case 'club_dorys_cobrar': return clubConCandado_(function () { return clubDorysCobrar_(datos); });
+    case 'club_dorys_panel': return clubPanel_();
+    case 'club_dorys_promo': return clubConCandado_(function () { return clubPanelPromo_(datos); });
+    case 'club_dorys_promo_fin': return clubConCandado_(function () { return clubPanelPromoFin_(datos); });
+    case 'club_dorys_ruleta': return clubConCandado_(function () { return clubPanelRuleta_(datos); });
+    case 'club_dorys_regalo': return clubConCandado_(function () { return clubPanelRegalo_(datos); });
+    case 'club_dorys_regalo_borrar': return clubConCandado_(function () { return clubPanelRegaloBorrar_(datos); });
+    case 'club_dorys_porcentajes': return clubConCandado_(function () { return clubPanelPorcentajes_(datos); });
     case 'club_dorys_deshacer_cobro': return clubConCandado_(function () { return clubDorysDeshacerCobro_(datos); });
     default: return clubError_('accion', 'No entendí el pedido.');
   }
@@ -454,7 +480,7 @@ function clubDorysCobrar_(datos) {
     'Nombre': cliente['Nombre'], 'WhatsApp': whatsapp, 'Precio': precio,
     'Premio usado': cupon ? cupon['Premio'] : '', 'Código del premio': cupon ? cupon['Código'] : '',
     'Descuento': descuento, 'Saldo usado': saldoUsado, 'Cobrado': cobrado,
-    'Cashback': Math.round(cobrado * CLUB_CASHBACK / 100),
+    'Cashback': Math.round(cobrado * clubCashback_() / 100),
     'Sello': sello, 'Premios ganados': '', 'Estado': 'OK', 'Id': id
   });
   if (cupon) {
@@ -467,7 +493,7 @@ function clubDorysCobrar_(datos) {
     var tarjeta = total / CLUB_SELLOS;
     var ganados = [clubDarCupon_(cliente, { origen: CLUB_ORIGEN_TARJETA + tarjeta }, CLUB_PREMIO_TARJETA)];
     if (tarjeta % CLUB_TARJETAS === 0) {
-      ganados.push(clubDarCupon_(cliente, { origen: CLUB_ORIGEN_MAYOR + tarjeta / CLUB_TARJETAS }, CLUB_PREMIO_MAYOR));
+      ganados.push(clubDarCupon_(cliente, { origen: CLUB_ORIGEN_MAYOR + tarjeta / CLUB_TARJETAS }, clubMayor_() + '% en un servicio grande'));
     }
     clubEscribir_('cobros', clubCobroDeHoy_(whatsapp), 'Premios ganados', ganados.join(' '));
   }
@@ -564,6 +590,192 @@ function clubCuponPorCodigo_(texto) {
   var codigo = String(texto || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^DL/, '');
   if (codigo.length !== 5) return null;
   return clubFilas_('cupones').filter(function (c) { return c['Código'] === 'DL-' + codigo; })[0] || null;
+}
+
+/* ------------------------------------------------------------------
+   Panel de Dorys: promos, ruletas y porcentajes. Escribe en las mismas
+   pestañas que lee el club, así que lo que guarda vale enseguida. Nada de acá
+   cambia los premios ni el saldo que las clientas ya ganaron.
+------------------------------------------------------------------ */
+var CLUB_RULETAS = {
+  bienvenida: { columna: 'Chance en bienvenida', titulo: 'Al anotarse' },
+  cumple: { columna: 'Chance en cumpleaños', titulo: 'En su cumpleaños' },
+  promo: { columna: 'Chance', titulo: 'En las promos' }
+};
+
+function clubPanel_(guardado) {
+  if (!clubPanelInstalado_()) return clubFaltaInstalar_();
+  var hoy = clubHoy_();
+  var premios = clubPremiosActivos_();
+  return {
+    ok: true, guardado: guardado || '', hoy: hoy,
+    abierto: clubAbierto_(clubConfig_()),
+    promos: clubPromos_().filter(function (p) { return p.hasta >= hoy; })
+      .sort(function (a, b) { return a.desde < b.desde ? -1 : 1; })
+      .map(function (p) { return { nombre: p.nombre, desde: p.desde, hasta: p.hasta, enCurso: p.desde <= hoy }; }),
+    ruletas: Object.keys(CLUB_RULETAS).map(function (clave) {
+      var r = CLUB_RULETAS[clave];
+      var chances = clubSobreCien_(premios.map(function (f) { return clubPeso_(f, r.columna); }));
+      var posicion = CLUB_HOJAS.premios.columnas.indexOf(r.columna);
+      return { clave: clave, titulo: r.titulo, premios: premios.map(function (f, i) {
+        var inicial = CLUB_PREMIOS_INICIALES.filter(function (p) { return p[0] === f['Premio']; })[0];
+        return { nombre: f['Premio'], chance: chances[i], original: inicial ? Number(inicial[posicion]) : 0 };
+      }) };
+    }),
+    cashback: clubCashback_(), mayor: clubMayor_(),
+    topes: { cashback: CLUB_CASHBACK_MAXIMO, descuento: CLUB_DESCUENTO_MAXIMO, dias: CLUB_PROMO_DIAS }
+  };
+}
+
+function clubPanelInstalado_() {
+  var config = clubConfig_();
+  return clubColumnas_('promos').length > 0 && clubColumnas_('premios').indexOf('Chance en cumpleaños') >= 0 &&
+    'Cashback: %' in config && 'Tres tarjetas: %' in config;
+}
+function clubFaltaInstalar_() { return clubError_('instalar', 'Falta un paso de la instalación: ejecutar clubInstalar.'); }
+
+/** Una promo nueva, o las fechas nuevas de una que ya está ("actual" es su nombre). */
+function clubPanelPromo_(datos) {
+  if (!clubPanelInstalado_()) return clubFaltaInstalar_();
+  var hoy = clubHoy_();
+  var desde = clubFecha_(datos.desde), hasta = clubFecha_(datos.hasta);
+  var vivas = clubPromos_().filter(function (p) { return p.hasta >= hoy; });
+  var actual = datos.actual ? vivas.filter(function (p) { return p.nombre === datos.actual; })[0] : null;
+  if (datos.actual && !actual) return clubError_('cambio', 'Esa promo ya terminó. Volvé y miralas de nuevo.');
+
+  var nombre = actual ? actual.nombre : clubLimpiar_(datos.nombre, 40);
+  if (nombre.length < 3) return clubError_('nombre', 'Ponele un nombre a la promo. Es el título que ven las clientas.');
+  if (!clubFechaReal_(desde)) return clubError_('desde', 'Elegí qué día empieza.');
+  if (!clubFechaReal_(hasta)) return clubError_('hasta', 'Elegí qué día termina.');
+  if (hasta < desde) return clubError_('hasta', 'La promo termina antes de empezar. Revisá las fechas.');
+  if (hasta < hoy) return clubError_('hasta', 'Ese día ya pasó. Elegí otro.');
+  // Una que ya empezó conserva su primer día.
+  if (desde < hoy && !(actual && desde === actual.desde)) return clubError_('desde', 'Ese día ya pasó. Puede empezar hoy o más adelante.');
+  if (hasta > clubSumarDias_(desde, CLUB_PROMO_DIAS - 1)) return clubError_('hasta', 'Es muy larga: puede durar hasta ' + CLUB_PROMO_DIAS + ' días.');
+  var cruzada = vivas.filter(function (p) { return p !== actual && p.desde <= hasta && p.hasta >= desde; })[0];
+  if (cruzada) return clubError_('cruzada', 'En esos días ya está la promo "' + cruzada.nombre + '". Elegí otras fechas.');
+
+  if (actual) {
+    clubEscribir_('promos', actual.fila, 'Desde', desde);
+    clubEscribir_('promos', actual.fila, 'Hasta', hasta);
+  } else {
+    clubAgregar_('promos', { 'Promo': clubNombrePromo_(nombre), 'Desde': desde, 'Hasta': hasta, 'Estado': 'Activa' });
+  }
+  SpreadsheetApp.flush();
+  return clubPanel_('promo');
+}
+
+/**
+ * El giro es uno por persona y por nombre de promo. Si el nombre ya se usó, se le
+ * suma un número: así quien giró el año pasado puede girar otra vez.
+ */
+function clubNombrePromo_(nombre) {
+  var usados = {};
+  clubFilas_('promos').forEach(function (f) { usados[f['Promo'].toLowerCase()] = true; });
+  clubFilas_('cupones').forEach(function (c) {
+    if (c['Origen'].indexOf('Promo ') === 0) usados[c['Origen'].slice(6).toLowerCase()] = true;
+  });
+  var libre = nombre;
+  for (var i = 2; usados[libre.toLowerCase()]; i++) libre = nombre + ' ' + i;
+  return libre;
+}
+
+function clubPanelPromoFin_(datos) {
+  if (!clubPanelInstalado_()) return clubFaltaInstalar_();
+  clubPromos_().forEach(function (p) {
+    if (p.nombre === datos.nombre) clubEscribir_('promos', p.fila, 'Estado', 'Terminada');
+  });
+  SpreadsheetApp.flush();
+  return clubPanel_('promo_fin');
+}
+
+/** Guarda una ruleta entera. Las chances llegan sobre 100 y tienen que sumar justo 100. */
+function clubPanelRuleta_(datos) {
+  if (!clubPanelInstalado_()) return clubFaltaInstalar_();
+  var ruleta = Object.prototype.hasOwnProperty.call(CLUB_RULETAS, datos.ruleta) ? CLUB_RULETAS[datos.ruleta] : null;
+  var lista = Array.isArray(datos.premios) ? datos.premios : [];
+  var filas = clubPremiosActivos_();
+  if (!ruleta) return clubError_('cambio', 'No encontré esa ruleta. Volvé y entrá de nuevo.');
+
+  var suma = 0, validas = true;
+  var chances = filas.map(function (f) {
+    var p = lista.filter(function (x) { return x && x.nombre === f['Premio']; })[0];
+    var n = p ? p.chance : NaN;
+    if (!(typeof n === 'number' && n % 1 === 0 && n >= 0 && n <= 100)) validas = false;
+    suma += n;
+    return n;
+  });
+  // Lo guardado tiene que ser la misma lista que se vio en la pantalla.
+  if (!validas || lista.length !== filas.length) return clubError_('cambio', 'La lista de regalos cambió. Volvé y entrá de nuevo.');
+  if (suma !== 100) return clubError_('suma', 'Los porcentajes tienen que sumar 100. Ahora suman ' + suma + '.');
+
+  filas.forEach(function (f, i) { clubEscribir_('premios', f, ruleta.columna, String(chances[i])); });
+  SpreadsheetApp.flush();
+  return clubPanel_('ruleta');
+}
+
+/** Un regalo nuevo entra en la lista con 0: no sale en ninguna ruleta hasta que Dorys le dé un porcentaje. */
+function clubPanelRegalo_(datos) {
+  if (!clubPanelInstalado_()) return clubFaltaInstalar_();
+  var nombre;
+  if (datos.tipo === 'descuento') {
+    var pct = Number(datos.porcentaje);
+    if (!(pct % 1 === 0 && pct >= 1 && pct <= CLUB_DESCUENTO_MAXIMO)) return clubError_('porcentaje', 'El descuento puede ser de 1% a ' + CLUB_DESCUENTO_MAXIMO + '%.');
+    nombre = pct + '% de descuento';
+  } else {
+    // El "%" es lo que distingue un descuento de un regalo a la hora de cobrar.
+    if (/%/.test(String(datos.nombre || ''))) return clubError_('nombre', 'Si es un descuento, elegí "Un descuento". Si es un regalo, escribilo sin el signo %.');
+    nombre = clubLimpiar_(datos.nombre, 30);
+    if (nombre.length < 3) return clubError_('nombre', 'Escribí qué se regala. Por ejemplo: Esmaltado gratis.');
+  }
+  var igual = clubFilas_('premios').filter(function (f) { return f['Premio'].toLowerCase() === nombre.toLowerCase(); })[0];
+  if (igual && clubSi_(igual['Activo'])) return clubError_('repetido', '"' + igual['Premio'] + '" ya está en la lista.');
+  if (igual) {
+    Object.keys(CLUB_RULETAS).forEach(function (clave) { clubEscribir_('premios', igual, CLUB_RULETAS[clave].columna, '0'); });
+    clubEscribir_('premios', igual, 'Activo', 'SI');
+  } else {
+    clubAgregar_('premios', { 'Premio': nombre, 'Chance': '0', 'Chance en bienvenida': '0', 'Chance en cumpleaños': '0', 'Activo': 'SI' });
+  }
+  SpreadsheetApp.flush();
+  return clubPanel_('regalo');
+}
+
+/** Saca un regalo de la lista. Los cupones ya ganados siguen valiendo. */
+function clubPanelRegaloBorrar_(datos) {
+  if (!clubPanelInstalado_()) return clubFaltaInstalar_();
+  var fila = clubPremiosActivos_().filter(function (f) { return f['Premio'] === datos.nombre; })[0];
+  if (fila) {
+    var donde = Object.keys(CLUB_RULETAS).filter(function (clave) { return clubPeso_(fila, CLUB_RULETAS[clave].columna) > 0; })[0];
+    if (donde) return clubError_('en_uso', 'Todavía sale en la ruleta "' + CLUB_RULETAS[donde].titulo + '". Primero dejalo en 0% ahí y guardá.');
+    clubEscribir_('premios', fila, 'Activo', 'NO');
+    SpreadsheetApp.flush();
+  }
+  return clubPanel_('regalo_borrar');
+}
+
+/** Valen desde el próximo cobro. */
+function clubPanelPorcentajes_(datos) {
+  if (!clubPanelInstalado_()) return clubFaltaInstalar_();
+  var cashback = datos.cashback, mayor = datos.mayor;
+  if (!(typeof cashback === 'number' && cashback % 1 === 0 && cashback >= 1 && cashback <= CLUB_CASHBACK_MAXIMO)) return clubError_('cashback', 'El cashback puede ser de 1% a ' + CLUB_CASHBACK_MAXIMO + '%.');
+  if (!(typeof mayor === 'number' && mayor % 1 === 0 && mayor >= 5 && mayor <= CLUB_DESCUENTO_MAXIMO)) return clubError_('mayor', 'El descuento puede ser de 5% a ' + CLUB_DESCUENTO_MAXIMO + '%.');
+  clubGuardarConfig_('Cashback: %', String(cashback));
+  clubGuardarConfig_('Tres tarjetas: %', String(mayor));
+  SpreadsheetApp.flush();
+  return clubPanel_('porcentajes');
+}
+
+/** Pasa las chances a porcentajes enteros que suman 100, aunque en la hoja haya otra cosa. */
+function clubSobreCien_(pesos) {
+  var total = pesos.reduce(function (s, p) { return s + p; }, 0);
+  if (!total) return pesos.map(function () { return 0; });
+  var exactos = pesos.map(function (p) { return p * 100 / total; });
+  var enteros = exactos.map(Math.floor);
+  var faltan = 100 - enteros.reduce(function (s, n) { return s + n; }, 0);
+  exactos.map(function (x, i) { return { i: i, resto: x - enteros[i] }; })
+    .sort(function (a, b) { return b.resto - a.resto; }).slice(0, faltan)
+    .forEach(function (x) { enteros[x.i]++; });
+  return enteros;
 }
 
 /* ------------------------------------------------------------------
@@ -862,22 +1074,33 @@ function clubGiros_(cliente, config) {
     giros.push({ clave: 'cumple', origen: 'Cumpleaños ' + hoy.slice(0, 4), titulo: '¡Feliz cumple! Girá la ruleta', premios: clubPremios_('Chance en cumpleaños') });
   }
 
-  var promo = config['Promo: nombre'];
-  var desde = clubFecha_(config['Promo: desde']);
-  var hasta = clubFecha_(config['Promo: hasta']);
-  if (promo && desde && hasta && hoy >= desde && hoy <= hasta) {
-    giros.push({ clave: 'promo', origen: 'Promo ' + promo, titulo: promo, premios: clubPremios_('Chance') });
-  }
+  // Nunca hay dos promos el mismo día: el panel no deja cruzar fechas.
+  var promo = clubPromos_().filter(function (p) { return hoy >= p.desde && hoy <= p.hasta; })[0];
+  if (promo) giros.push({ clave: 'promo', origen: 'Promo ' + promo.nombre, titulo: promo.nombre, premios: clubPremios_('Chance') });
 
   var usados = clubCuponesDe_(cliente).map(function (c) { return c['Origen']; });
   return giros.filter(function (g) { return g.premios.length && usados.indexOf(g.origen) < 0; });
 }
 
-/** Premios activos, con la chance de la columna pedida. Si falta la columna, usa la general. */
+/** Las promos con sus fechas bien puestas y sin las que Dorys terminó antes. */
+function clubPromos_() {
+  return clubFilas_('promos').map(function (f) {
+    return { fila: f, nombre: f['Promo'], desde: clubFecha_(f['Desde']), hasta: clubFecha_(f['Hasta']) };
+  }).filter(function (p) { return p.nombre && p.desde && p.hasta && !/^terminada$/i.test(p.fila['Estado']); });
+}
+
+/** Premios activos, con la chance de la columna pedida. */
 function clubPremios_(columna) {
-  return clubFilas_('premios').filter(function (f) { return clubSi_(f['Activo']); }).map(function (f) {
-    return { nombre: f['Premio'], peso: Number(String(columna in f ? f[columna] : f['Chance']).replace(',', '.').replace('%', '')) || 0 };
-  }).filter(function (p) { return p.nombre && p.peso > 0; });
+  return clubPremiosActivos_().map(function (f) {
+    return { nombre: f['Premio'], peso: clubPeso_(f, columna) };
+  }).filter(function (p) { return p.peso > 0; });
+}
+function clubPremiosActivos_() {
+  return clubFilas_('premios').filter(function (f) { return f['Premio'] && clubSi_(f['Activo']); });
+}
+/** Si falta la columna, usa la general. */
+function clubPeso_(fila, columna) {
+  return Math.max(0, Number(String(columna in fila ? fila[columna] : fila['Chance']).replace(',', '.').replace('%', '')) || 0);
 }
 
 function clubNombres_(premios) { return premios.map(function (p) { return p.nombre; }); }
@@ -889,6 +1112,14 @@ function clubFinMesSiguiente_(fecha) {
 }
 
 /* ---------- Sellos y cashback ---------- */
+
+/** Si en la hoja falta el dato o no es un número razonable, vale el de siempre. */
+function clubPorcentajeConfig_(dato, maximo, porDefecto) {
+  var n = parseInt(clubConfig_()[dato], 10);
+  return n >= 0 && n <= maximo ? n : porDefecto;
+}
+function clubCashback_() { return clubPorcentajeConfig_('Cashback: %', CLUB_CASHBACK_MAXIMO, CLUB_CASHBACK); }
+function clubMayor_() { return clubPorcentajeConfig_('Tres tarjetas: %', CLUB_DESCUENTO_MAXIMO, CLUB_MAYOR); }
 
 /** Los cobros que valen de una clienta, del más viejo al más nuevo. */
 function clubCobrosDe_(whatsapp) {
@@ -934,7 +1165,7 @@ function clubCuentaPublica_(whatsapp) {
     vence: cuenta.saldo ? clubFinMesSiguiente_(cuenta.ultima) : '',
     sellos: cuenta.totalSellos % CLUB_SELLOS,
     tarjeta: Math.floor(cuenta.totalSellos / CLUB_SELLOS) % CLUB_TARJETAS + 1,
-    porTarjeta: CLUB_SELLOS, tarjetas: CLUB_TARJETAS, cashback: CLUB_CASHBACK
+    porTarjeta: CLUB_SELLOS, tarjetas: CLUB_TARJETAS, cashback: clubCashback_(), mayor: clubMayor_()
   };
 }
 
@@ -1117,6 +1348,9 @@ function clubSumarDias_(fecha, dias) {
   var p = fecha.split('-').map(Number);
   return new Date(Date.UTC(p[0], p[1] - 1, p[2] + dias)).toISOString().slice(0, 10);
 }
+
+/** Que el día exista: el 31/02 no. */
+function clubFechaReal_(fecha) { return !!fecha && clubSumarDias_(fecha, 0) === fecha; }
 
 function clubDos_(n) { return ('0' + Number(n)).slice(-2); }
 function clubSi_(v) { return /^s[ií]$/i.test(String(v || '').trim()); }

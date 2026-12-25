@@ -20,7 +20,7 @@ test('las reservas siguen igual: el club ignora lo que no es suyo', () => {
 test('una reserva funciona aunque el club no esté instalado', () => {
   const e = crearEntorno();
   assert.equal(e.crudo({ action: 'reserva', nombre: 'Eva', whatsapp: '1' }), 'POST de reservas');
-  assert.deepEqual(JSON.parse(e.ctx.doGet({ parameter: { action: 'club_estado' } }).texto), { ok: true, club: true, abierto: false, version: e.ctx.CLUB_VERSION });
+  assert.deepEqual(JSON.parse(e.ctx.doGet({ parameter: { action: 'club_estado' } }).texto), { ok: true, club: true, abierto: false, version: e.ctx.CLUB_VERSION, cashback: 5, mayor: 25 });
 });
 
 test('instalar agrega pestañas al final y repetirlo no pisa nada', () => {
@@ -288,16 +288,14 @@ test('con el mismo WhatsApp no hay otro giro de cumpleaños cambiando la fecha',
 test('promo: un giro por persona, solo entre sus fechas', () => {
   const e = crearEntorno().abrir();
   const { token } = e.post(ANA);
-  e.config('Promo: nombre', 'Semana de la mujer');
-  e.config('Promo: desde', '11/03/2027');
-  e.config('Promo: hasta', '12/03/2027');
+  e.promo('Semana de la mujer', '11/03/2027', '12/03/2027');
   const tiene = () => e.post({ action: 'club_tarjeta', token }).giros.some(g => g.clave === 'promo');
   assert.equal(tiene(), false);
   e.ahora = new Date('2027-03-11T15:00:00Z');
   assert.equal(tiene(), true);
   e.post({ action: 'club_girar', token, giro: 'promo' });
   assert.equal(tiene(), false);
-  e.config('Promo: nombre', 'Otra promo');
+  e.filas('Club Promos')[0][0] = 'Otra promo';
   assert.equal(tiene(), true);
   e.ahora = new Date('2027-03-13T15:00:00Z');
   assert.equal(tiene(), false);
@@ -430,9 +428,7 @@ test('Dorys: un premio vencido no se puede usar', () => {
 
 test('Dorys: un solo descuento por día para cada clienta', () => {
   const { e, token, dorys, codigo } = conPremio();
-  e.config('Promo: nombre', 'Verano');
-  e.config('Promo: desde', '01/03/2027');
-  e.config('Promo: hasta', '30/03/2027');
+  e.promo('Verano', '01/03/2027', '30/03/2027');
   e.post({ action: 'club_girar', token, giro: 'promo' });
   const segundo = e.filas('Club Cupones')[1][0];
   dorys('usar', { codigo });
@@ -498,7 +494,7 @@ function conClienta(opciones) {
 test('recién registrada: tarjeta 1 con 0 de 8 sellos y saldo 0', () => {
   const { tarjeta } = conClienta();
   const t = tarjeta();
-  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, tarjetas: 3, cashback: 5 });
+  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, tarjetas: 3, cashback: 5, mayor: 25 });
   assert.deepEqual(t.movimientos, []);
 });
 
@@ -592,7 +588,7 @@ test('deshacer un cobro deja todo como estaba, premios ganados incluidos', () =>
   const { e, token, cobrar, dorys, tarjeta, dia } = conClienta();
   for (let d = 10; d < 17; d++) { dia('2027-03-' + d); cobrar(1000); }
   dia('2027-04-05');
-  e.config('Promo: nombre', 'Abril'); e.config('Promo: desde', '01/04/2027'); e.config('Promo: hasta', '30/04/2027');
+  e.promo('Abril', '01/04/2027', '30/04/2027');
   e.azar = () => 0;
   const codigo = e.post({ action: 'club_girar', token, giro: 'promo' }).cupones[0].codigo;
   e.azar = Math.random;
@@ -830,4 +826,158 @@ test('bienvenida: el nombre no puede meter un link ni HTML', () => {
   const { token } = e.post({ ...ANA, nombre: 'http://malo.com/<b> Prueba' });
   e.post({ action: 'club_girar', token, giro: 'bienvenida' });
   assert.ok(!/malo\.com/.test(e.correos[0].subject + e.correos[0].body + e.correos[0].htmlBody));
+});
+
+/* ---------- Panel de Dorys ---------- */
+function conPanel(opciones) {
+  const base = conPremio(opciones);
+  const ruleta = (clave, r) => r.ruletas.find(x => x.clave === clave).premios;
+  return { ...base, ruleta, panel: () => base.dorys('panel') };
+}
+const chances = lista => Object.fromEntries(lista.map(p => [p.nombre, p.chance]));
+
+test('panel: sin la clave no se ve ni se cambia nada', () => {
+  const { e } = conPanel();
+  const antes = JSON.stringify(e.hojas);
+  for (const accion of ['panel', 'promo', 'promo_fin', 'ruleta', 'regalo', 'regalo_borrar', 'porcentajes']) {
+    const r = e.post({ action: 'club_dorys_' + accion, clave: 'otra', nombre: 'Trampa', desde: '2027-03-10', hasta: '2027-03-12', cashback: 20, mayor: 50, tipo: 'regalo', ruleta: 'promo', premios: [] });
+    assert.equal(r.codigo, 'clave', accion);
+  }
+  assert.equal(JSON.stringify(e.hojas), antes);
+});
+
+test('panel: una promo nueva da un giro solo entre sus fechas, y se puede cambiar o terminar', () => {
+  const { e, token, dorys, panel } = conPanel();
+  const giros = () => e.post({ action: 'club_tarjeta', token }).giros.map(g => g.titulo);
+  assert.deepEqual(panel().promos, []);
+  const r = dorys('promo', { nombre: 'Día de la Madre', desde: '2027-03-12', hasta: '2027-03-14' });
+  assert.equal(r.guardado, 'promo');
+  assert.deepEqual(r.promos, [{ nombre: 'Día de la Madre', desde: '2027-03-12', hasta: '2027-03-14', enCurso: false }]);
+  assert.deepEqual(giros(), []);
+  e.ahora = new Date('2027-03-12T15:00:00Z');
+  assert.deepEqual(giros(), ['Día de la Madre']);
+  // En curso: se alarga sin tocar el primer día.
+  assert.equal(dorys('promo', { actual: 'Día de la Madre', desde: '2027-03-12', hasta: '2027-03-20' }).promos[0].hasta, '2027-03-20');
+  assert.equal(dorys('promo', { actual: 'Día de la Madre', desde: '2027-03-11', hasta: '2027-03-20' }).codigo, 'desde');
+  assert.deepEqual(dorys('promo_fin', { nombre: 'Día de la Madre' }).promos, []);
+  assert.deepEqual(giros(), []);
+  assert.equal(dorys('promo', { actual: 'Día de la Madre', desde: '2027-03-12', hasta: '2027-03-20' }).codigo, 'cambio');
+});
+
+test('panel: repetir el nombre de una promo da un giro nuevo', () => {
+  const { e, token, dorys } = conPanel();
+  dorys('promo', { nombre: 'Aniversario', desde: '2027-03-10', hasta: '2027-03-10' });
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'promo' }).ok, true);
+  e.ahora = new Date('2028-03-10T15:00:00Z');
+  assert.equal(dorys('promo', { nombre: 'aniversario', desde: '2028-03-10', hasta: '2028-03-10' }).promos[0].nombre, 'aniversario 2');
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'promo' }).ok, true);
+});
+
+test('panel: rechaza promos mal cargadas o cruzadas sin escribir nada', () => {
+  const { e, dorys } = conPanel();
+  dorys('promo', { nombre: 'Verano', desde: '2027-03-15', hasta: '2027-03-20' });
+  const casos = [
+    [{ nombre: '', desde: '2027-04-01', hasta: '2027-04-02' }, 'nombre'],
+    [{ nombre: 'Otra', desde: '', hasta: '2027-04-02' }, 'desde'],
+    [{ nombre: 'Otra', desde: '2027-02-31', hasta: '2027-04-02' }, 'desde'],
+    [{ nombre: 'Otra', desde: '2027-04-01', hasta: '' }, 'hasta'],
+    [{ nombre: 'Otra', desde: '2027-04-05', hasta: '2027-04-02' }, 'hasta'],
+    [{ nombre: 'Otra', desde: '2027-03-09', hasta: '2027-03-11' }, 'desde'],
+    [{ nombre: 'Otra', desde: '2027-04-01', hasta: '2027-08-01' }, 'hasta'],
+    [{ nombre: 'Otra', desde: '2027-03-20', hasta: '2027-03-25' }, 'cruzada'],
+    [{ nombre: 'Otra', desde: '2027-03-10', hasta: '2027-03-30' }, 'cruzada'],
+  ];
+  for (const [datos, codigo] of casos) assert.equal(dorys('promo', datos).codigo, codigo, JSON.stringify(datos));
+  assert.equal(e.filas('Club Promos').length, 1);
+  assert.equal(dorys('promo', { nombre: '=HOY()', desde: '2027-04-01', hasta: '2027-04-02' }).promos[1].nombre, 'HOY()');
+});
+
+test('panel: cambia una ruleta sin tocar las otras, y solo si suma 100', () => {
+  const { e, dorys, panel, ruleta } = conPanel();
+  const antes = panel();
+  assert.deepEqual(chances(ruleta('cumple', antes)), { '5% de descuento': 0, '10% de descuento': 50, '15% de descuento': 30, '20% de descuento': 10, 'Servicio chico gratis': 10 });
+  const premios = ruleta('promo', antes).map(p => ({ nombre: p.nombre, chance: { '20% de descuento': 75, 'Servicio chico gratis': 25 }[p.nombre] || 0 }));
+  const hoja = JSON.stringify(e.filas('Club Premios'));
+  const con = (nombre, chance) => premios.map(p => p.nombre === nombre ? { nombre, chance } : p);
+  assert.equal(dorys('ruleta', { ruleta: 'promo', premios: con('5% de descuento', 5) }).codigo, 'suma');
+  for (const malo of [-5, 2.5, '0', null, 500]) assert.equal(dorys('ruleta', { ruleta: 'promo', premios: con('5% de descuento', malo) }).codigo, 'cambio');
+  assert.equal(dorys('ruleta', { ruleta: 'promo', premios: premios.slice(1) }).codigo, 'cambio');
+  assert.equal(dorys('ruleta', { ruleta: 'constructor', premios }).codigo, 'cambio');
+  assert.equal(JSON.stringify(e.filas('Club Premios')), hoja);
+
+  const r = dorys('ruleta', { ruleta: 'promo', premios });
+  assert.deepEqual(ruleta('promo', r).map(p => p.chance), [0, 0, 0, 75, 25]);
+  assert.deepEqual(ruleta('cumple', r), ruleta('cumple', antes));
+  assert.deepEqual(ruleta('bienvenida', r), ruleta('bienvenida', antes));
+  assert.deepEqual(ruleta('promo', r).map(p => p.original), [50, 40, 0, 0, 10]);
+  assert.deepEqual(e.ctx.clubNombres_(e.ctx.clubPremios_('Chance')).join(), '20% de descuento,Servicio chico gratis');
+});
+
+test('panel: muestra sobre 100 lo que alguien haya escrito a mano en la hoja', () => {
+  const { e, panel, ruleta } = conPanel();
+  e.filas('Club Premios').forEach((f, i) => { f[1] = ['1', '1', '1', '', 'x'][i]; });
+  assert.deepEqual(ruleta('promo', panel()).map(p => p.chance), [34, 33, 33, 0, 0]);
+});
+
+test('panel: un regalo nuevo no sale hasta tener porcentaje, y borrarlo no quita lo ganado', () => {
+  const { e, token, dorys, ruleta } = conPanel();
+  const r = dorys('regalo', { tipo: 'regalo', nombre: ' Esmaltado gratis ' });
+  assert.equal(r.guardado, 'regalo');
+  for (const x of r.ruletas) assert.equal(chances(x.premios)['Esmaltado gratis'], 0);
+  assert.equal(dorys('regalo', { tipo: 'regalo', nombre: 'esmaltado GRATIS' }).codigo, 'repetido');
+  assert.equal(dorys('regalo', { tipo: 'regalo', nombre: '100% gratis' }).codigo, 'nombre');
+  assert.equal(dorys('regalo', { tipo: 'descuento', porcentaje: 51 }).codigo, 'porcentaje');
+  assert.equal(dorys('regalo', { tipo: 'descuento', porcentaje: 25 }).guardado, 'regalo');
+
+  const premios = ruleta('promo', dorys('panel')).map(p => ({ nombre: p.nombre, chance: p.nombre === 'Esmaltado gratis' ? 100 : 0 }));
+  dorys('ruleta', { ruleta: 'promo', premios });
+  dorys('promo', { nombre: 'Esmaltes', desde: '2027-03-10', hasta: '2027-03-11' });
+  assert.equal(e.post({ action: 'club_girar', token, giro: 'promo' }).premio, 'Esmaltado gratis');
+
+  assert.equal(dorys('regalo_borrar', { nombre: 'Esmaltado gratis' }).codigo, 'en_uso');
+  dorys('ruleta', { ruleta: 'promo', premios: premios.map(p => ({ nombre: p.nombre, chance: p.nombre === '5% de descuento' ? 100 : 0 })) });
+  assert.equal(chances(ruleta('promo', dorys('regalo_borrar', { nombre: 'Esmaltado gratis' })))['Esmaltado gratis'], undefined);
+  const suyo = e.post({ action: 'club_tarjeta', token }).cupones.find(c => c.premio === 'Esmaltado gratis');
+  assert.equal(dorys('buscar', { texto: suyo.codigo }).premio.estado, 'vale');
+  // Volver a agregarlo recupera la misma fila.
+  const filas = e.filas('Club Premios').length;
+  assert.equal(dorys('regalo', { tipo: 'regalo', nombre: 'Esmaltado gratis' }).guardado, 'regalo');
+  assert.equal(e.filas('Club Premios').length, filas);
+});
+
+test('panel: los porcentajes nuevos valen desde el próximo cobro, no para atrás', () => {
+  const { e, token, dorys } = conPanel();
+  const cobrar = id => dorys('cobrar', { id, whatsapp: '59899123456', precio: 1000, total: 1000 });
+  assert.equal(cobrar('uno').cobroHoy.cashback, 50);
+  for (const malo of [{ cashback: 0, mayor: 25 }, { cashback: 21, mayor: 25 }, { cashback: 5, mayor: 51 }, { cashback: '5', mayor: 25 }]) {
+    assert.equal(dorys('porcentajes', malo).ok, false);
+  }
+  assert.equal(dorys('porcentajes', { cashback: 10, mayor: 30 }).guardado, 'porcentajes');
+  const t = e.post({ action: 'club_tarjeta', token }).cuenta;
+  assert.deepEqual([t.saldo, t.cashback, t.mayor], [50, 10, 30]);
+  assert.equal(cobrar('dos').cobroHoy.cashback, 100);
+  const estado = JSON.parse(e.ctx.doGet({ parameter: { action: 'club_estado' } }).texto);
+  assert.deepEqual([estado.cashback, estado.mayor], [10, 30]);
+  for (let i = 0; i < 23; i++) {
+    e.ahora = new Date(e.ahora.getTime() + 86400000);
+    cobrar('v' + i);
+  }
+  assert.ok(e.filas('Club Cupones').some(f => f[5] === '30% en un servicio grande'));
+});
+
+test('actualizar: la promo de Club Config pasa a Club Promos una sola vez', () => {
+  const { e, token, dorys } = conPanel();
+  e.hojas.splice(e.hojas.indexOf(e.hoja('Club Promos')), 1);
+  const config = e.hoja('Club Config');
+  config.filas = config.filas.filter(f => !/^(Cashback|Tres)/.test(f[0]));
+  config.filas.push(['Promo: nombre', 'Vieja', ''], ['Promo: desde', '01/03/2027', ''], ['Promo: hasta', '30/03/2027', '']);
+  assert.equal(dorys('panel').codigo, 'instalar');
+  assert.equal(dorys('hoy').ok, true); // cobrar sigue andando sin ese paso
+  assert.equal(e.post({ action: 'club_tarjeta', token }).cuenta.cashback, 5);
+  e.ctx.clubInstalar();
+  e.ctx.clubInstalar();
+  assert.equal(e.filas('Club Promos').length, 1);
+  assert.equal(dorys('panel').promos[0].nombre, 'Vieja');
+  assert.deepEqual(e.post({ action: 'club_tarjeta', token }).giros.map(g => g.titulo), ['Vieja']);
+  assert.match(config.filas.find(f => f[0] === 'Promo: nombre')[2], /Ya no se usa/);
 });

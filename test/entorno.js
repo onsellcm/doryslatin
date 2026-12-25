@@ -117,6 +117,7 @@ function crearEntorno({ ahora = '2027-03-10T15:00:00Z' } = {}) {
     if (valor !== undefined) fila[1] = valor;
     return fila[1];
   };
+  env.promo = (nombre, desde, hasta) => env.hoja('Club Promos').filas.push([nombre, desde, hasta, 'Activa']);
   env.crudo = cuerpo => ctx.doPost({ postData: { contents: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) } });
   env.post = cuerpo => JSON.parse(env.crudo(cuerpo).texto);
   env.abrir = () => {

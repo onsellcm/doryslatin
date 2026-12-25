@@ -42,8 +42,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 /* CINTA */
 .cl-ticker{background:#e31463;padding:12px 0;overflow:hidden;display:flex}
 .cl-ticker-track{display:flex;white-space:nowrap;animation:cl-tick 24s linear infinite}
-.cl-ticker-track span{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:.9rem;letter-spacing:.2em;color:#fff;padding:0 32px;display:inline-flex;align-items:center}
-.cl-ticker-track span::after{content:'✦';margin-left:64px;margin-right:-32px;opacity:.7}
+.cl-ticker-track>span{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:.9rem;letter-spacing:.2em;color:#fff;padding:0 32px;display:inline-flex;align-items:center}
+.cl-ticker-track>span::after{content:'✦';margin-left:64px;margin-right:-32px;opacity:.7}
 @keyframes cl-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* DOS COLUMNAS: información a la izquierda, acción a la derecha.
@@ -233,7 +233,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     </div>
   </header>
 
-  <div class="cl-ticker" id="cl-cinta" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span>5% de vuelta en saldo</span></div></div>
+  <div class="cl-ticker" id="cl-cinta" aria-hidden="true"><div class="cl-ticker-track"><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span><span data-pct="cashback">5</span>% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span><span data-pct="cashback">5</span>% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span><span data-pct="cashback">5</span>% de vuelta en saldo</span><span>Un giro de bienvenida</span><span>Otro en tu cumpleaños</span><span>8 sellos, un servicio chico gratis</span><span>Anotarte es gratis</span><span><span data-pct="cashback">5</span>% de vuelta en saldo</span></div></div>
 
   <main>
     <div class="cl-solo" id="cl-cargando" role="status"><p>Cargando el club…</p></div>
@@ -350,11 +350,11 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <div class="cl-dibujo" aria-hidden="true"><ul class="cl-sellos"><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-on">✦</li><li>4</li><li>5</li><li>6</li><li>7</li><li class="cl-regalo">🎁</li></ul></div>
           <h3 class="cl-h3">Tarjeta de sellos</h3>
           <p>Cada visita que pagás suma un sello. Con <strong>8 sellos</strong> te regalamos un servicio chico.</p>
-          <p>Al completar <strong>3 tarjetas</strong>, ganás 25% en un servicio grande, como la micropigmentación.</p>
+          <p>Al completar <strong>3 tarjetas</strong>, ganás <span data-pct="mayor">25</span>% en un servicio grande, como la micropigmentación.</p>
         </article>
         <article>
-          <div class="cl-dibujo" aria-hidden="true"><div class="cl-cuenta">Pagás $1.000<br><span>te vuelven $50</span></div></div>
-          <h3 class="cl-h3">Cashback del 5%</h3>
+          <div class="cl-dibujo" aria-hidden="true"><div class="cl-cuenta">Pagás $1.000<br><span>te vuelven $<b data-pct="vuelto" style="font:inherit">50</b></span></div></div>
+          <h3 class="cl-h3">Cashback del <span data-pct="cashback">5</span>%</h3>
           <p>Cashback quiere decir que te devolvemos una parte de lo que pagás. Te queda como <strong>saldo</strong> y lo usás en tu próximo servicio.</p>
         </article>
       </div>
@@ -608,8 +608,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       serie.appendChild(crear('li', 'Tarjeta ' + t + (t < c.tarjeta ? ' completa' : t === c.tarjeta ? ' en curso' : ''), t < c.tarjeta ? 'cl-ya' : t === c.tarjeta ? 'cl-va' : ''));
     }
     $('serie-txt').textContent = c.tarjeta === c.tarjetas
-      ? 'Es la última: al completarla ganás además 25% en un servicio grande.'
-      : 'Al completar las ' + c.tarjetas + ' tarjetas ganás 25% en un servicio grande, como la micropigmentación. Los sellos no vencen.';
+      ? 'Es la última: al completarla ganás además ' + c.mayor + '% en un servicio grande.'
+      : 'Al completar las ' + c.tarjetas + ' tarjetas ganás ' + c.mayor + '% en un servicio grande, como la micropigmentación. Los sellos no vencen.';
 
     $('saldo').textContent = plata(c.saldo);
     $('saldo-txt').textContent = c.saldo
@@ -731,6 +731,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   /* Si la página se actualizó antes que el Apps Script, falta la cuenta. */
   function completar(r){
     r.cuenta = r.cuenta || {saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, tarjetas: 3, cashback: 5};
+    if (!r.cuenta.mayor) r.cuenta.mayor = 25; // Club.gs de antes del panel
     r.movimientos = r.movimientos || [];
     return r;
   }
@@ -1016,6 +1017,11 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
       .then(function(t){
         var r = {};
         try { r = JSON.parse(t); } catch(e){}
+        /* Dorys los cambia desde su panel. */
+        ['cashback', 'mayor'].forEach(function(k){
+          if (r[k]) document.querySelectorAll('#cl-club [data-pct=' + k + ']').forEach(function(s){ s.textContent = r[k]; });
+        });
+        if (r.cashback) document.querySelector('#cl-club [data-pct=vuelto]').textContent = 10 * r.cashback;
         if (r.club && r.abierto) cargarTarjeta(); else ver('cerrado');
       })
       .catch(function(){ ver('falla'); });
