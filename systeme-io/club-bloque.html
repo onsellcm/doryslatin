@@ -457,6 +457,12 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   $('club').addEventListener('click', function(){ tocada = true; }, true);
   $('club').addEventListener('submit', function(){ tocada = true; }, true);
 
+  /* De una: el desplazamiento suave de systeme.io se corta a mitad de camino
+     cuando al mismo tiempo cambia lo que hay en la página. */
+  function subir(){
+    try { window.scrollTo({top: 0, left: 0, behavior: 'instant'}); } catch(e){ window.scrollTo(0, 0); }
+  }
+
   /* 'inicio' es la portada con las dos opciones: ahí no se pide ningún dato.
      'visita' no tiene pantalla propia: es solo el aviso grande, para quien
      marcó con su número y no entró a su tarjeta. */
@@ -483,7 +489,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     $('salio').hidden = true;
     var form = $('f-' + vista);
     if (form && telefono) form.elements.whatsapp.value = telefono;
-    if (conAviso || desdeArriba || vista === 'inicio') { if (tocada || conAviso) window.scrollTo(0, 0); }
+    if (conAviso || desdeArriba || vista === 'inicio') { if (tocada || conAviso) subir(); }
     else if (tocada && vista !== 'cargando') $(vista).scrollIntoView();
   }
 
