@@ -143,7 +143,7 @@ Abajo de todo en la pantalla de Dorys está el botón **Promos y premios**.
 - **Cambiar o terminar una promo:** tocá su nombre. Si ya empezó, solo se cambia el último día. Lo que ya ganaron las clientas sigue valiendo.
 - **Premios de la ruleta:** hay tres, **Al anotarse**, **En su cumpleaños** y **En las promos**, cada una con sus porcentajes. Se cambian con − y +, y solo se guardan si suman 100. **Poner los porcentajes del principio** los vuelve a los de la tabla del paso 4.
 - **Agregar otro premio:** un descuento de 5% a 50% o algo gratis. Entra en 0% y no sale hasta que se le ponga un porcentaje. Para borrarlo tiene que estar en 0% en las tres ruletas.
-- **Porcentajes:** el cashback (de 1% a 20%) y el descuento al completar 3 tarjetas (de 5% a 50%). Valen desde el próximo cobro. La página del club muestra los nuevos.
+- **Porcentajes:** el cashback (de 1% a 20%) el descuento al llegar a 4 sellos y el descuento al completar 3 tarjetas (de 5% a 50% cada uno). Valen desde el próximo cobro. La página del club muestra los nuevos.
 
 Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad de sellos (8) y de tarjetas (3) no se cambia desde el panel, porque alteraría las tarjetas ya empezadas.
 
@@ -151,6 +151,7 @@ Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad
 
 - **Cashback:** 5% de lo cobrado (se cambia en el panel), ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el porcentaje es sobre lo que se paga. Si no paga nada, no suma.
 - **Sellos:** 1 por visita pagada y no más de uno por día. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
+- **Mitad de tarjeta:** al llegar al sello 4 de cada tarjeta, 10% de descuento para otro turno (se cambia en el panel). La clienta ve también las tarjetas que le faltan, bloqueadas y con sus premios.
 - **Tarjetas:** cada 8 sellos, un servicio chico gratis. Cada 3 tarjetas, además, 25% en un servicio grande (se cambia en el panel).
 - **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
 - El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.

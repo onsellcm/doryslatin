@@ -474,7 +474,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       var suma = [];
       if (cobro.sello) suma.push('1 sello');
       if (cobro.cashback) suma.push(plata(cobro.cashback) + ' de saldo');
-      var gano = cobro.ganados.length ? ' 🎁 ¡Completó la tarjeta! Ganó para la próxima: ' + cobro.ganados.join(' y ') + '. Contáselo.' : '';
+      var gano = cobro.ganados.length ? ' 🎁 ' + (r.cuenta.sellos ? '¡Llegó a la mitad de la tarjeta!' : '¡Completó la tarjeta!') + ' Ganó para la próxima: ' + cobro.ganados.join(' y ') + '. Contáselo.' : '';
       cartel(r.recienCobrado ? 'pd-si' : 'pd-gris', r.recienCobrado ? '✓ Listo, quedó anotado' : 'Hoy ya le cobraste', plata(cobro.cobrado),
         (cobro.premio ? 'Usó: ' + cobro.premio + '. ' : '') + (suma.length ? 'Sumó ' + suma.join(' y ') + '.' : 'No sumó sello ni saldo.') + gano);
     }
@@ -697,7 +697,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       boton($('ruletas'), x.titulo, salen ? salen + (salen === 1 ? ' premio' : ' premios') : 'Sin premios', !salen, function(){ cual = x.clave; cargarReparto(); paso('panel-ruleta'); verRuleta(); });
     });
     $('porc-menu').textContent = '';
-    boton($('porc-menu'), 'Porcentajes', club.cashback + '% y ' + club.mayor + '%', false, abrirPorcentajes);
+    boton($('porc-menu'), 'Porcentajes', [club.cashback, club.mitad, club.mayor].filter(Boolean).join('%, ') + '%', false, abrirPorcentajes);
     ver('panel');
   }
 
@@ -880,9 +880,9 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     });
   });
 
-  /* ---------- Cashback y premio mayor ---------- */
+  /* ---------- Cashback y descuentos por sellos ---------- */
   function abrirPorcentajes(){
-    porc = {cashback: club.cashback, mayor: club.mayor};
+    porc = {cashback: club.cashback, mitad: club.mitad, mayor: club.mayor};
     empezar();
     error('porc-error', '');
     pintarPorcentajes();
@@ -895,13 +895,15 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     ul.textContent = '';
     pasos(ul, 'Saldo que se le devuelve en cada visita', porc.cashback, porc.cashback + '%', 1, club.topes.cashback, 1, mover('cashback'))
       .appendChild(crear('p', 'Si paga $1.000, le quedan ' + plata(10 * porc.cashback) + ' para la próxima.', 'pd-chico'));
+    if (club.mitad !== undefined) pasos(ul, 'Descuento al llegar a 4 sellos', porc.mitad, porc.mitad + '%', 5, club.topes.descuento, 5, mover('mitad'))
+      .appendChild(crear('p', 'Lo gana a mitad de la tarjeta, para usar en otro turno.', 'pd-chico'));
     pasos(ul, 'Descuento al completar 3 tarjetas', porc.mayor, porc.mayor + '%', 5, club.topes.descuento, 5, mover('mayor'))
       .appendChild(crear('p', 'Es para un servicio grande, como la micropigmentación.', 'pd-chico'));
-    sinGuardar = porc.cashback !== club.cashback || porc.mayor !== club.mayor;
+    sinGuardar = porc.cashback !== club.cashback || porc.mitad !== club.mitad || porc.mayor !== club.mayor;
     avisado = false;
     $('porc-guardar').disabled = !sinGuardar;
   }
-  $('porc-guardar').addEventListener('click', function(){ guardar(this, 'porcentajes', {cashback: porc.cashback, mayor: porc.mayor}, 'porc-error', alMenu); });
+  $('porc-guardar').addEventListener('click', function(){ guardar(this, 'porcentajes', {cashback: porc.cashback, mitad: porc.mitad, mayor: porc.mayor}, 'porc-error', alMenu); });
 
   /* ---------- Arranque ---------- */
   function iniciar(){

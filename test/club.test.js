@@ -20,7 +20,7 @@ test('las reservas siguen igual: el club ignora lo que no es suyo', () => {
 test('una reserva funciona aunque el club no esté instalado', () => {
   const e = crearEntorno();
   assert.equal(e.crudo({ action: 'reserva', nombre: 'Eva', whatsapp: '1' }), 'POST de reservas');
-  assert.deepEqual(JSON.parse(e.ctx.doGet({ parameter: { action: 'club_estado' } }).texto), { ok: true, club: true, abierto: false, version: e.ctx.CLUB_VERSION, cashback: 5, mayor: 25 });
+  assert.deepEqual(JSON.parse(e.ctx.doGet({ parameter: { action: 'club_estado' } }).texto), { ok: true, club: true, abierto: false, version: e.ctx.CLUB_VERSION, cashback: 5, mitad: 10, mayor: 25 });
 });
 
 test('instalar agrega pestañas al final y repetirlo no pisa nada', () => {
@@ -494,7 +494,7 @@ function conClienta(opciones) {
 test('recién registrada: tarjeta 1 con 0 de 8 sellos y saldo 0', () => {
   const { tarjeta } = conClienta();
   const t = tarjeta();
-  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, tarjetas: 3, cashback: 5, mayor: 25 });
+  assert.deepEqual(t.cuenta, { saldo: 0, vence: '', sellos: 0, tarjeta: 1, porTarjeta: 8, selloMitad: 4, tarjetas: 3, cashback: 5, mitad: 10, mayor: 25 });
   assert.deepEqual(t.movimientos, []);
 });
 
@@ -559,7 +559,7 @@ test('8 sellos dan un servicio chico; la tercera tarjeta suma el 25%, y ese sí 
   for (let i = 0; i < 24; i++) {
     dia(fecha(i));
     const r = cobrar(1000);
-    assert.deepEqual(r.cobroHoy.ganados, i === 23 ? ['Servicio chico gratis', '25% en un servicio grande'] : i % 8 === 7 ? ['Servicio chico gratis'] : []);
+    assert.deepEqual(r.cobroHoy.ganados, i === 23 ? ['Servicio chico gratis', '25% en un servicio grande'] : i % 8 === 7 ? ['Servicio chico gratis'] : i % 8 === 3 ? ['10% de descuento'] : []);
     if (i === 7) assert.deepEqual([tarjeta().cuenta.sellos, tarjeta().cuenta.tarjeta], [0, 2]);
   }
   const t = tarjeta();
@@ -569,6 +569,41 @@ test('8 sellos dan un servicio chico; la tercera tarjeta suma el 25%, y ese sí 
   assert.equal(mayor.ruleta, false);
   const r = cobrar(6000, { codigo: mayor.codigo });
   assert.deepEqual([r.cobroHoy.cobrado, r.cobroHoy.cashback], [4500, 225]);
+});
+
+test('el cuarto sello da un descuento para otro turno, y se deshace con el cobro', () => {
+  const { e, cobrar, dorys, tarjeta, dia } = conClienta();
+  for (let d = 10; d < 13; d++) { dia('2027-03-' + d); cobrar(1000); }
+  dia('2027-03-13');
+  const antes = JSON.stringify(tarjeta());
+  const r = cobrar(1000);
+  assert.deepEqual(r.cobroHoy.ganados, ['10% de descuento']);
+  assert.deepEqual([tarjeta().cuenta.sellos, tarjeta().cupones.length, tarjeta().movimientos[0].tipo], [4, 1, 'mitad']);
+  assert.equal(tarjeta().cupones[0].ruleta, false);
+  dorys('deshacer_cobro', { id: r.cobroHoy.id });
+  assert.equal(JSON.stringify(tarjeta()), antes);
+  cobrar(1000);
+  // Un segundo cobro del mismo día no suma sello ni otro premio.
+  assert.deepEqual(cobrar(500).cobroHoy.ganados, []);
+  dia('2027-03-14');
+  const codigo = tarjeta().cupones[0].codigo;
+  const uso = cobrar(1000, { codigo });
+  assert.deepEqual([uso.cobroHoy.cobrado, uso.cobroHoy.sello, uso.cobroHoy.cashback], [900, 1, 45]);
+  assert.equal(tarjeta().cupones.length, 0);
+  assert.equal(e.filas('Club Cupones').filter(f => f[4] === 'Mitad de tarjeta 1' && f[7] === 'Usado').length, 1);
+});
+
+test('el descuento del cuarto sello se cambia desde el panel, aunque la hoja sea la anterior', () => {
+  const { e, token, dorys } = conPanel();
+  const { filas } = e.hoja('Club Config');
+  assert.equal(filas.splice(filas.findIndex(f => f[0] === 'Mitad de tarjeta: %'), 1)[0][1], '10');
+  assert.equal(dorys('panel').mitad, 10);
+  // La pantalla anterior no lo manda.
+  assert.equal(dorys('porcentajes', { cashback: 5, mayor: 25 }).mitad, 10);
+  for (const malo of [0, 51, '15']) assert.equal(dorys('porcentajes', { cashback: 5, mitad: malo, mayor: 25 }).codigo, 'mitad');
+  assert.equal(dorys('porcentajes', { cashback: 5, mitad: 15, mayor: 25 }).mitad, 15);
+  assert.equal(e.filas('Club Config').filter(f => f[0] === 'Mitad de tarjeta: %').length, 1);
+  assert.equal(e.post({ action: 'club_tarjeta', token }).cuenta.mitad, 15);
 });
 
 test('el saldo vence el último día del mes siguiente y los sellos no', () => {
@@ -590,7 +625,7 @@ test('deshacer un cobro deja todo como estaba, premios ganados incluidos', () =>
   dia('2027-04-05');
   e.promo('Abril', '01/04/2027', '30/04/2027');
   e.azar = () => 0;
-  const codigo = e.post({ action: 'club_girar', token, giro: 'promo' }).cupones[0].codigo;
+  const codigo = e.post({ action: 'club_girar', token, giro: 'promo' }).cupones.find(c => c.ruleta).codigo;
   e.azar = Math.random;
   dia('2027-05-02');
   const antes = JSON.stringify(tarjeta());

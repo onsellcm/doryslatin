@@ -26,16 +26,19 @@ var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 /* Sirve para comprobar desde afuera qué versión quedó publicada. */
-var CLUB_VERSION = '2026-12-25.1';
+var CLUB_VERSION = '2026-12-25.2';
 
 /* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
 var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo, si en Club Config no hay otro
 var CLUB_SELLOS = 8;                // sellos para completar una tarjeta
+var CLUB_SELLO_MITAD = 4;           // sello que da un descuento a mitad de la tarjeta
 var CLUB_TARJETAS = 3;              // tarjetas para el premio mayor
 var CLUB_PREMIO_TARJETA = 'Servicio chico gratis';
 var CLUB_MAYOR = 25;                // % del premio mayor, si en Club Config no hay otro
+var CLUB_MITAD = 10;                // % de mitad de tarjeta, si en Club Config no hay otro
 var CLUB_ORIGEN_TARJETA = 'Tarjeta de sellos ';
 var CLUB_ORIGEN_MAYOR = 'Tres tarjetas ';
+var CLUB_ORIGEN_MITAD = 'Mitad de tarjeta ';
 var CLUB_PRECIO_MAXIMO = 500000;    // para frenar un cero de más
 
 /* Topes del panel de Dorys, para que un toque de más no salga caro. */
@@ -66,6 +69,7 @@ var CLUB_CONFIG_INICIAL = [
   ['Club abierto', 'NO', 'Poné SI para abrir el club. Con NO la página dice "Muy pronto".'],
   ['Bienvenida: días de validez', '30', 'Días desde el registro para girar y usar el premio de bienvenida.'],
   ['Cashback: %', String(CLUB_CASHBACK), 'Qué parte de lo cobrado vuelve como saldo. Se cambia desde el panel de Dorys.'],
+  ['Mitad de tarjeta: %', String(CLUB_MITAD), 'Descuento que se gana al llegar al sello ' + CLUB_SELLO_MITAD + '. Se cambia desde el panel de Dorys.'],
   ['Tres tarjetas: %', String(CLUB_MAYOR), 'Descuento en un servicio grande al completar 3 tarjetas. Se cambia desde el panel de Dorys.'],
   ['Check-in: desde', '08:00', 'Antes de esta hora el QR no marca visitas.'],
   ['Check-in: hasta', '21:00', 'Después de esta hora el QR no marca visitas.'],
@@ -214,7 +218,7 @@ function clubActualizarPremios_() {
 function clubGet(e) {
   if (!e || !e.parameter || e.parameter.action !== 'club_estado') return null;
   return clubResponder_(function () {
-    return { ok: true, club: true, abierto: clubAbierto_(clubConfig_()), version: CLUB_VERSION, cashback: clubCashback_(), mayor: clubMayor_() };
+    return { ok: true, club: true, abierto: clubAbierto_(clubConfig_()), version: CLUB_VERSION, cashback: clubCashback_(), mitad: clubMitad_(), mayor: clubMayor_() };
   });
 }
 
@@ -489,6 +493,11 @@ function clubDorysCobrar_(datos) {
   }
 
   var total = clubCuenta_(whatsapp).totalSellos;
+  if (sello && total % CLUB_SELLOS === CLUB_SELLO_MITAD && clubMitad_()) {
+    var enCurso = Math.floor(total / CLUB_SELLOS) + 1;
+    clubEscribir_('cobros', clubCobroDeHoy_(whatsapp), 'Premios ganados',
+      clubDarCupon_(cliente, { origen: CLUB_ORIGEN_MITAD + enCurso }, clubMitad_() + '% de descuento'));
+  }
   if (sello && total % CLUB_SELLOS === 0) {
     var tarjeta = total / CLUB_SELLOS;
     var ganados = [clubDarCupon_(cliente, { origen: CLUB_ORIGEN_TARJETA + tarjeta }, CLUB_PREMIO_TARJETA)];
@@ -622,7 +631,7 @@ function clubPanel_(guardado) {
         return { nombre: f['Premio'], chance: chances[i], original: inicial ? Number(inicial[posicion]) : 0 };
       }) };
     }),
-    cashback: clubCashback_(), mayor: clubMayor_(),
+    cashback: clubCashback_(), mitad: clubMitad_(), mayor: clubMayor_(),
     topes: { cashback: CLUB_CASHBACK_MAXIMO, descuento: CLUB_DESCUENTO_MAXIMO, dias: CLUB_PROMO_DIAS }
   };
 }
@@ -757,9 +766,13 @@ function clubPanelRegaloBorrar_(datos) {
 function clubPanelPorcentajes_(datos) {
   if (!clubPanelInstalado_()) return clubFaltaInstalar_();
   var cashback = datos.cashback, mayor = datos.mayor;
+  // La pantalla de Dorys anterior no manda el de mitad de tarjeta: queda el que estaba.
+  var mitad = datos.mitad === undefined ? clubMitad_() : datos.mitad;
   if (!(typeof cashback === 'number' && cashback % 1 === 0 && cashback >= 1 && cashback <= CLUB_CASHBACK_MAXIMO)) return clubError_('cashback', 'El cashback puede ser de 1% a ' + CLUB_CASHBACK_MAXIMO + '%.');
   if (!(typeof mayor === 'number' && mayor % 1 === 0 && mayor >= 5 && mayor <= CLUB_DESCUENTO_MAXIMO)) return clubError_('mayor', 'El descuento puede ser de 5% a ' + CLUB_DESCUENTO_MAXIMO + '%.');
+  if (datos.mitad !== undefined && !(typeof mitad === 'number' && mitad % 1 === 0 && mitad >= 5 && mitad <= CLUB_DESCUENTO_MAXIMO)) return clubError_('mitad', 'El descuento puede ser de 5% a ' + CLUB_DESCUENTO_MAXIMO + '%.');
   clubGuardarConfig_('Cashback: %', String(cashback));
+  clubGuardarConfig_('Mitad de tarjeta: %', String(mitad));
   clubGuardarConfig_('Tres tarjetas: %', String(mayor));
   SpreadsheetApp.flush();
   return clubPanel_('porcentajes');
@@ -1119,6 +1132,7 @@ function clubPorcentajeConfig_(dato, maximo, porDefecto) {
   return n >= 0 && n <= maximo ? n : porDefecto;
 }
 function clubCashback_() { return clubPorcentajeConfig_('Cashback: %', CLUB_CASHBACK_MAXIMO, CLUB_CASHBACK); }
+function clubMitad_() { return clubPorcentajeConfig_('Mitad de tarjeta: %', CLUB_DESCUENTO_MAXIMO, CLUB_MITAD); }
 function clubMayor_() { return clubPorcentajeConfig_('Tres tarjetas: %', CLUB_DESCUENTO_MAXIMO, CLUB_MAYOR); }
 
 /** Los cobros que valen de una clienta, del más viejo al más nuevo. */
@@ -1152,6 +1166,7 @@ function clubCuenta_(whatsapp) {
     if (usado) cuenta.movimientos.push({ fecha: fecha, tipo: 'uso', saldo: -usado });
     cuenta.movimientos.push({ fecha: fecha, tipo: 'visita', saldo: cashback, sello: sello, premio: c['Premio usado'] });
     if (sello && cuenta.totalSellos % CLUB_SELLOS === 0) cuenta.movimientos.push({ fecha: fecha, tipo: 'tarjeta', saldo: 0 });
+    if (sello && cuenta.totalSellos % CLUB_SELLOS === CLUB_SELLO_MITAD && c['Premios ganados']) cuenta.movimientos.push({ fecha: fecha, tipo: 'mitad', saldo: 0 });
   });
   vencer(clubHoy_());
   return cuenta;
@@ -1165,7 +1180,8 @@ function clubCuentaPublica_(whatsapp) {
     vence: cuenta.saldo ? clubFinMesSiguiente_(cuenta.ultima) : '',
     sellos: cuenta.totalSellos % CLUB_SELLOS,
     tarjeta: Math.floor(cuenta.totalSellos / CLUB_SELLOS) % CLUB_TARJETAS + 1,
-    porTarjeta: CLUB_SELLOS, tarjetas: CLUB_TARJETAS, cashback: clubCashback_(), mayor: clubMayor_()
+    porTarjeta: CLUB_SELLOS, selloMitad: CLUB_SELLO_MITAD, tarjetas: CLUB_TARJETAS,
+    cashback: clubCashback_(), mitad: clubMitad_(), mayor: clubMayor_()
   };
 }
 
@@ -1179,7 +1195,7 @@ function clubFechasDeVisita_(whatsapp) {
 }
 
 function clubEsDeRuleta_(cupon) {
-  return !!cupon && cupon['Origen'].indexOf(CLUB_ORIGEN_TARJETA) !== 0 && cupon['Origen'].indexOf(CLUB_ORIGEN_MAYOR) !== 0;
+  return !!cupon && [CLUB_ORIGEN_MITAD, CLUB_ORIGEN_TARJETA, CLUB_ORIGEN_MAYOR].every(function (o) { return cupon['Origen'].indexOf(o) !== 0; });
 }
 
 function clubPorcentaje_(premio) {
@@ -1428,6 +1444,11 @@ function clubConfig_() {
 
 function clubGuardarConfig_(dato, valor) {
   var fila = clubFilas_('config').filter(function (f) { return f['Dato'] === dato; })[0];
+  if (!fila) { // un dato nuevo, si todavía no se corrió clubInstalar
+    var inicial = CLUB_CONFIG_INICIAL.filter(function (c) { return c[0] === dato; })[0];
+    clubAgregar_('config', { 'Dato': dato, 'Valor': valor, 'Qué es': inicial ? inicial[2] : '' });
+    return;
+  }
   var hoja = clubLibro_().getSheetByName(CLUB_HOJAS.config.nombre);
   hoja.getRange(fila._fila, CLUB_HOJAS.config.columnas.indexOf('Valor') + 1).setValue(valor);
   fila['Valor'] = String(valor);
