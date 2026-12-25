@@ -54,7 +54,7 @@ La pestaña **Club Premios** ya viene cargada:
 | 10% de descuento | 40 | 40 | 50 | SI |
 | 15% de descuento | 0 | 0 | 30 | SI |
 | 20% de descuento | 0 | 0 | 10 | SI |
-| Servicio chico gratis | 10 | 10 | 10 | SI |
+| 30% en el servicio que elijas | 10 | 10 | 10 | SI |
 
 `Chance` es la de las promos. Con 0, ese premio no sale en ese giro. Los cambios valen desde el próximo giro, sin publicar nada. Dorys los hace desde su panel, sin abrir la hoja.
 
@@ -142,8 +142,8 @@ Abajo de todo en la pantalla de Dorys está el botón **Promos y premios**.
 - **Crear una promo:** nombre, primer día y último día. En esas fechas cada clienta tiene un giro, que ve al abrir su tarjeta. No se manda ningún correo. Dura 62 días como máximo y no puede haber dos promos en los mismos días.
 - **Cambiar o terminar una promo:** tocá su nombre. Si ya empezó, solo se cambia el último día. Lo que ya ganaron las clientas sigue valiendo.
 - **Premios de la ruleta:** hay tres, **Al anotarse**, **En su cumpleaños** y **En las promos**, cada una con sus porcentajes. Se cambian con − y +, y solo se guardan si suman 100. **Poner los porcentajes del principio** los vuelve a los de la tabla del paso 4.
-- **Agregar otro premio:** un descuento de 5% a 50% o algo gratis. Entra en 0% y no sale hasta que se le ponga un porcentaje. Para borrarlo tiene que estar en 0% en las tres ruletas.
-- **Premios de cada tarjeta:** los de la 1 a la 6. Se toca una y se cambia el descuento del sello 4 (de 5% a 50%) y el premio del sello 8, que puede ser algo gratis o un descuento en un servicio. Lo que ya ganaron las clientas no cambia.
+- **Agregar otro premio:** un descuento de 5% a 50%. Entra en 0% y no sale hasta que se le ponga un porcentaje. Para borrarlo tiene que estar en 0% en las tres ruletas.
+- **Premios de cada tarjeta:** los de la 1 a la 6. Se toca una y se cambian tres descuentos, de 5% a 50%: el del sello 4, el del sello 8 y el que vale en su lugar si elige micropigmentación de labios o Powder Brows. Lo que ya ganaron las clientas no cambia.
 - **Días de sello doble:** se tocan los días de la semana y se guarda. Esos días cada visita suma 2 sellos. Al principio no hay ninguno. Conviene elegir uno o dos, los más flojos: con sello doble se regala el doble por visita.
 - **Saldo que se le devuelve:** el cashback, de 1% a 20%. Vale desde el próximo cobro.
 
@@ -154,26 +154,28 @@ Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad
 ## Reglas
 
 - **Cashback:** 5% de lo cobrado (se cambia en el panel), ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el porcentaje es sobre lo que se paga. Si no paga nada, no suma.
-- **Sellos:** 1 por visita pagada, o 2 en los días de sello doble. Un segundo cobro del mismo día no suma. Una visita en la que solo se usa un servicio gratis, sin pagar nada, no suma sello. Los sellos no vencen.
+- **Sellos:** 1 por visita pagada, o 2 en los días de sello doble. Un segundo cobro del mismo día no suma. Si no paga nada, no suma sello. Los sellos no vencen.
+- **Dónde vale:** en lo que hace y cobra Dorys, uñas incluidas. Lo que hacen y cobran las otras chicas queda afuera: no suma sello ni saldo, y ahí no se usan premios, porque esa plata no entra a Dorys. Sus clientas se pueden anotar igual y usar su premio con Dorys.
+- **Tope por turno:** entre el premio y el saldo, Dorys nunca descuenta más de la mitad del precio. La pantalla lo calcula sola, y el saldo que sobra le queda a la clienta. Por eso no hay nada gratis.
 - **Premios por tarjeta:** van subiendo. Desde la 7 se repiten los de la 4, la 5 y la 6.
 
-  | Tarjeta | Sello 4 | Sello 8 | Nivel |
-  | --- | --- | --- | --- |
-  | 1 | 10% | 50% en diseño de cejas con henna | |
-  | 2 | 10% | Depilación de bozo o nasal gratis | Bronce |
-  | 3 | 15% | Diseño de cejas con henna gratis | |
-  | 4 | 15% | Spa de pies gratis | Plata |
-  | 5 | 20% | 25% en micropigmentación de labios o Powder Brows | |
-  | 6 | 20% | Limpieza facial profunda gratis | Oro |
+  | Tarjeta | Sello 4 | Sello 8, en el servicio que elija | Si elige micropigmentación de labios o Powder Brows | Nivel |
+  | --- | --- | --- | --- | --- |
+  | 1 | 10% | 25% | 10% | |
+  | 2 | 10% | 30% | 10% | Bronce |
+  | 3 | 15% | 35% | 15% | |
+  | 4 | 15% | 40% | 15% | Plata |
+  | 5 | 20% | 45% | 20% | |
+  | 6 | 20% | 50% | 25% | Oro |
 
-  El descuento del sello 4 no vale en micropigmentación de labios ni Powder Brows. Al usar un descuento que no vale para todo, la pantalla de Dorys pide aparte el precio de lo demás, para no descontarlo.
+  El premio del sello 8 vale en un solo servicio por turno: Dorys toca en cuál lo usa y escribe aparte el precio de lo demás. El del sello 4 y el "30% en el servicio que elijas" de la ruleta no valen en micropigmentación de labios ni Powder Brows.
 - **Numeración:** la clienta ve su tarjeta en curso y las que le faltan, bloqueadas y con sus premios. Después de la 6 sigue la 7.
 - **Niveles:** Bronce con 2 tarjetas completas, Plata con 4 y Oro con 6. No se pierden. Bronce ve en su tarjeta la próxima promo antes que las demás; Plata tiene prioridad cuando se libera un turno (la maneja Dorys); a Oro, en el mes de su cumpleaños, la pantalla le recuerda a Dorys darle un mimo.
 - **Vencimiento del saldo:** el último día del mes siguiente al último cobro. Cada cobro lo renueva.
 - El saldo y los sellos se calculan a partir de **Club Cobros**: no borres filas. Para anular un cobro de otro día, cambiá su `Estado` a `Anulado`. Si con ese cobro usó o ganó un premio, corregilo también en Club Cupones.
 - Para anotarse hacen falta nombre y apellido, WhatsApp, cumpleaños y correo. Quien se anotó antes sin correo entra igual a su tarjeta.
 - Se anotan celulares de cualquier país. Los que no son de Uruguay van con el código de país, por ejemplo +53 para Cuba.
-- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o un servicio chico gratis, salvo que se cambie en el panel, para el primer turno. Giro y cupón vencen a los 30 días del registro.
+- Bienvenida: un giro por WhatsApp, sin importar cómo se escriba: con o sin código de país y, en Brasil, con o sin el 9. Da 5%, 10% o 30% en el servicio que elija, salvo que se cambie en el panel, para el primer turno. Giro y cupón vencen a los 30 días del registro.
 - Cumpleaños: un giro por año, durante todo el mes, con sus propias chances. Quien se anota en su mes de cumpleaños recibe solo el giro de bienvenida, y el de cumpleaños le queda para el año siguiente. La fecha se guarda al registrarse y desde la página no se puede cambiar.
 - Correo de bienvenida: uno solo por clienta. Sale apenas gira la ruleta, con su premio y el botón para agendar. Si no giró, al otro día le recuerda el giro, y ya no se le manda otro. Queda anotado en la columna `Correo de bienvenida` de Club Clientes.
 - Correo de la cita: lo mandan las reservas (`Código.gs`) al recibir el comprobante de la seña, con el link a la tarjeta.

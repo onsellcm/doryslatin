@@ -26,27 +26,31 @@ var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 /* Sirve para comprobar desde afuera qué versión quedó publicada. */
-var CLUB_VERSION = '2026-12-25.5';
+var CLUB_VERSION = '2026-12-25.6';
 
 /* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
 var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo, si en Club Config no hay otro
 var CLUB_SELLOS = 8;                // sellos para completar una tarjeta
 var CLUB_SELLO_MITAD = 4;           // sello que da un descuento a mitad de la tarjeta
 /* Los premios suben de la tarjeta 1 a la 6. Después se repiten los de la 4, la 5 y la 6.
+   "premio" es el % en el servicio que la clienta elija; "grandes", el que vale en su lugar
+   si elige micropigmentación de labios o Powder Brows.
    Dorys los cambia desde su panel; lo que cambia queda en Club Config. */
 var CLUB_CARTAS = [
-  { mitad: 10, premio: '50% en diseño de cejas con henna' },
-  { mitad: 10, premio: 'Depilación de bozo o nasal gratis' },
-  { mitad: 15, premio: 'Diseño de cejas con henna gratis' },
-  { mitad: 15, premio: 'Spa de pies gratis' },
-  { mitad: 20, premio: '25% en micropigmentación de labios o Powder Brows' },
-  { mitad: 20, premio: 'Limpieza facial profunda gratis' }
+  { mitad: 10, premio: 25, grandes: 10 },
+  { mitad: 10, premio: 30, grandes: 10 },
+  { mitad: 15, premio: 35, grandes: 15 },
+  { mitad: 15, premio: 40, grandes: 15 },
+  { mitad: 20, premio: 45, grandes: 20 },
+  { mitad: 20, premio: 50, grandes: 25 }
 ];
 var CLUB_CARTAS_REPITEN = 3;        // cuántas de las últimas se repiten al terminar
-var CLUB_SIN_DESCUENTO = 'micropigmentación de labios ni Powder Brows'; // el descuento del sello 4 no vale acá
+var CLUB_SIN_DESCUENTO = 'micropigmentación de labios ni Powder Brows'; // acá no vale el descuento del sello 4 ni el de la ruleta que se elige
+var CLUB_ELECCION = '% en el servicio que elijas';
 var CLUB_NIVELES = ['Bronce', 'Plata', 'Oro']; // no se pierden
 var CLUB_TARJETAS_POR_NIVEL = 2;    // Bronce con 2 tarjetas completas, Plata con 4 y Oro con 6
 var CLUB_DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+var CLUB_DATO_GRANDES = ' en micropigmentación o Powder Brows'; // termina el nombre del dato en Club Config
 var CLUB_ORIGEN_TARJETA = 'Tarjeta de sellos ';
 var CLUB_ORIGEN_MAYOR = 'Tres tarjetas ';
 var CLUB_ORIGEN_MITAD = 'Mitad de tarjeta ';
@@ -54,7 +58,7 @@ var CLUB_PRECIO_MAXIMO = 500000;    // para frenar un cero de más
 
 /* Topes del panel de Dorys, para que un toque de más no salga caro. */
 var CLUB_CASHBACK_MAXIMO = 20;
-var CLUB_DESCUENTO_MAXIMO = 50;
+var CLUB_DESCUENTO_MAXIMO = 50;     // también es lo máximo que se descuenta en un turno, sumando premio y saldo
 var CLUB_PROMO_DIAS = 62;
 
 /* Correos de bienvenida y de cumpleaños. Google deja mandar unos 100 por día y las reservas usan
@@ -100,8 +104,10 @@ var CLUB_PREMIOS_INICIALES = [
   ['10% de descuento', '40', '40', '50', 'SI'],
   ['15% de descuento', '0', '0', '30', 'SI'],
   ['20% de descuento', '0', '0', '10', 'SI'],
-  ['Servicio chico gratis', '10', '10', '10', 'SI']
+  ['30' + CLUB_ELECCION, '10', '10', '10', 'SI']
 ];
+/* Lo que había en su lugar cuando se instaló el club. Nada puede ser gratis: el tope es la mitad del precio. */
+var CLUB_PREMIO_ANTERIOR = 'Servicio chico gratis';
 
 /* ------------------------------------------------------------------
    Instalación: se corre una vez a mano desde el editor. Se puede repetir:
@@ -185,7 +191,14 @@ function clubSumarColumnas_(clave) {
  * Agrega esa columna y los premios nuevos una sola vez: si la columna ya está,
  * no toca nada. Las chances cambiadas a mano y los premios propios se respetan.
  */
+function clubCambiarPremioAnterior_() {
+  clubFilas_('premios').forEach(function (f) {
+    if (f['Premio'] === CLUB_PREMIO_ANTERIOR) clubEscribir_('premios', f, 'Premio', '30' + CLUB_ELECCION);
+  });
+}
+
 function clubActualizarPremios_() {
+  clubCambiarPremioAnterior_();
   var hoja = clubLibro_().getSheetByName(CLUB_HOJAS.premios.nombre);
   var filas = clubFilas_('premios');
   var columnas = clubColumnas_('premios');
@@ -198,10 +211,10 @@ function clubActualizarPremios_() {
     iniciales[premio['Premio']] = premio;
   });
 
-  // El servicio chico pasa a salir en la bienvenida, salvo que ya le hayan puesto otra chance.
+  // El premio mayor pasa a salir en la bienvenida, salvo que ya le hayan puesto otra chance.
   var bienvenida = columnas.indexOf('Chance en bienvenida') + 1;
   filas.forEach(function (f) {
-    if (f['Premio'] === 'Servicio chico gratis' && f['Chance en bienvenida'] === '0') {
+    if (f['Premio'] === '30' + CLUB_ELECCION && f['Chance en bienvenida'] === '0') {
       hoja.getRange(f._fila, bienvenida).setValue(iniciales[f['Premio']]['Chance en bienvenida']);
     }
   });
@@ -475,14 +488,20 @@ function clubDorysCobrar_(datos) {
     return clubError_('cambio', 'Ese premio ya no se puede usar hoy. Volvé y buscala de nuevo.');
   }
   var porcentaje = cupon && clubPorcentaje_(cupon['Premio']);
+  var grandes = cupon ? clubGrandes_(cupon['Premio']) : 0;
+  if (grandes) {
+    if (typeof datos.grande !== 'boolean') return clubError_('grande', 'Elegí en qué servicio usa el premio.');
+    if (datos.grande) porcentaje = grandes;
+  }
   // "otros": lo que se hizo además y no entra en el descuento del premio.
   var conDescuento = Number(datos.precio), otros = Number(datos.otros || 0), precio = conDescuento + otros;
   if (!(conDescuento % 1 === 0 && conDescuento >= 0 && otros % 1 === 0 && otros >= 0 && precio <= CLUB_PRECIO_MAXIMO)) return clubError_('precio', 'Revisá el precio.');
   // Solo un servicio gratis puede salir $0.
   if (!conDescuento && (!cupon || porcentaje)) return clubError_('precio', 'Escribí cuánto sale el servicio.');
 
-  var descuento = porcentaje ? Math.round(conDescuento * porcentaje / 100) : 0;
-  var saldoUsado = datos.usarSaldo ? Math.min(clubCuenta_(whatsapp).saldo, precio - descuento) : 0;
+  // Entre el premio y el saldo, nunca más de la mitad del precio. El saldo que sobra le queda a la clienta.
+  var descuento = porcentaje ? Math.min(Math.round(conDescuento * porcentaje / 100), clubTope_(conDescuento)) : 0;
+  var saldoUsado = datos.usarSaldo ? Math.min(clubCuenta_(whatsapp).saldo, clubTope_(precio) - descuento) : 0;
   var cobrado = precio - descuento - saldoUsado;
   // Lo que se anota tiene que ser lo mismo que Dorys vio en la pantalla y cobró.
   if (Number(datos.total) !== cobrado) return clubError_('cambio', 'Cambiaron los datos de la clienta. Volvé y buscala de nuevo.');
@@ -593,7 +612,7 @@ function clubDorysPremio_(cupon) {
   return {
     codigo: cupon['Código'], nombre: cupon['Premio'], origen: cupon['Origen'],
     vence: clubFecha_(cupon['Vence']), usadoEl: clubFecha_(cupon['Usado el']),
-    ruleta: clubEsDeRuleta_(cupon), soloEn: clubSoloEn_(cupon['Premio']), noVale: clubNoVale_(cupon),
+    ruleta: clubEsDeRuleta_(cupon), unSolo: cupon['Premio'].indexOf(CLUB_ELECCION) > 0, grandes: clubGrandes_(cupon['Premio']), noVale: clubNoVale_(cupon),
     estado: clubVigente_(cupon) ? 'vale' : cupon['Estado'] === 'Disponible' ? 'vencido' : cupon['Estado'] === 'Anulado' ? 'anulado' : 'usado'
   };
 }
@@ -644,13 +663,7 @@ function clubPanel_(guardado) {
       }) };
     }),
     cashback: clubCashback_(), dobles: clubDobles_(),
-    cartas: clubCartas_(1, CLUB_CARTAS.length).map(function (c) {
-      var pct = clubPorcentaje_(c.premio);
-      c.tipo = pct ? 'descuento' : 'regalo';
-      c.porcentaje = pct;
-      c.servicio = pct ? clubSoloEn_(c.premio) : c.premio.replace(/\s+gratis$/i, '');
-      return c;
-    }),
+    cartas: clubCartas_(1, CLUB_CARTAS.length),
     topes: { cashback: CLUB_CASHBACK_MAXIMO, descuento: CLUB_DESCUENTO_MAXIMO, dias: CLUB_PROMO_DIAS }
   };
 }
@@ -742,21 +755,13 @@ function clubPanelRuleta_(datos) {
   return clubPanel_('ruleta');
 }
 
-/** Un regalo nuevo entra en la lista con 0: no sale en ninguna ruleta hasta que Dorys le dé un porcentaje. */
+/** Un premio nuevo es siempre un descuento, y entra con 0: no sale en ninguna ruleta hasta que Dorys le dé un porcentaje. */
 function clubPanelRegalo_(datos) {
   if (!clubPanelInstalado_()) return clubFaltaInstalar_();
-  var nombre;
-  if (datos.tipo === 'descuento') {
-    var pct = Number(datos.porcentaje);
-    if (!(pct % 1 === 0 && pct >= 1 && pct <= CLUB_DESCUENTO_MAXIMO)) return clubError_('porcentaje', 'El descuento puede ser de 1% a ' + CLUB_DESCUENTO_MAXIMO + '%.');
-    nombre = pct + '% de descuento';
-  } else {
-    // El "%" es lo que distingue un descuento de un regalo a la hora de cobrar.
-    if (/%/.test(String(datos.nombre || ''))) return clubError_('nombre', 'Si es un descuento, elegí "Un descuento". Si es un regalo, escribilo sin el signo %.');
-    nombre = clubLimpiar_(datos.nombre, 30);
-    if (nombre.length < 3) return clubError_('nombre', 'Escribí qué se regala. Por ejemplo: Esmaltado gratis.');
-  }
-  var igual = clubFilas_('premios').filter(function (f) { return f['Premio'].toLowerCase() === nombre.toLowerCase(); })[0];
+  if (datos.tipo === 'regalo') return clubError_('nombre', 'Los premios ahora son descuentos, de hasta ' + CLUB_DESCUENTO_MAXIMO + '%. Elegí "Un descuento".');
+  if (!clubEnteroEntre_(datos.porcentaje, 1, CLUB_DESCUENTO_MAXIMO)) return clubError_('porcentaje', 'El descuento puede ser de 1% a ' + CLUB_DESCUENTO_MAXIMO + '%.');
+  var nombre = datos.porcentaje + '% de descuento';
+  var igual = clubPremiosDeLista_().filter(function (f) { return f['Premio'].toLowerCase() === nombre.toLowerCase(); })[0];
   if (igual && clubSi_(igual['Activo'])) return clubError_('repetido', '"' + igual['Premio'] + '" ya está en la lista.');
   if (igual) {
     Object.keys(CLUB_RULETAS).forEach(function (clave) { clubEscribir_('premios', igual, CLUB_RULETAS[clave].columna, '0'); });
@@ -796,18 +801,13 @@ function clubEnteroEntre_(n, min, max) { return typeof n === 'number' && n % 1 =
 function clubPanelCarta_(datos) {
   if (!clubPanelInstalado_()) return clubFaltaInstalar_();
   if (!clubEnteroEntre_(datos.numero, 1, CLUB_CARTAS.length)) return clubError_('numero', 'Volvé y elegí la tarjeta de nuevo.');
-  var topes = 'El descuento puede ser de 5% a ' + CLUB_DESCUENTO_MAXIMO + '%.';
-  if (!clubEnteroEntre_(datos.mitad, 5, CLUB_DESCUENTO_MAXIMO)) return clubError_('mitad', topes);
-  var descuento = datos.tipo === 'descuento';
-  if (descuento && !clubEnteroEntre_(datos.porcentaje, 5, CLUB_DESCUENTO_MAXIMO)) return clubError_('porcentaje', topes);
-  // El "%" es lo que distingue un descuento de un regalo a la hora de cobrar.
-  if (/%/.test(String(datos.servicio || ''))) return clubError_('servicio', 'Escribí solo el servicio, sin el signo %.');
-  var servicio = clubLimpiar_(datos.servicio, 60).replace(/\s+gratis$/i, '');
-  if (servicio.length < 3) return clubError_('servicio', 'Escribí qué servicio es. Por ejemplo: Spa de pies.');
-  var premio = descuento ? datos.porcentaje + '% en ' + servicio.charAt(0).toLowerCase() + servicio.slice(1) : servicio.charAt(0).toUpperCase() + servicio.slice(1) + ' gratis';
-  var que = 'Premio de la tarjeta de sellos. Se cambia desde el panel de Dorys.';
-  clubGuardarConfig_('Tarjeta ' + datos.numero + ': sello ' + CLUB_SELLO_MITAD, String(datos.mitad), que);
-  clubGuardarConfig_('Tarjeta ' + datos.numero + ': sello ' + CLUB_SELLOS, premio, que);
+  var validos = ['mitad', 'porcentaje', 'grandes'].every(function (c) { return clubEnteroEntre_(datos[c], 5, CLUB_DESCUENTO_MAXIMO); });
+  if (!validos) return clubError_('porcentaje', 'Cada descuento puede ser de 5% a ' + CLUB_DESCUENTO_MAXIMO + '%.');
+  if (datos.grandes > datos.porcentaje) return clubError_('grandes', 'El de micropigmentación y Powder Brows no puede ser mayor que el de los demás servicios.');
+  var dato = 'Tarjeta ' + datos.numero + ': sello ', que = 'Premio de la tarjeta de sellos, en %. Se cambia desde el panel de Dorys.';
+  clubGuardarConfig_(dato + CLUB_SELLO_MITAD, String(datos.mitad), que);
+  clubGuardarConfig_(dato + CLUB_SELLOS, String(datos.porcentaje), que);
+  clubGuardarConfig_(dato + CLUB_SELLOS + CLUB_DATO_GRANDES, String(datos.grandes), que);
   SpreadsheetApp.flush();
   return clubPanel_('carta');
 }
@@ -862,7 +862,7 @@ function clubProbarCorreo() {
   var config = clubConfig_();
   var para = config['Correo de prueba'] || Session.getEffectiveUser().getEmail();
   var ana = { 'Nombre': 'Ana Prueba', 'Email': para };
-  var premio = { 'Premio': '5% de descuento', 'Vence': clubFinMesSiguiente_(clubHoy_()) };
+  var premio = { 'Origen': 'Bienvenida', 'Premio': '5% de descuento', 'Vence': clubFinMesSiguiente_(clubHoy_()) };
   [clubCorreoBienvenida_(ana, config, 'prueba', premio), clubCorreoCumple_(ana, config, 'prueba')].forEach(function (correo) {
     correo.subject = '[Prueba] ' + correo.subject;
     MailApp.sendEmail(correo);
@@ -909,6 +909,7 @@ function clubCorreoDiario() {
   clubOlvidar_();
   var config = clubConfig_();
   if (!clubAbierto_(config)) return;
+  clubConCandado_(clubCambiarPremioAnterior_);
   var hoy = clubHoy_();
   var desde = Utilities.formatDate(
     new Date(clubReloj_().getTime() - CLUB_BIENVENIDA_DIAS * 24 * 60 * 60 * 1000), CLUB_ZONA, 'yyyy-MM-dd');
@@ -986,10 +987,10 @@ function clubCorreoBienvenida_(cliente, config, codigoBaja, premio, giro) {
   var hasta = clubFechaLarga_(clubFecha_(premio ? premio['Vence'] : giro.vence));
   var claro = 'color:#c9c9c9;line-height:1.6;font-size:15px;margin:0 0 16px;';
   var titulo = premio ? premio['Premio'] : 'Un giro en la ruleta';
-  var plazo = premio ? 'Podés usarlo hasta el ' + hasta : 'Tenés tiempo de girar y usar el premio hasta el ' + hasta;
+  var plazo = premio ? 'Podés usarlo hasta el ' + hasta + (clubNoVale_(premio) ? '. No vale en ' + clubNoVale_(premio) : '') : 'Tenés tiempo de girar y usar el premio hasta el ' + hasta;
   var pasos = premio
-    ? 'Para usarlo, agendá tu cita. Ese día mostrale a Dorys el QR de tu tarjeta antes de pagar.'
-    : 'Siempre ganás. Después agendás tu cita y ese día usás el premio.';
+    ? 'Para usarlo, agendá tu cita. Ese día mostrale a Dorys el QR de tu tarjeta antes de pagar. Vale en los servicios que te hace Dorys, uñas incluidas.'
+    : 'Siempre ganás. Después agendás tu cita y ese día usás el premio, en los servicios que te hace Dorys, uñas incluidas.';
   var boton = premio ? { texto: 'Agendar mi cita', link: CLUB_PAGINA_AGENDA } : { texto: 'Girar la ruleta', link: link };
 
   return {
@@ -1153,7 +1154,18 @@ function clubPremios_(columna) {
   }).filter(function (p) { return p.peso > 0; });
 }
 function clubPremiosActivos_() {
-  return clubFilas_('premios').filter(function (f) { return f['Premio'] && clubSi_(f['Activo']); });
+  return clubPremiosDeLista_().filter(function (f) {
+    var pct = clubPorcentaje_(f['Premio']);
+    return clubSi_(f['Activo']) && pct > 0 && pct <= CLUB_DESCUENTO_MAXIMO;
+  });
+}
+
+/** Las filas de Club Premios. Si la hoja todavía tiene el servicio gratis, se lee como el premio que lo reemplaza. */
+function clubPremiosDeLista_() {
+  return clubFilas_('premios').map(function (f) {
+    if (f['Premio'] === CLUB_PREMIO_ANTERIOR) f['Premio'] = '30' + CLUB_ELECCION;
+    return f;
+  });
 }
 /** Si falta la columna, usa la general. */
 function clubPeso_(fila, columna) {
@@ -1181,11 +1193,14 @@ function clubCashback_() { return clubPorcentajeConfig_('Cashback: %', CLUB_CASH
 function clubCarta_(numero) {
   var fin = CLUB_CARTAS.length;
   var cual = numero <= fin ? numero : fin - CLUB_CARTAS_REPITEN + 1 + (numero - fin - 1) % CLUB_CARTAS_REPITEN;
-  var inicial = CLUB_CARTAS[cual - 1], config = clubConfig_();
+  var inicial = CLUB_CARTAS[cual - 1], dato = 'Tarjeta ' + cual + ': sello ';
+  var elegido = clubPorcentajeConfig_(dato + CLUB_SELLOS, CLUB_DESCUENTO_MAXIMO, inicial.premio) || inicial.premio;
+  var grandes = Math.min(elegido, clubPorcentajeConfig_(dato + CLUB_SELLOS + CLUB_DATO_GRANDES, CLUB_DESCUENTO_MAXIMO, inicial.grandes) || inicial.grandes);
   return {
     numero: numero,
-    mitad: clubPorcentajeConfig_('Tarjeta ' + cual + ': sello ' + CLUB_SELLO_MITAD, CLUB_DESCUENTO_MAXIMO, inicial.mitad) || inicial.mitad,
-    premio: config['Tarjeta ' + cual + ': sello ' + CLUB_SELLOS] || inicial.premio,
+    mitad: clubPorcentajeConfig_(dato + CLUB_SELLO_MITAD, CLUB_DESCUENTO_MAXIMO, inicial.mitad) || inicial.mitad,
+    premio: elegido + CLUB_ELECCION + (grandes < elegido ? ' (' + grandes + '% en micropigmentación o Powder Brows)' : ''),
+    porcentaje: elegido, grandes: grandes,
     nivel: numero % CLUB_TARJETAS_POR_NIVEL ? '' : CLUB_NIVELES[numero / CLUB_TARJETAS_POR_NIVEL - 1] || ''
   };
 }
@@ -1291,13 +1306,20 @@ function clubEsDeRuleta_(cupon) {
   return !!cupon && [CLUB_ORIGEN_MITAD, CLUB_ORIGEN_TARJETA, CLUB_ORIGEN_MAYOR].every(function (o) { return cupon['Origen'].indexOf(o) !== 0; });
 }
 
-/** De "25% en tal servicio", el servicio. Si vale para cualquiera, vacío. */
-function clubSoloEn_(premio) {
-  var m = String(premio).match(/%\s+en\s+(.+)$/);
-  return m ? m[1] : '';
+/** De "25% en el servicio que elijas (10% en micropigmentación…)", el 10. Si no tiene uno aparte, 0. */
+function clubGrandes_(premio) {
+  var m = String(premio).match(/ en el servicio que elijas \((\d+)%/);
+  return m ? Number(m[1]) : 0;
 }
 /** En qué no vale el descuento del sello 4. */
-function clubNoVale_(cupon) { return cupon['Origen'].indexOf(CLUB_ORIGEN_MITAD) === 0 ? CLUB_SIN_DESCUENTO : ''; }
+/** El del sello 8 vale en todo, con su propio % en los grandes: de ahí que no entre acá. */
+function clubNoVale_(cupon) {
+  var deRuleta = cupon['Premio'].indexOf(CLUB_ELECCION) > 0 && clubEsDeRuleta_(cupon);
+  return deRuleta || cupon['Origen'].indexOf(CLUB_ORIGEN_MITAD) === 0 ? CLUB_SIN_DESCUENTO : '';
+}
+
+function clubTope_(precio) { return Math.floor(precio * CLUB_DESCUENTO_MAXIMO / 100); }
+
 
 function clubPorcentaje_(premio) {
   var m = String(premio).match(/(\d+)\s*%/);

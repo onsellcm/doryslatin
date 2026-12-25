@@ -125,11 +125,15 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       </div>
       <form id="pd-cobro" novalidate>
         <div class="pd-elegido" id="pd-elegido"><b id="pd-elegido-nombre"></b><span id="pd-elegido-txt"></span><button type="button" id="pd-cambiar">Cambiar</button></div>
+        <div id="pd-cual-caja" hidden><label>¿En qué servicio lo usa?</label>
+        <div class="pd-dos" style="grid-template-columns:1fr;flex-direction:column"><button class="pd-btn2" type="button" id="pd-cual-comun"></button><button class="pd-btn2" type="button" id="pd-cual-grande"></button></div></div>
         <label for="pd-precio" id="pd-precio-txt"></label>
         <input id="pd-precio" type="text" inputmode="numeric" placeholder="$" autocomplete="off" enterkeyhint="done" maxlength="12">
+        <p class="pd-chico">Solo lo que cobrás vos, no lo que cobran las otras chicas.</p>
         <div id="pd-otros-caja" style="margin-top:20px" hidden><label for="pd-otros" id="pd-otros-txt"></label>
         <input id="pd-otros" type="text" inputmode="numeric" placeholder="$" autocomplete="off" enterkeyhint="done" maxlength="12"></div>
         <label class="pd-check" id="pd-usar-saldo-caja"><input type="checkbox" id="pd-usar-saldo"><span id="pd-usar-saldo-txt"></span></label>
+        <p class="pd-chico" id="pd-saldo-no" hidden>Con este premio ya llega a la mitad del precio, que es lo máximo por turno. Su saldo le queda para la próxima.</p>
         <div class="pd-total" id="pd-total" role="status" hidden><b>Cobrale</b><strong id="pd-total-monto"></strong><span id="pd-total-cuenta"></span></div>
         <p class="pd-error" id="pd-cobro-error" role="alert" hidden></p>
         <button class="pd-btn" type="button" id="pd-cobrar">Ya le cobré</button>
@@ -190,11 +194,9 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 
     <section id="pd-regalo" hidden>
       <h1>AGREGAR UN <span>PREMIO</span></h1>
-      <div class="pd-dos"><button class="pd-btn2" type="button" id="pd-es-descuento">Un descuento</button><button class="pd-btn2" type="button" id="pd-es-regalo">Algo gratis</button></div>
+      <p class="pd-ayuda">Los premios son descuentos, de hasta la mitad del precio.</p>
       <form id="pd-regalo-form" novalidate>
         <div id="pd-regalo-pct"><ul class="pd-reparto" id="pd-regalo-pasos"></ul></div>
-        <div class="pd-campo" id="pd-regalo-texto"><label for="pd-regalo-nombre">¿Qué se regala?</label>
-        <input class="pd-texto" id="pd-regalo-nombre" type="text" maxlength="30" placeholder="Esmaltado gratis" autocomplete="off" enterkeyhint="done"></div>
         <p class="pd-error" id="pd-regalo-error" role="alert" hidden></p>
         <button class="pd-btn" type="submit">Agregar</button>
       </form>
@@ -223,10 +225,8 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       <form id="pd-carta-form" novalidate>
         <ul class="pd-reparto" id="pd-carta-mitad"></ul>
         <h2>Al llegar al sello 8</h2>
-        <div class="pd-dos"><button class="pd-btn2" type="button" id="pd-carta-gratis">Algo gratis</button><button class="pd-btn2" type="button" id="pd-carta-descuento">Un descuento</button></div>
+        <p class="pd-ayuda">Un descuento en el servicio que ella elija.</p>
         <ul class="pd-reparto" id="pd-carta-pct" style="margin-bottom:22px"></ul>
-        <div class="pd-campo"><label for="pd-carta-servicio" id="pd-carta-servicio-txt"></label>
-        <input class="pd-texto" id="pd-carta-servicio" type="text" maxlength="60" placeholder="Spa de pies" autocomplete="off" enterkeyhint="done"></div>
         <p class="pd-error" id="pd-carta-error" role="alert" hidden></p>
         <button class="pd-btn" type="submit" id="pd-carta-guardar">Guardar</button>
       </form>
@@ -483,6 +483,8 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   function fecha(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
 
   function plata(n){ return '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.'); }
+  /* El premio sin la aclaración entre paréntesis: al cobrar, los dos porcentajes van en los botones. */
+  function corto(premio){ return premio.replace(/\s*\(.*\)$/, ''); }
   function porcentaje(premio){
     var m = premio && premio.nombre.match(/(\d+)\s*%/);
     return m ? Math.min(100, Number(m[1])) : 0;
@@ -502,8 +504,9 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     $('cartel-3').textContent = tres;
   }
 
-  /* premio elegido para este cobro: undefined = todavía no eligió, null = ninguno */
-  var elegido, idCobro = '';
+  /* premio elegido para este cobro: undefined = todavía no eligió, null = ninguno.
+     grande: si va en micropigmentación o Powder Brows; null = todavía no lo tocó. */
+  var elegido, grande = null, idCobro = '';
 
   function pintarFicha(r){
     ficha = r;
@@ -526,7 +529,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
       if (cobro.cashback) suma.push(plata(cobro.cashback) + ' de saldo');
       var gano = cobro.ganados.length ? ' 🎁 ' + (cobro.completo ? '¡Completó la tarjeta ' + cobro.completo + '!' + (niveles[cobro.completo / r.cuenta.porNivel - 1] ? ' Ahora es Clienta ' + niveles[cobro.completo / r.cuenta.porNivel - 1] + '.' : '') : '¡Llegó a la mitad de la tarjeta!') + ' Ganó para la próxima: ' + cobro.ganados.join(' y ') + '. Contáselo.' : '';
       /* Es lo que más hace volver: la próxima visita ya da premio. */
-      var va = r.cuenta.cartas[0], falta1 = r.cuenta.sellos === r.cuenta.selloMitad - 1 ? va.mitad + '% de descuento' : r.cuenta.sellos === r.cuenta.porTarjeta - 1 ? va.premio : '';
+      var va = r.cuenta.cartas[0], falta1 = r.cuenta.sellos === r.cuenta.selloMitad - 1 ? va.mitad + '% de descuento' : r.cuenta.sellos === r.cuenta.porTarjeta - 1 ? corto(va.premio) : '';
       if (falta1) gano += ' Decile: «En la próxima visita ya ganás: ' + falta1 + '».';
       cartel(r.recienCobrado ? 'pd-si' : 'pd-gris', r.recienCobrado ? '✓ Listo, quedó anotado' : 'Hoy ya le cobraste', plata(cobro.cobrado),
         (cobro.premio ? 'Usó: ' + cobro.premio + '. ' : '') + (suma.length ? 'Sumó ' + suma.join(' y ') + '.' : 'No sumó sello ni saldo.') + gano);
@@ -537,6 +540,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     else if (usadoHoy) cartel('pd-gris', 'Hoy ya usó un premio', usadoHoy.nombre, 'Es uno solo por turno.');
     else $('cartel').hidden = true;
 
+    grande = null;
     elegido = p && p.estado === 'vale' && !usadoHoy ? p : undefined;
     $('listo').hidden = !r.recienCobrado;
     $('volver').hidden = !!r.recienCobrado;
@@ -577,7 +581,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     $('usar-saldo').checked = ficha.cuenta.saldo > 0;
     $('premios').textContent = '';
     premios.forEach(function(o){
-      boton($('premios'), o.nombre, 'Hasta el ' + fecha(o.vence), false, function(){ elegir(o); });
+      boton($('premios'), corto(o.nombre), 'Hasta el ' + fecha(o.vence), false, function(){ elegir(o); });
     });
     boton($('premios'), 'No, ninguno', '', false, function(){ elegir(null); });
     if (!premios.length) elegido = null;
@@ -585,22 +589,26 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   }
   function elegir(premio){
     elegido = premio;
+    grande = null;
     pintarCobro();
     /* Queda a la vista lo que sigue, con el teclado listo. */
     $('cobro').scrollIntoView({block: 'start'});
-    $('precio').focus({preventScroll: true});
+    if (!premio || !premio.grandes) $('precio').focus({preventScroll: true});
   }
 
   function cuentaDelCobro(){
-    var precio = leerPrecio(), pct = porcentaje(elegido);
+    var precio = leerPrecio(), pct = porcentaje(elegido), falta = !!elegido && elegido.grandes > 0 && grande === null;
+    if (elegido && elegido.grandes && grande) pct = elegido.grandes;
     /* Con un servicio gratis, el precio es el de lo demás y puede quedar vacío. */
     if (elegido && !pct && !$('precio').value.trim()) precio = 0;
     var otros = $('otros-caja').hidden || !$('otros').value.trim() ? 0 : leerPrecio('otros');
-    var descuento = Math.round(precio * pct / 100), todo = precio + otros;
-    var saldo = $('usar-saldo').checked ? Math.min(ficha.cuenta.saldo, todo - descuento) : 0;
+    /* Entre el premio y el saldo, nunca más de la mitad del precio. */
+    var descuento = Math.min(Math.round(precio * pct / 100), Math.floor(precio / 2)), todo = precio + otros;
+    var alcanza = Math.min(ficha.cuenta.saldo, Math.floor(todo / 2) - descuento);
+    var saldo = $('usar-saldo').checked ? alcanza : 0;
     return {
-      precio: precio, otros: otros, todo: todo, descuento: descuento, saldo: saldo, total: todo - descuento - saldo,
-      vale: precio >= 0 && otros >= 0 && (precio > 0 || (!!elegido && !pct))
+      precio: precio, otros: otros, todo: todo, descuento: descuento, saldo: saldo, alcanza: alcanza, total: todo - descuento - saldo, falta: falta,
+      vale: !falta && precio >= 0 && otros >= 0 && (precio > 0 || (!!elegido && !pct))
     };
   }
 
@@ -612,26 +620,32 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     /* "Cambiar" también sirve para arrepentirse de no usar ninguno. */
     $('elegido').hidden = !elegido && (!ficha.premios.length || !!ficha.usadoHoy);
     $('elegido').style.background = elegido ? '' : '#2b2b2b';
-    $('elegido-nombre').textContent = elegido ? '✓ Vale: ' + elegido.nombre : 'Hoy no usa premio';
+    $('elegido-nombre').textContent = elegido ? '✓ Vale: ' + corto(elegido.nombre) : 'Hoy no usa premio';
     $('elegido-txt').textContent = !elegido ? ''
-      : /grande/i.test(elegido.nombre) ? 'Solo para un servicio grande, como la micropigmentación.'
-      : elegido.soloEn ? 'Vale solo en ' + elegido.soloEn + '.'
-      : elegido.noVale ? 'No vale en ' + elegido.noVale + '.'
+      : elegido.unSolo || elegido.noVale ? (elegido.unSolo ? 'Vale en un solo servicio, el que ella elija. ' : '') + (elegido.noVale ? 'No vale en ' + elegido.noVale + '.' : '')
       : pct ? 'El descuento se calcula solo.' : 'Ese servicio no se lo cobres.';
     $('precio-txt').textContent = elegido && !pct ? '¿Se hizo algo más? Escribí cuánto sale. Si no, dejalo vacío.'
-      : elegido && elegido.soloEn ? '¿Cuánto sale ese servicio, sin el descuento?'
+      : elegido && elegido.unSolo ? '¿Cuánto sale ese servicio, sin el descuento?'
       : pct ? '¿Cuánto sale el servicio, sin el descuento?' : '¿Cuánto sale el servicio?';
     /* Lo que no entra en el descuento se escribe aparte, para no descontarlo. */
-    $('otros-caja').hidden = !pct || !(elegido.soloEn || elegido.noVale);
-    if (pct) $('otros-txt').textContent = elegido.soloEn ? '¿Se hizo algo más? Escribí cuánto sale. Si no, dejalo vacío.'
+    $('otros-caja').hidden = !pct || !(elegido.unSolo || elegido.noVale);
+    if (pct) $('otros-txt').textContent = elegido.unSolo ? '¿Se hizo algo más? Escribí cuánto sale. Si no, dejalo vacío.'
       : '¿También se hizo micropigmentación o Powder Brows? Escribí cuánto sale. Si no, dejalo vacío.';
-    $('usar-saldo-caja').hidden = !hay;
-    $('usar-saldo-txt').textContent = 'Usar su saldo de ' + plata(hay);
+    $('cual-caja').hidden = !elegido || !elegido.grandes;
+    if (elegido && elegido.grandes) {
+      $('cual-comun').textContent = 'Cualquier otro servicio: ' + pct + '%';
+      $('cual-grande').textContent = 'Micropigmentación o Powder Brows: ' + elegido.grandes + '%';
+      $('cual-comun').setAttribute('aria-pressed', grande === false);
+      $('cual-grande').setAttribute('aria-pressed', grande === true);
+    }
     pintarTotal();
   }
 
   function pintarTotal(){
-    var c = cuentaDelCobro(), partes = [];
+    var c = cuentaDelCobro(), partes = [], hay = ficha.cuenta.saldo, nada = c.vale && c.alcanza <= 0;
+    $('usar-saldo-caja').hidden = !hay || nada;
+    $('saldo-no').hidden = !hay || !nada;
+    $('usar-saldo-txt').textContent = c.vale && c.alcanza < hay ? 'Usar ' + plata(c.alcanza) + ' de su saldo de ' + plata(hay) + '. El resto le queda.' : 'Usar su saldo de ' + plata(hay);
     $('total').hidden = !c.vale;
     if (!c.vale) return;
     if (c.descuento) partes.push('−' + plata(c.descuento) + ' del premio');
@@ -641,7 +655,10 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   }
   ['precio', 'otros'].forEach(function(id){ $(id).addEventListener('input', function(){ error('cobro-error', ''); pintarTotal(); }); });
   $('usar-saldo').addEventListener('change', pintarTotal);
-  $('cambiar').addEventListener('click', function(){ elegido = undefined; pintarCobro(); $('paso-premio').scrollIntoView({block: 'center'}); });
+  [['cual-comun', false], ['cual-grande', true]].forEach(function(b){
+    $(b[0]).addEventListener('click', function(){ grande = b[1]; error('cobro-error', ''); pintarCobro(); });
+  });
+  $('cambiar').addEventListener('click', function(){ elegido = undefined; grande = null; pintarCobro(); $('paso-premio').scrollIntoView({block: 'center'}); });
   /* La tecla "Listo" del teclado solo lo cierra: se anota nada más con el botón. */
   $('cobro').addEventListener('submit', function(e){ e.preventDefault(); $('precio').blur(); $('otros').blur(); });
 
@@ -662,10 +679,12 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   }
   $('cobrar').addEventListener('click', function(){
     var c = cuentaDelCobro();
+    if (c.falta) { $('cual-caja').scrollIntoView({block: 'center'}); return error('cobro-error', 'Elegí en qué servicio usa el premio.'); }
     if (!c.vale) { $('precio').focus(); return error('cobro-error', 'Escribí cuánto sale el servicio, solo con números.'); }
     mandar(this, 'cobrar', {
       id: idCobro, whatsapp: ficha.clienta.whatsapp, precio: c.precio, otros: c.otros, total: c.total,
-      codigo: elegido ? elegido.codigo : '', usarSaldo: c.saldo > 0
+      codigo: elegido ? elegido.codigo : '', usarSaldo: c.saldo > 0,
+      grande: !!grande
     }, 'cobro-error');
   });
   $('deshacer').addEventListener('click', function(){
@@ -690,7 +709,7 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
   var club = null, guardado = '';
   var promo = null;          // la que se está cambiando, o null si es nueva
   var cual = '', reparto = [], antes = '';   // ruleta abierta y sus porcentajes
-  var tipoRegalo = 'descuento', pctRegalo = 15;
+  var pctRegalo = 15;
   var carta = {}, dobles = [];   // tarjeta abierta y días elegidos
   var porc = {}, sinGuardar = false, avisado = false;
 
@@ -916,30 +935,18 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
 
   /* ---------- Un premio nuevo ---------- */
   $('regalo-nuevo').addEventListener('click', function(){
-    $('regalo-nombre').value = '';
     error('regalo-error', '');
-    elegirTipo('descuento');
+    pintarDescuento();
     paso('panel-regalo');
     ver('regalo');
   });
-  function elegirTipo(tipo){
-    tipoRegalo = tipo;
-    $('es-descuento').setAttribute('aria-pressed', tipo === 'descuento');
-    $('es-regalo').setAttribute('aria-pressed', tipo === 'regalo');
-    $('regalo-pct').hidden = tipo !== 'descuento';
-    $('regalo-texto').hidden = tipo !== 'regalo';
-    error('regalo-error', '');
-    pintarDescuento();
-  }
   function pintarDescuento(){
     $('regalo-pasos').textContent = '';
     pasos($('regalo-pasos'), '¿De cuánto es el descuento?', pctRegalo, pctRegalo + '%', 5, club.topes.descuento, 5, function(n){ pctRegalo = n; error('regalo-error', ''); pintarDescuento(); });
   }
-  $('es-descuento').addEventListener('click', function(){ elegirTipo('descuento'); });
-  $('es-regalo').addEventListener('click', function(){ elegirTipo('regalo'); $('regalo-nombre').focus(); });
   $('regalo-form').addEventListener('submit', function(e){
     e.preventDefault();
-    guardar(this.querySelector('.pd-btn'), 'regalo', {tipo: tipoRegalo, porcentaje: pctRegalo, nombre: $('regalo-nombre').value}, 'regalo-error', function(){
+    guardar(this.querySelector('.pd-btn'), 'regalo', {porcentaje: pctRegalo}, 'regalo-error', function(){
       actualizarLista();
       history.back();
     });
@@ -972,42 +979,40 @@ section[id^="section-"]:has(#pd-app),[id^="row-"]:has(#pd-app){padding:0!importa
     guardado = '';
     $('cartas-lista').textContent = '';
     club.cartas.forEach(function(c){
-      boton($('cartas-lista'), 'Tarjeta ' + c.numero, 'Sello 4: ' + c.mitad + '%. Sello 8: ' + c.premio, false, function(){ abrirCarta(c); });
+      boton($('cartas-lista'), 'Tarjeta ' + c.numero, 'Sello 4: ' + c.mitad + '%. Sello 8: ' + c.porcentaje + '%, y ' + c.grandes + '% en micropigmentación o Powder Brows.', false, function(){ abrirCarta(c); });
     });
     ver('cartas');
   }
   function abrirCarta(c){
-    carta = {numero: c.numero, mitad: c.mitad, tipo: c.tipo, porcentaje: c.porcentaje || 25};
+    carta = {numero: c.numero, mitad: c.mitad, porcentaje: c.porcentaje, grandes: c.grandes};
     empezar();
     error('carta-error', '');
     $('carta-titulo').textContent = 'TARJETA ' + c.numero;
-    $('carta-servicio').value = c.servicio;
     pintarCarta();
     paso('panel-carta');
     ver('carta');
   }
-  function tocarCarta(que, valor){ carta[que] = valor; cambio(); error('carta-error', ''); pintarCarta(); }
+  function tocarCarta(que, valor){
+    carta[que] = valor;
+    /* El de los grandes nunca queda por encima del otro. */
+    if (carta.grandes > carta.porcentaje) carta[que === 'grandes' ? 'porcentaje' : 'grandes'] = valor;
+    cambio();
+    error('carta-error', '');
+    pintarCarta();
+  }
   function pintarCarta(){
-    var descuento = carta.tipo === 'descuento';
     $('carta-mitad').textContent = $('carta-pct').textContent = '';
     pasos($('carta-mitad'), 'Descuento al llegar al sello 4', carta.mitad, carta.mitad + '%', 5, club.topes.descuento, 5, function(n){ tocarCarta('mitad', n); })
       .appendChild(crear('p', 'No vale en micropigmentación de labios ni Powder Brows.', 'pd-chico'));
-    if (descuento) pasos($('carta-pct'), '¿De cuánto es el descuento?', carta.porcentaje, carta.porcentaje + '%', 5, club.topes.descuento, 5, function(n){ tocarCarta('porcentaje', n); });
-    $('carta-pct').hidden = !descuento;
-    $('carta-gratis').setAttribute('aria-pressed', !descuento);
-    $('carta-descuento').setAttribute('aria-pressed', descuento);
-    $('carta-servicio-txt').textContent = descuento ? '¿En qué servicio?' : '¿Qué servicio le regalás?';
+    pasos($('carta-pct'), 'En cualquier otro servicio', carta.porcentaje, carta.porcentaje + '%', 5, club.topes.descuento, 5, function(n){ tocarCarta('porcentaje', n); });
+    pasos($('carta-pct'), 'Si elige micropigmentación de labios o Powder Brows', carta.grandes, carta.grandes + '%', 5, club.topes.descuento, 5, function(n){ tocarCarta('grandes', n); });
     $('carta-guardar').disabled = !sinGuardar;
   }
-  $('carta-gratis').addEventListener('click', function(){ tocarCarta('tipo', 'regalo'); });
-  $('carta-descuento').addEventListener('click', function(){ tocarCarta('tipo', 'descuento'); });
-  $('carta-servicio').addEventListener('input', function(){ cambio(); error('carta-error', ''); $('carta-guardar').disabled = false; });
   $('carta-form').addEventListener('submit', function(e){
     e.preventDefault();
-    $('carta-servicio').blur();
     if (!sinGuardar) return;
     guardar($('carta-guardar'), 'carta', {
-      numero: carta.numero, mitad: carta.mitad, tipo: carta.tipo, porcentaje: carta.porcentaje, servicio: $('carta-servicio').value
+      numero: carta.numero, mitad: carta.mitad, porcentaje: carta.porcentaje, grandes: carta.grandes
     }, 'carta-error', alMenu);
   });
 

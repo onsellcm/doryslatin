@@ -371,7 +371,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         <article>
           <div class="cl-dibujo" aria-hidden="true"><svg viewBox="0 0 300 300"><path d="M150 150L150 4A146 146 0 0 1 288.9 104.9Z" fill="#e31463"/><path d="M150 150L288.9 104.9A146 146 0 0 1 235.8 268.1Z" fill="#2a2a2a"/><path d="M150 150L235.8 268.1A146 146 0 0 1 64.2 268.1Z" fill="#e31463"/><path d="M150 150L64.2 268.1A146 146 0 0 1 11.1 104.9Z" fill="#2a2a2a"/><path d="M150 150L11.1 104.9A146 146 0 0 1 150 4Z" fill="#8f0d3f"/><circle cx="150" cy="150" r="145" fill="none" stroke="#ff2d7a" stroke-width="6"/><circle cx="150" cy="150" r="26" fill="#0a0a0a" stroke="#ff2d7a" stroke-width="6"/><path d="M126 0h48l-24 46z" fill="#fff"/></svg></div>
           <h3 class="cl-h3">Ruleta de premios</h3>
-          <p>Girás <strong>al anotarte</strong>, en el mes de tu cumpleaños y en las promos del salón. Siempre ganás: un descuento o un servicio chico gratis.</p>
+          <p>Girás <strong>al anotarte</strong>, en el mes de tu cumpleaños y en las promos del salón. Siempre ganás un descuento.</p>
         </article>
         <article>
           <div class="cl-dibujo" aria-hidden="true"><ul class="cl-sellos"><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-on">✦</li><li class="cl-regalo"><span><span data-pct="mitad">10</span>%</span></li><li>5</li><li>6</li><li>7</li><li class="cl-regalo">🎁</li></ul></div>
@@ -382,7 +382,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         <article>
           <div class="cl-dibujo" aria-hidden="true"><div class="cl-cuenta">Pagás $1.000<br><span>te vuelven $<b data-pct="vuelto" style="font:inherit">50</b></span></div></div>
           <h3 class="cl-h3">Cashback del <span data-pct="cashback">5</span>%</h3>
-          <p>Cashback quiere decir que te devolvemos una parte de lo que pagás. Te queda como <strong>saldo</strong> y lo usás en tu próximo servicio.</p>
+          <p>Cashback quiere decir que te devolvemos una parte de lo que pagás. Te queda como <strong>saldo</strong> y lo usás en tu próximo servicio, para pagar hasta la mitad.</p>
         </article>
       </div>
       <div class="cl-camino" id="cl-camino" hidden>
@@ -390,7 +390,8 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
         <ol id="cl-camino-lista"></ol>
         <p id="cl-camino-txt"></p>
       </div>
-      <p class="cl-letra"><strong>Hasta cuándo valen:</strong> el premio de bienvenida, 30 días. El saldo y los demás premios, hasta el último día del mes siguiente a tu última visita paga; si volvés antes, se renuevan. Los sellos no vencen. Se usa un premio por turno. El descuento del sello 4 no vale en micropigmentación de labios ni Powder Brows. Aunque uses un premio, igual sumás sello y saldo por lo que pagás.</p>
+      <p class="cl-letra"><strong>Dónde vale:</strong> en los servicios que te hace Dorys, uñas incluidas. Las otras chicas del salón tienen sus propias promos.</p>
+      <p class="cl-letra"><strong>Hasta cuándo valen:</strong> el premio de bienvenida, 30 días. El saldo y los demás premios, hasta el último día del mes siguiente a tu última visita paga; si volvés antes, se renuevan. Los sellos no vencen. Se usa un premio por turno. El del sello 8 es para un solo servicio, el que elijas. El del sello 4 no vale en micropigmentación de labios ni Powder Brows. Entre el premio y el saldo podés pagar hasta la mitad de cada turno; el saldo que sobra te queda. Aunque uses un premio, igual sumás sello y saldo por lo que pagás.</p>
     </section>
 
     <section class="cl-pasos-sec" id="cl-pasos" hidden>
@@ -479,7 +480,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
           <h2 class="cl-h2">MOVIMIENTOS</h2>
           <ul class="cl-mov" id="cl-mov"></ul>
         </div>
-        <p class="cl-letra"><strong>Para tener en cuenta:</strong> el sello y el saldo se suman cuando pagás. Se usa un premio por turno. El descuento del sello 4 no vale en micropigmentación de labios ni Powder Brows. Aunque uses un premio, igual sumás sello y saldo por lo que pagás. El saldo sí se puede usar junto con un premio.</p>
+        <p class="cl-letra"><strong>Para tener en cuenta:</strong> el club vale en los servicios que te hace Dorys, uñas incluidas. El sello y el saldo se suman cuando pagás. Se usa un premio por turno. El del sello 8 es para un solo servicio, el que elijas. El del sello 4 no vale en micropigmentación de labios ni Powder Brows. El saldo se puede usar junto con un premio: entre los dos, hasta la mitad de lo que sale el turno, y lo que sobra te queda. Aunque uses un premio, igual sumás sello y saldo por lo que pagás.</p>
       </div>
     </section>
   </main>
@@ -630,18 +631,11 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     return svg;
   }
 
-  /* Los sellos de una tarjeta. Es un dibujo: lo mismo se dice al lado en palabras. */
-  function ponerSellos(ul, c, hasta){
-    ul.textContent = '';
-    for (var i = 1; i <= c.porTarjeta; i++) {
-      var regalo = i === c.porTarjeta ? '🎁' : c.mitad && i === c.selloMitad ? c.mitad + '%' : '';
-      ul.appendChild(crear('li', i <= hasta ? '✦' : regalo || String(i), i <= hasta ? 'cl-on' : regalo ? 'cl-regalo' : ''));
-    }
-    ul.setAttribute('aria-hidden', 'true');
-  }
-
   function lista(textos){ return textos.length < 2 ? textos.join('') : textos.slice(0, -1).join(', ') + ' y ' + textos[textos.length - 1]; }
   function avisoDobles(dobles){ return dobles.length ? 'Los ' + lista(dobles.map(function(d){ return /s$/.test(d) ? d : d + 's'; })) + ' tu visita vale doble: sumás 2 sellos.' : ''; }
+
+  /* El premio sin la aclaración entre paréntesis, para los títulos. */
+  function corto(premio){ return premio.replace(/\s*\(.*\)$/, ''); }
 
   /* Lo que se gana en una tarjeta, en renglones: "Sello 4 · 10% de descuento". */
   function ponerMetas(ul, c, carta, sellos){
@@ -705,7 +699,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
   function pintarCuenta(){
     /* Se muestra siempre el premio más cercano: primero el de mitad de tarjeta. */
     var c = tarjeta.cuenta, carta = c.cartas[0], antes = c.sellos < c.selloMitad,
-      faltan = (antes ? c.selloMitad : c.porTarjeta) - c.sellos, premio = antes ? carta.mitad + '% de descuento' : carta.premio;
+      faltan = (antes ? c.selloMitad : c.porTarjeta) - c.sellos, premio = antes ? carta.mitad + '% de descuento' : corto(carta.premio);
     $('sellos-titulo').textContent = 'Tarjeta ' + c.tarjeta + ': ' + c.sellos + ' de ' + c.porTarjeta;
     $('sellos-txt').textContent = !c.sellos && c.tarjeta === 1
       ? 'Cada visita que pagás suma un sello. Tu primer premio está a solo ' + faltan + ' visitas: ' + premio + '.'
@@ -721,7 +715,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
 
     $('saldo').textContent = plata(c.saldo);
     $('saldo-txt').textContent = c.saldo
-      ? 'Es para tu próximo servicio y vale hasta el ' + fechaCorta(c.vence) + '. Si venís antes, se renueva.'
+      ? 'Sirve para pagar hasta la mitad de tu próximo servicio y vale hasta el ' + fechaCorta(c.vence) + '. Si venís antes, se renueva.'
       : 'Te devolvemos el ' + c.cashback + '% de cada servicio que pagás, para usar en el próximo. Por ejemplo, si pagás $1.000, te quedan ' + plata(10 * c.cashback) + '.';
 
     $('qr-caja').hidden = !tarjeta.qr;
@@ -756,8 +750,9 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     ul.textContent = '';
     tarjeta.cupones.forEach(function(r){
       var li = crear('li');
-      li.append(crear('b', r.premio),
-        crear('span', (r.bienvenida ? 'Para tu primer turno. ' : r.ruleta === false ? 'Por tus sellos. ' : '') + 'Vale hasta el ' + fechaCorta(r.vence) + '. ' + (r.noVale ? 'No vale en ' + r.noVale + '. ' : '') + 'Código ' + r.codigo));
+      var aparte = r.premio.match(/\((\d+%) en (.*)\)$/);
+      li.append(crear('b', corto(r.premio)),
+        crear('span', (r.bienvenida ? 'Para tu primer turno. ' : r.ruleta === false ? 'Por tus sellos. ' : '') + 'Hasta el ' + fechaCorta(r.vence) + '. ' + 'Vale en los servicios que te hace Dorys, uñas incluidas. ' + (aparte ? 'En ' + aparte[2] + ', es ' + aparte[1] + '. ' : '') + (r.noVale ? 'No vale en ' + r.noVale + '. ' : '') + 'Código ' + r.codigo));
       ul.appendChild(li);
     });
     $('cupones-txt').textContent = tarjeta.cupones.length
@@ -772,7 +767,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     var n = tarjeta.cupones.length, c = tarjeta.cupones[0], saldo = tarjeta.cuenta.saldo;
     $('agendar').hidden = !$('panel-ruleta').hidden && (!n || !$('usar').hidden);
     $('agendar-tit').textContent = n > 1 ? 'TENÉS ' + n + ' PREMIOS PARA USAR'
-      : n ? 'TENÉS UN PREMIO: ' + c.premio.toUpperCase()
+      : n ? 'TENÉS UN PREMIO: ' + corto(c.premio).toUpperCase()
       : saldo ? 'TENÉS ' + plata(saldo) + ' A FAVOR' : 'AGENDÁ TU PRÓXIMA CITA';
     $('agendar-txt').textContent = n > 1 ? 'Para usarlos, agendá tu cita. Se usa uno por turno, y abajo ves hasta cuándo vale cada uno.'
       : n ? 'Para usarlo, agendá tu cita. Tenés tiempo hasta el ' + fechaCorta(c.vence) + '.'
