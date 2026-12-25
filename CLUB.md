@@ -42,7 +42,7 @@
 
 1. Arriba, en el selector de funciones, elegí `clubInstalar` y tocá **Ejecutar**.
 2. Si Google pide permiso, aceptalo con la cuenta dueña de la hoja.
-3. En la hoja aparecen siete pestañas nuevas al final: Club Config, Club Premios, Club Promos, Club Clientes, Club Cupones, Club Visitas y Club Cobros.
+3. En la hoja aparecen ocho pestañas nuevas al final: Club Config, Club Premios, Club Promos, Club Clientes, Club Cupones, Club Visitas, Club Cobros y Club Señas.
 
 ### 4. Revisar los premios
 
@@ -129,8 +129,9 @@ El link lleva una clave: no lo publiques en redes. Si se filtra, borrá el valor
 
 - **Cada vez que cobra**, Dorys abre su ícono y toca **Escanear el QR**. La clienta muestra el QR de su tarjeta, que es siempre el mismo.
   1. Si tiene premios, elige cuál usa o toca **No, ninguno**.
-  2. Escribe cuánto sale el servicio, sin descuentos. La pantalla resta el premio y el saldo, y muestra **Cobrale $…**. Si la clienta prefiere guardar su saldo, destilda **Usar su saldo**.
-  3. Cobra y toca **Ya le cobré**. El sello y el cashback se suman solos.
+  2. Mira la seña. Si la clienta reservó por la web, aparece sola. Si no, la pantalla pregunta **¿Te dejó seña?**: toca **Sí, dejó** y escribe cuánto, o **No dejó**.
+  3. Escribe cuánto sale el servicio, sin descuentos. La pantalla resta el premio, el saldo y la seña, y muestra **Cobrale $…**. Si la clienta prefiere guardar su saldo, destilda **Usar su saldo**.
+  4. Cobra y toca **Ya le cobré**. El sello y el cashback se suman solos.
 - **Si se equivoca**, toca **Me equivoqué, deshacer** ese mismo día: vuelve todo a como estaba.
 - **Si no tiene el QR**, toca **No tiene el QR: buscarla** y escribe su WhatsApp. Si la clienta marcó su visita ese día, alcanza con tocar su nombre en la lista.
 - Los QR y códigos de premios que ya se entregaron siguen sirviendo.
@@ -154,6 +155,12 @@ Todo queda en las pestañas Club Promos, Club Premios y Club Config. La cantidad
 ## Reglas
 
 - **Cashback:** 5% de lo cobrado (se cambia en el panel), ya descontados el premio y el saldo usado, redondeado a pesos enteros. También suma cuando se usa un premio, sea de la ruleta o de la tarjeta de sellos: el porcentaje es sobre lo que se paga. Si no paga nada, no suma.
+- **Seña:** es parte de lo que paga la clienta. No cambia el sello ni el cashback, que se calculan sobre el total con la seña incluida; solo baja lo que falta cobrar ese día.
+  - Se busca en la pestaña `reservas`, por WhatsApp, y vale si el `Estado` empieza con `Comprobante recibido`, `Pagado` o `Confirmado`, o si tiene `Fecha de pago confirmado`. El club solo lee esa pestaña.
+  - El monto se anota en **Club Señas** cuando la clienta manda el comprobante. Si falta (comprobantes viejos o un servicio sin precio cargado), Dorys lo escribe.
+  - Con turno hoy y sin comprobante, queda puesto "No dejó seña". Dorys lo puede cambiar.
+  - Si la seña es de un turno de otro día (hasta 60 días atrás), la pantalla avisa pero no la resta sola.
+  - Cada seña se descuenta una sola vez. Al deshacer el cobro, vuelve a estar disponible.
 - **Sellos:** 1 por visita pagada, o 2 en los días de sello doble. Un segundo cobro del mismo día no suma. Si no paga nada, no suma sello. Los sellos no vencen.
 - **Dónde vale:** en lo que hace y cobra Dorys, uñas incluidas. Lo que hacen y cobran las otras chicas queda afuera: no suma sello ni saldo, y ahí no se usan premios, porque esa plata no entra a Dorys. Sus clientas se pueden anotar igual y usar su premio con Dorys.
 - **Tope por turno:** entre el premio y el saldo, Dorys nunca descuenta más de la mitad del precio. La pantalla lo calcula sola, y el saldo que sobra le queda a la clienta. Por eso no hay nada gratis.

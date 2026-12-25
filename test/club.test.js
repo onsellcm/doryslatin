@@ -1124,3 +1124,93 @@ test('actualizar: la promo de Club Config pasa a Club Promos una sola vez', () =
   assert.deepEqual(e.post({ action: 'club_tarjeta', token }).giros.map(g => g.titulo), ['Vieja']);
   assert.match(config.filas.find(f => f[0] === 'Promo: nombre')[2], /Ya no se usa/);
 });
+
+/* ---------- Seña de las reservas de la web ---------- */
+const reservar = (e, id, fecha, estado = 'Pendiente de pago', whatsapp = 99123456) =>
+  // La hoja guarda el celular como número y la fecha como fecha: por eso no van como texto.
+  e.hoja('reservas').filas.push(['', 'Ana Prueba', whatsapp, '', 'Limpieza facial profunda', new (require('node:vm').runInContext('Date', e.ctx))(fecha + 'T20:00:00Z'), '16:00', '', estado, '', '', id]);
+const comprobante = (e, id, monto = 390) => e.crudo({ action: 'comprobante', idReserva: id, nombre: 'Ana Prueba', whatsapp: '099 123 456', servicio: 'Limpieza facial profunda', monto });
+function conSena() {
+  const e = crearEntorno({ ahora: '2027-04-10T15:00:00Z' }).abrir();
+  e.post(ANA);
+  const dorys = (accion, datos) => e.post({ action: 'club_dorys_' + accion, clave: e.config('Clave de Dorys'), ...datos });
+  let n = 0;
+  return { e, dorys, ficha: () => dorys('buscar', { texto: '099123456' }),
+    cobrar: (precio, sena, reserva, otros = {}) => dorys('cobrar', { id: 'sena' + (++n), whatsapp: '59899123456', precio, total: precio, sena, reserva, ...otros }) };
+}
+
+test('seña: la detecta sola en el turno de hoy, no se usa dos veces y vuelve al deshacer', () => {
+  const { e, ficha, cobrar, dorys } = conSena();
+  assert.equal(ficha().sena, null); // agendó por WhatsApp
+  assert.equal(comprobante(e, 'r1abc'), 'POST de reservas');
+  comprobante(e, 'r1abc'); // lo mandó dos veces
+  assert.equal(e.filas('Club Señas').length, 1);
+  reservar(e, 'r1abc', '2027-04-10', 'Comprobante recibido - revisar');
+  const s = ficha().sena;
+  assert.deepEqual(s, { caso: 'pagada', monto: 390, reserva: 'r1abc', turnos: [{ servicio: 'Limpieza facial profunda', fecha: '2027-04-10', horario: '16:00' }] });
+  const r = cobrar(1300, 390, 'r1abc');
+  // La seña cuenta como plata pagada: el 5% es sobre los $1.300.
+  assert.deepEqual([r.cobroHoy.cobrado, r.cobroHoy.sena, r.cobroHoy.cashback, r.cobroHoy.sello, r.sena], [1300, 390, 65, 1, null]);
+  assert.equal(dorys('deshacer_cobro', { id: r.cobroHoy.id }).sena.monto, 390);
+});
+
+test('seña: reservó y no mandó el comprobante, no hay monto, o es de otro turno', () => {
+  const { e, ficha } = conSena();
+  reservar(e, 'r1', '2027-04-10');
+  assert.deepEqual([ficha().sena.caso, ficha().sena.monto, ficha().sena.reserva], ['sin', 0, '']);
+  e.filas('reservas')[0][8] = 'Comprobante recibido - revisar';
+  assert.deepEqual([ficha().sena.caso, ficha().sena.monto], ['pagada', 0]);
+  e.filas('reservas')[0][8] = 'Cancelada';
+  assert.equal(ficha().sena, null);
+  reservar(e, 'r2', '2027-04-05', 'Comprobante recibido - revisar', '+598 99 123 456');
+  comprobante(e, 'r2');
+  assert.deepEqual([ficha().sena.caso, ficha().sena.monto, ficha().sena.turnos[0].fecha], ['otra', 390, '2027-04-05']);
+  e.ahora = new Date('2027-07-10T15:00:00Z');
+  assert.equal(ficha().sena, null); // ya pasó mucho
+});
+
+test('seña: dos turnos hoy se suman y la de otra clienta no aparece', () => {
+  const { e, ficha } = conSena();
+  [['r1', 390], ['r2', 150]].forEach(([id, m]) => { comprobante(e, id, m); reservar(e, id, '2027-04-10', 'Comprobante recibido - revisar'); });
+  comprobante(e, 'r3', 900); reservar(e, 'r3', '2027-04-10', 'Comprobante recibido - revisar', 98111222);
+  assert.deepEqual([ficha().sena.monto, ficha().sena.reserva], [540, 'r1 r2']);
+});
+
+test('seña: a mano, con saldo y con topes', () => {
+  const { cobrar } = conSena();
+  assert.equal(cobrar(500, 600).codigo, 'sena');
+  assert.equal(cobrar(500, -1).codigo, 'sena');
+  assert.equal(cobrar(500, 1.5).codigo, 'sena');
+  assert.equal(cobrar(500, 150).cobroHoy.sena, 150); // suma $25 de saldo
+  // Con $490 de seña sobre $500 faltan $10: usa solo $10 del saldo.
+  const r = cobrar(500, 490, '', { usarSaldo: true, total: 490 });
+  assert.deepEqual([r.cobroHoy.saldoUsado, r.cobroHoy.cobrado, r.cuenta.saldo], [10, 490, 40]);
+  assert.equal(cobrar(500).cobroHoy.sena, 0); // la pantalla anterior no manda la seña y sigue andando
+});
+
+test('seña: si algo falla, ni el comprobante ni el cobro se frenan', () => {
+  const { e, ficha, cobrar } = conSena();
+  e.candado.ocupado = true;
+  assert.equal(comprobante(e, 'r1'), 'POST de reservas');
+  e.candado.ocupado = false;
+  for (const m of ['mucho', -5, 1e9, null]) assert.equal(comprobante(e, 'r1', m), 'POST de reservas');
+  assert.equal(e.crudo({ action: 'comprobante', idReserva: '=IMAGE("x")', monto: 100 }), 'POST de reservas');
+  assert.equal(e.filas('Club Señas').length, 0);
+  e.hojas.splice(e.hojas.findIndex(h => h.nombre === 'reservas'), 1);
+  assert.equal(ficha().sena, null);
+  assert.equal(cobrar(500, 100).ok, true);
+  assert.equal(comprobante(crearEntorno(), 'r1'), 'POST de reservas'); // sin instalar el club
+});
+
+test('seña: una hoja instalada antes se pone al día sola, sin perder cobros', () => {
+  const { e, cobrar } = conSena();
+  cobrar(500);
+  const cobros = e.hoja('Club Cobros');
+  cobros.filas.forEach(f => f.splice(15));
+  e.hojas.splice(e.hojas.findIndex(h => h.nombre === 'Club Señas'), 1);
+  comprobante(e, 'r1');
+  assert.equal(e.filas('Club Señas').length, 1);
+  assert.equal(cobrar(1000, 300).cobroHoy.sena, 300);
+  assert.deepEqual([...cobros.filas[0].slice(14)], ['Id', 'Seña', 'Reserva']);
+  assert.equal(cobros.filas[1][4], '500');
+});

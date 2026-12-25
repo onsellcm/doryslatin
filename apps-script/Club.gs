@@ -4,7 +4,8 @@
  * club, y correos automáticos.
  *
  * Este archivo va en el MISMO proyecto de Apps Script que las reservas, como un
- * archivo nuevo. No toca las pestañas "reservas" ni "Reseñas". Todo lo que
+ * archivo nuevo. Lee la pestaña "reservas" para saber quién dejó seña, pero no
+ * escribe en ella ni en "Reseñas". Todo lo que
  * define empieza con "club" para no chocar con lo que ya existe.
  *
  * En el código de las reservas se agrega una línea al principio de cada función:
@@ -26,7 +27,7 @@ var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 /* Sirve para comprobar desde afuera qué versión quedó publicada. */
-var CLUB_VERSION = '2026-12-25.6';
+var CLUB_VERSION = '2026-12-25.7';
 
 /* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
 var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo, si en Club Config no hay otro
@@ -60,6 +61,7 @@ var CLUB_PRECIO_MAXIMO = 500000;    // para frenar un cero de más
 var CLUB_CASHBACK_MAXIMO = 20;
 var CLUB_DESCUENTO_MAXIMO = 50;     // también es lo máximo que se descuenta en un turno, sumando premio y saldo
 var CLUB_PROMO_DIAS = 62;
+var CLUB_SENA_DIAS = 60;            // hasta cuándo se recuerda la seña de un turno que pasó y no se cobró
 
 /* Correos de bienvenida y de cumpleaños. Google deja mandar unos 100 por día y las reservas usan
    la misma cuenta: siempre se les guarda un resto, y lo que falte sale al otro día. */
@@ -77,7 +79,9 @@ var CLUB_HOJAS = {
   promos: { nombre: 'Club Promos', columnas: ['Promo', 'Desde', 'Hasta', 'Estado'] },
   visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] },
   // El saldo y los sellos no se guardan: se calculan siempre a partir de estas filas.
-  cobros: { nombre: 'Club Cobros', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp', 'Precio', 'Premio usado', 'Código del premio', 'Descuento', 'Saldo usado', 'Cobrado', 'Cashback', 'Sello', 'Premios ganados', 'Estado', 'Id'] }
+  cobros: { nombre: 'Club Cobros', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp', 'Precio', 'Premio usado', 'Código del premio', 'Descuento', 'Saldo usado', 'Cobrado', 'Cashback', 'Sello', 'Premios ganados', 'Estado', 'Id', 'Seña', 'Reserva'] },
+  // La pestaña de las reservas no guarda el monto de la seña: se anota acá cuando llega el comprobante.
+  senas: { nombre: 'Club Señas', columnas: ['Fecha', 'Nombre', 'Servicio', 'Monto', 'ID reserva'] }
 };
 
 var CLUB_CONFIG_INICIAL = [
@@ -118,13 +122,8 @@ function clubInstalar() {
   var libro = clubLibro_();
   Object.keys(CLUB_HOJAS).forEach(function (clave) {
     var def = CLUB_HOJAS[clave];
-    if (libro.getSheetByName(def.nombre)) return;
-    // Al final, para no cambiar el orden de las pestañas que ya existen.
-    var hoja = libro.insertSheet(def.nombre, libro.getSheets().length);
-    // Texto plano: así la hoja no convierte teléfonos ni fechas por su cuenta.
-    hoja.getRange(1, 1, hoja.getMaxRows(), def.columnas.length).setNumberFormat('@');
-    hoja.getRange(1, 1, 1, def.columnas.length).setValues([def.columnas]).setFontWeight('bold');
-    hoja.setFrozenRows(1);
+    var hoja = clubCrearHoja_(clave);
+    if (!hoja) return;
     if (clave === 'premios') {
       hoja.getRange(2, 1, CLUB_PREMIOS_INICIALES.length, def.columnas.length).setValues(CLUB_PREMIOS_INICIALES);
     }
@@ -134,6 +133,7 @@ function clubInstalar() {
   clubActualizarPremios_();
   clubSumarColumnas_('cupones');
   clubSumarColumnas_('clientes');
+  clubSumarColumnas_('cobros');
   var cupones = libro.getSheetByName(CLUB_HOJAS.cupones.nombre);
   cupones.getRange(2, clubColumnas_('cupones').indexOf('Estado') + 1, cupones.getMaxRows() - 1, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['Disponible', 'Usado', 'Anulado'], true).build());
@@ -155,6 +155,19 @@ function clubInstalar() {
   config = clubConfig_();
   // Va después del #: así el navegador no se la manda a systeme.io.
   clubGuardarConfig_('Link de Dorys', config['Página de Dorys'] + '#dorys-' + config['Clave de Dorys']);
+}
+
+/** Crea una pestaña del club. Si ya está, no la toca y devuelve null. */
+function clubCrearHoja_(clave) {
+  var libro = clubLibro_(), def = CLUB_HOJAS[clave];
+  if (libro.getSheetByName(def.nombre)) return null;
+  // Al final, para no cambiar el orden de las pestañas que ya existen.
+  var hoja = libro.insertSheet(def.nombre, libro.getSheets().length);
+  // Texto plano: así la hoja no convierte teléfonos ni fechas por su cuenta.
+  hoja.getRange(1, 1, hoja.getMaxRows(), def.columnas.length).setNumberFormat('@');
+  hoja.getRange(1, 1, 1, def.columnas.length).setValues([def.columnas]).setFontWeight('bold');
+  hoja.setFrozenRows(1);
+  return hoja;
 }
 
 /** Antes había una sola promo y se escribía en Club Config. Se pasa una vez, al crear la pestaña. */
@@ -248,6 +261,7 @@ function clubGet(e) {
 function clubPost(e) {
   var datos;
   try { datos = JSON.parse(e.postData.contents); } catch (err) { return null; }
+  if (datos && datos.action === 'comprobante') clubAnotarSena_(datos); // y sigue por las reservas, como siempre
   if (!datos || typeof datos.action !== 'string' || datos.action.indexOf('club_') !== 0) return null;
 
   return clubResponder_(function () {
@@ -425,6 +439,74 @@ function clubDorysHoy_() {
   }) };
 }
 
+/**
+ * Guarda de cuánto fue la seña de una reserva de la web. Pase lo que pase acá, el
+ * comprobante sigue su camino: sin este dato, Dorys escribe el monto y listo.
+ */
+function clubAnotarSena_(datos) {
+  try {
+    var monto = Number(datos.monto), id = String(datos.idReserva || '');
+    if (!clubEnteroEntre_(monto, 1, CLUB_PRECIO_MAXIMO) || !/^[\w-]{1,60}$/.test(id)) return;
+    clubOlvidar_();
+    if (!clubPanelInstalado_()) return;
+    clubConCandado_(function () {
+      if (clubCrearHoja_('senas')) SpreadsheetApp.flush();
+      if (clubFilas_('senas').some(function (s) { return s['ID reserva'] === id; })) return;
+      clubAgregar_('senas', { 'Fecha': clubHoy_(), 'Nombre': clubLimpiar_(datos.nombre, 60), 'Servicio': clubLimpiar_(datos.servicio, 60), 'Monto': monto, 'ID reserva': id });
+    });
+  } catch (err) { console.error('Club, seña: ' + (err && err.stack || err)); }
+}
+
+/**
+ * Qué se sabe de la seña de esta clienta por las reservas de la web:
+ *   pagada: tiene turno hoy y mandó el comprobante. Monto 0 = no se sabe de cuánto fue.
+ *   sin:    tiene turno hoy y no lo mandó.
+ *   otra:   mandó el de un turno de otro día que todavía no se descontó, por si lo cambió para hoy.
+ *   null:   no hay nada (agendó por WhatsApp, por ejemplo).
+ */
+function clubSena_(whatsapp) {
+  try {
+    var hoy = clubHoy_(), usadas = {}, montos = {};
+    clubCobrosDe_(whatsapp).forEach(function (c) { (c['Reserva'] || '').split(' ').forEach(function (id) { usadas[id] = true; }); });
+    clubFilas_('senas').forEach(function (s) { montos[s['ID reserva']] = clubNumero_(s['Monto']); });
+    var turnos = clubReservas_().filter(function (t) { return t.id && t.fecha && t.whatsapp === whatsapp && !usadas[t.id]; });
+    var pagados = turnos.filter(function (t) { return t.pago; });
+    var deHoy = pagados.filter(function (t) { return t.fecha === hoy; });
+    function lejos(t) { return Math.abs(Date.parse(t.fecha) - Date.parse(hoy)); }
+    var otra = pagados.filter(function (t) { return t.fecha >= clubSumarDias_(hoy, -CLUB_SENA_DIAS); }).sort(function (a, b) { return lejos(a) - lejos(b); }).slice(0, 1);
+    var sin = turnos.filter(function (t) { return t.fecha === hoy && t.pendiente; });
+    var caso = deHoy.length ? 'pagada' : otra.length ? 'otra' : sin.length ? 'sin' : '';
+    if (!caso) return null;
+    var elegidos = deHoy.length ? deHoy : otra.length ? otra : sin;
+    var saben = elegidos.every(function (t) { return montos[t.id] > 0; });
+    return {
+      caso: caso,
+      monto: caso !== 'sin' && saben ? elegidos.reduce(function (s, t) { return s + montos[t.id]; }, 0) : 0,
+      reserva: caso === 'sin' ? '' : elegidos.map(function (t) { return t.id; }).join(' '),
+      turnos: elegidos.map(function (t) { return { servicio: t.servicio, fecha: t.fecha, horario: t.horario }; })
+    };
+  } catch (err) { // las reservas no pueden frenar un cobro: Dorys lo marca a mano
+    console.error('Club, seña: ' + (err && err.stack || err));
+    return null;
+  }
+}
+
+/** Las reservas de la web, por posición, igual que las lee el código de las reservas. Solo lectura. */
+function clubReservas_() {
+  var libro = clubLibro_(), zona = libro.getSpreadsheetTimeZone();
+  var hoja = libro.getSheetByName(typeof NOMBRE_HOJA === 'string' ? NOMBRE_HOJA : 'reservas');
+  return !hoja ? [] : hoja.getDataRange().getValues().slice(1).map(function (fila) {
+    var f = fila.map(function (v) { return clubCelda_(v, zona); });
+    return {
+      // Al guardarlo, la hoja lo toma como número y le saca el + o el 0 de adelante.
+      whatsapp: clubWhatsapp_(f[2]) || clubWhatsapp_('+' + f[2]),
+      servicio: f[4] || '', fecha: clubFecha_(f[5]), horario: f[6] || '', id: f[11] || '',
+      pago: /^(comprobante recibido|pagad|confirmad)/i.test(f[8] || '') || (!!f[10] && !/^cancel/i.test(f[8] || '')),
+      pendiente: /^pendiente/i.test(f[8] || '')
+    };
+  });
+}
+
 /** Busca por el QR de la clienta, por el código de un premio o por WhatsApp. */
 function clubDorysBuscar_(datos) {
   if (/^DC-/i.test(String(datos.texto || ''))) {
@@ -474,6 +556,7 @@ function clubDorysDeshacer_(datos) {
  */
 function clubDorysCobrar_(datos) {
   if (!clubColumnas_('cobros').length) return clubError_('instalar', 'Falta un paso de la instalación: ejecutar clubInstalar.');
+  if (clubColumnas_('cobros').indexOf('Reserva') < 0) clubSumarColumnas_('cobros'); // hoja instalada antes de la seña
   var id = String(datos.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
   var whatsapp = String(datos.whatsapp || '');
   var cliente = clubBuscarCliente_('WhatsApp', whatsapp);
@@ -501,7 +584,10 @@ function clubDorysCobrar_(datos) {
 
   // Entre el premio y el saldo, nunca más de la mitad del precio. El saldo que sobra le queda a la clienta.
   var descuento = porcentaje ? Math.min(Math.round(conDescuento * porcentaje / 100), clubTope_(conDescuento)) : 0;
-  var saldoUsado = datos.usarSaldo ? Math.min(clubCuenta_(whatsapp).saldo, clubTope_(precio) - descuento) : 0;
+  // La seña es parte de lo que paga: no cambia el total, solo lo que falta cobrar hoy.
+  var sena = Number(datos.sena || 0), web = sena ? clubSena_(whatsapp) : null;
+  if (!clubEnteroEntre_(sena, 0, precio)) return clubError_('sena', 'La seña no puede ser más que el precio. Revisá los dos números.');
+  var saldoUsado = datos.usarSaldo ? Math.max(0, Math.min(clubCuenta_(whatsapp).saldo, clubTope_(precio) - descuento, precio - descuento - sena)) : 0;
   var cobrado = precio - descuento - saldoUsado;
   // Lo que se anota tiene que ser lo mismo que Dorys vio en la pantalla y cobró.
   if (Number(datos.total) !== cobrado) return clubError_('cambio', 'Cambiaron los datos de la clienta. Volvé y buscala de nuevo.');
@@ -517,7 +603,8 @@ function clubDorysCobrar_(datos) {
     'Premio usado': cupon ? cupon['Premio'] : '', 'Código del premio': cupon ? cupon['Código'] : '',
     'Descuento': descuento, 'Saldo usado': saldoUsado, 'Cobrado': cobrado,
     'Cashback': Math.round(cobrado * clubCashback_() / 100),
-    'Sello': sello, 'Premios ganados': '', 'Estado': 'OK', 'Id': id
+    'Sello': sello, 'Premios ganados': '', 'Estado': 'OK', 'Id': id,
+    'Seña': sena || '', 'Reserva': web && web.reserva && web.reserva === datos.reserva ? web.reserva : ''
   });
   if (cupon) {
     clubEscribir_('cupones', cupon, 'Usado el', hoy);
@@ -597,9 +684,10 @@ function clubDorysFicha_(whatsapp, cupon) {
     },
     premio: cupon ? clubDorysPremio_(cupon) : null,
     usadoHoy: usadoHoy ? clubDorysPremio_(usadoHoy) : null,
+    sena: clubSena_(whatsapp),
     cuenta: cuenta,
     cobroHoy: cobro ? {
-      id: cobro['Id'], cobrado: clubNumero_(cobro['Cobrado']), premio: cobro['Premio usado'],
+      id: cobro['Id'], cobrado: clubNumero_(cobro['Cobrado']), sena: clubNumero_(cobro['Seña']), premio: cobro['Premio usado'],
       saldoUsado: clubNumero_(cobro['Saldo usado']), cashback: clubNumero_(cobro['Cashback']), sello: clubNumero_(cobro['Sello']),
       ganados: ganados.map(function (c) { return c['Premio']; }),
       completo: ganados.filter(function (c) { return c['Origen'].indexOf(CLUB_ORIGEN_TARJETA) === 0; }).map(function (c) { return Number(c['Origen'].slice(CLUB_ORIGEN_TARJETA.length)); })[0] || 0
@@ -1530,12 +1618,16 @@ function clubLeer_(clave) {
   var filas = valores.slice(1).map(function (fila, i) {
     var obj = { _fila: i + 2 };
     valores[0].forEach(function (col, c) {
-      var v = fila[c];
-      obj[col] = v instanceof Date ? Utilities.formatDate(v, libro.getSpreadsheetTimeZone(), v.getFullYear() < 1950 ? 'HH:mm' : 'dd/MM/yyyy') : String(v).trim();
+      obj[col] = clubCelda_(fila[c], libro.getSpreadsheetTimeZone());
     });
     return obj;
   });
   return (CLUB_MEMORIA.hojas[clave] = { columnas: valores[0], filas: filas });
+}
+
+/** Lo que hay en una celda, como texto. */
+function clubCelda_(v, zona) {
+  return v instanceof Date ? Utilities.formatDate(v, zona, v.getFullYear() < 1950 ? 'HH:mm' : 'dd/MM/yyyy') : String(v).trim();
 }
 
 function clubAgregar_(clave, datos) {
