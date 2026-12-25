@@ -26,7 +26,7 @@ var CLUB_PAGINA_DORYS = 'https://doryslatin.systeme.io/dorys';
 var CLUB_CARTEL = 'https://onsellcm.github.io/doryslatin/cartel-qr.html';
 
 /* Sirve para comprobar desde afuera qué versión quedó publicada. */
-var CLUB_VERSION = '2026-12-24.2';
+var CLUB_VERSION = '2026-12-24.3';
 
 /* Cashback y sellos. Salen de lo que Dorys cobra, nunca del check-in. */
 var CLUB_CASHBACK = 5;              // % de lo cobrado que vuelve como saldo
@@ -38,17 +38,18 @@ var CLUB_ORIGEN_TARJETA = 'Tarjeta de sellos ';
 var CLUB_ORIGEN_MAYOR = 'Tres tarjetas ';
 var CLUB_PRECIO_MAXIMO = 500000;    // para frenar un cero de más
 
-/* Correo de cumpleaños. Google deja mandar unos 100 por día y las reservas usan
+/* Correos de bienvenida y de cumpleaños. Google deja mandar unos 100 por día y las reservas usan
    la misma cuenta: siempre se les guarda un resto, y lo que falte sale al otro día. */
 var CLUB_CORREO_HORA = 10;          // sale entre las 10 y las 11
 var CLUB_CORREOS_RESERVADOS = 40;
 var CLUB_CORREO_MINUTOS = 4;        // Google corta a los 6
+var CLUB_BIENVENIDA_DIAS = 7;       // después de estos días ya no se manda la bienvenida
 var CLUB_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
 
 var CLUB_HOJAS = {
   config: { nombre: 'Club Config', columnas: ['Dato', 'Valor', 'Qué es'] },
   premios: { nombre: 'Club Premios', columnas: ['Premio', 'Chance', 'Chance en bienvenida', 'Chance en cumpleaños', 'Activo'] },
-  clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token', 'Correo de cumpleaños', 'Recibe correos'] },
+  clientes: { nombre: 'Club Clientes', columnas: ['Fecha', 'Nombre', 'WhatsApp', 'Email', 'Cumpleaños', 'Token', 'Correo de cumpleaños', 'Recibe correos', 'Correo de bienvenida'] },
   cupones: { nombre: 'Club Cupones', columnas: ['Código', 'Fecha', 'Nombre', 'WhatsApp', 'Origen', 'Premio', 'Vence', 'Estado', 'Usado el'] },
   visitas: { nombre: 'Club Visitas', columnas: ['Fecha', 'Hora', 'Nombre', 'WhatsApp'] },
   // El saldo y los sellos no se guardan: se calculan siempre a partir de estas filas.
@@ -213,7 +214,7 @@ function clubPost(e) {
     switch (datos.action) {
       case 'club_registro': return clubConCandado_(function () { return clubRegistrar_(datos, config); });
       case 'club_checkin': return clubConCandado_(function () { return clubCheckin_(datos, config); });
-      case 'club_girar': return clubConCandado_(function () { return clubGirar_(datos, config); });
+      case 'club_girar': return clubGirarYAvisar_(datos, config);
       case 'club_recuperar': return clubRecuperar_(datos, config);
       case 'club_tarjeta': return clubVerTarjeta_(datos, config);
       default: return clubError_('accion', 'No entendí el pedido.');
@@ -317,6 +318,27 @@ function clubGirar_(datos, config) {
   var premio = disponible.premios[indice].nombre;
   clubDarCupon_(cliente, disponible, premio);
   return clubTarjeta_(cliente, config, { indice: indice, premio: premio, ruleta: clubNombres_(disponible.premios) });
+}
+
+/**
+ * El correo de bienvenida sale recién con el giro, para poder nombrar el premio.
+ * Un problema con el correo nunca hace perder el giro: lo reintenta clubCorreoDiario.
+ */
+function clubGirarYAvisar_(datos, config) {
+  var cliente = null;
+  var respuesta = clubConCandado_(function () {
+    var r = clubGirar_(datos, config);
+    if (r.ok && datos.giro === 'bienvenida') {
+      try {
+        if (MailApp.getRemainingDailyQuota() > CLUB_CORREOS_RESERVADOS) {
+          cliente = clubAnotarCorreo_(datos.token, CLUB_CORREO_BIENVENIDA, config);
+        }
+      } catch (err) { console.error('Club, bienvenida: ' + (err && err.message || err)); }
+    }
+    return r;
+  });
+  if (cliente) clubEnviarCorreo_(cliente, CLUB_CORREO_BIENVENIDA, config);
+  return respuesta;
 }
 
 /* ------------------------------------------------------------------
@@ -545,7 +567,8 @@ function clubCuponPorCodigo_(texto) {
 }
 
 /* ------------------------------------------------------------------
-   Correo de cumpleaños. Sale de la cuenta que activa el envío, así que
+   Correos a las clientas: uno de bienvenida, una sola vez, y uno de cumpleaños
+   por año. El envío diario sale de la cuenta que lo activa, así que
    clubActivarCorreos se ejecuta una sola vez, con la cuenta de Dorys.
 ------------------------------------------------------------------ */
 function clubActivarCorreos() {
@@ -560,76 +583,183 @@ function clubActivarCorreos() {
     if (t.getHandlerFunction() === 'clubCorreoDiario') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('clubCorreoDiario').timeBased().everyDays(1).atHour(CLUB_CORREO_HORA).inTimezone(CLUB_ZONA).create();
-  console.log('Listo: el correo de cumpleaños quedó activado y sale solo, todos los días a las ' + CLUB_CORREO_HORA + '.');
+  console.log('Listo: los correos del club quedaron activados. El envío diario sale solo, todos los días a las ' + CLUB_CORREO_HORA + '.');
   clubProbarCorreo();
 }
 
-/** Manda un correo de ejemplo. No usa el giro de nadie ni anota nada. */
+/** Manda un ejemplo de cada correo. No usa el giro de nadie ni anota nada. */
 function clubProbarCorreo() {
   clubOlvidar_();
   var config = clubConfig_();
   var para = config['Correo de prueba'] || Session.getEffectiveUser().getEmail();
-  var correo = clubCorreoCumple_({ 'Nombre': 'Ana Prueba', 'Email': para }, config, 'prueba');
-  correo.subject = '[Prueba] ' + correo.subject;
-  MailApp.sendEmail(correo);
-  console.log('Se mandó un correo de prueba a ' + para + '.');
+  var ana = { 'Nombre': 'Ana Prueba', 'Email': para };
+  var premio = { 'Premio': '5% de descuento', 'Vence': clubFinMesSiguiente_(clubHoy_()) };
+  [clubCorreoBienvenida_(ana, config, 'prueba', premio), clubCorreoCumple_(ana, config, 'prueba')].forEach(function (correo) {
+    correo.subject = '[Prueba] ' + correo.subject;
+    MailApp.sendEmail(correo);
+  });
+  console.log('Se mandaron dos correos de prueba a ' + para + '.');
+}
+
+/* Cada correo: en qué columna se anota, qué se anota, a quién le falta y cómo se arma. */
+var CLUB_CORREO_CUMPLE = {
+  columna: 'Correo de cumpleaños',
+  marca: function () { return clubHoy_().slice(0, 4); },
+  falta: function (cliente, config) {
+    return clubGiros_(cliente, config).some(function (g) { return g.clave === 'cumple'; });
+  },
+  armar: function (cliente, config, codigoBaja) { return clubCorreoCumple_(cliente, config, codigoBaja); }
+};
+var CLUB_CORREO_BIENVENIDA = {
+  columna: 'Correo de bienvenida',
+  marca: function () { return clubHoy_(); },
+  falta: function (cliente, config) {
+    return !!clubPremioBienvenida_(cliente) || !!clubGiroBienvenida_(cliente, config);
+  },
+  armar: function (cliente, config, codigoBaja) {
+    return clubCorreoBienvenida_(cliente, config, codigoBaja, clubPremioBienvenida_(cliente), clubGiroBienvenida_(cliente, config));
+  }
+};
+
+function clubPremioBienvenida_(cliente) {
+  return clubCuponesDe_(cliente).filter(function (c) { return c['Origen'] === 'Bienvenida' && clubVigente_(c); })[0];
+}
+
+function clubGiroBienvenida_(cliente, config) {
+  return clubGiros_(cliente, config).filter(function (g) { return g.clave === 'bienvenida'; })[0];
 }
 
 /**
- * La ejecuta Google todos los días. Le escribe a quien tiene disponible el giro
- * de cumpleaños y todavía no recibió el correo de este año. Como mira todo el
- * mes, lo que no salió un día sale al siguiente.
+ * La ejecuta Google todos los días. Cumpleaños: a quien tiene disponible el giro
+ * y todavía no recibió el correo de este año; como mira todo el mes, lo que no
+ * salió un día sale al siguiente. Bienvenida: a quien se anotó otro día y no la
+ * recibió, porque no giró o porque falló el envío.
  */
 function clubCorreoDiario() {
   var limite = Date.now() + CLUB_CORREO_MINUTOS * 60 * 1000;
   clubOlvidar_();
   var config = clubConfig_();
   if (!clubAbierto_(config)) return;
-  // Sin la columna no se podría anotar a quién ya se le mandó, y se repetiría.
-  if (clubColumnas_('clientes').indexOf('Correo de cumpleaños') < 0) throw new Error('Falta ejecutar clubInstalar.');
+  var hoy = clubHoy_();
+  var desde = Utilities.formatDate(
+    new Date(clubReloj_().getTime() - CLUB_BIENVENIDA_DIAS * 24 * 60 * 60 * 1000), CLUB_ZONA, 'yyyy-MM-dd');
 
-  var pendientes = clubFilas_('clientes').filter(function (c) { return clubFaltaCorreo_(c, config); });
+  var pendientes = [];
+  [CLUB_CORREO_CUMPLE, CLUB_CORREO_BIENVENIDA].forEach(function (tipo) {
+    // Sin la columna no se podría anotar a quién ya se le mandó, y se repetiría.
+    if (clubColumnas_('clientes').indexOf(tipo.columna) < 0) throw new Error('Falta ejecutar clubInstalar.');
+    clubFilas_('clientes').forEach(function (c) {
+      var alta = clubFecha_(c['Fecha']);
+      if (tipo === CLUB_CORREO_BIENVENIDA && !(alta < hoy && alta >= desde)) return;
+      if (clubFaltaCorreo_(c, tipo, config)) pendientes.push({ token: c['Token'], tipo: tipo });
+    });
+  });
+
   var enviados = 0;
   for (var i = 0; i < pendientes.length; i++) {
     if (Date.now() > limite || MailApp.getRemainingDailyQuota() <= CLUB_CORREOS_RESERVADOS) break;
-    if (clubMandarCumple_(pendientes[i]['Token'], config)) enviados++;
+    var cliente = null;
+    clubConCandado_(function () { cliente = clubAnotarCorreo_(pendientes[i].token, pendientes[i].tipo, config); });
+    // El candado ya se soltó: mandar no hace esperar a las reservas.
+    if (cliente && clubEnviarCorreo_(cliente, pendientes[i].tipo, config)) enviados++;
   }
-  console.log('Correos de cumpleaños: ' + enviados + ' enviados de ' + pendientes.length + ' pendientes.');
+  console.log('Correos del club: ' + enviados + ' enviados de ' + pendientes.length + ' pendientes.');
 }
 
-function clubFaltaCorreo_(cliente, config) {
-  return !!cliente['Email'] && !/^no$/i.test(cliente['Recibe correos'] || '') &&
-    cliente['Correo de cumpleaños'] !== clubHoy_().slice(0, 4) &&
-    clubGiros_(cliente, config).some(function (g) { return g.clave === 'cumple'; });
+function clubFaltaCorreo_(cliente, tipo, config) {
+  var anotado = cliente[tipo.columna];
+  var yaSalio = tipo === CLUB_CORREO_BIENVENIDA ? !!anotado : anotado === tipo.marca();
+  return !!cliente['Email'] && !/^no$/i.test(cliente['Recibe correos'] || '') && !yaSalio && tipo.falta(cliente, config);
 }
 
 /**
- * Primero anota y después manda, así un corte nunca repite un correo. Si el
- * envío da error, borra la anotación y se intenta de nuevo al otro día.
- * El candado se suelta antes de mandar, para no hacer esperar a las reservas.
+ * Primero se anota, con el candado tomado, y después se manda: así un corte
+ * nunca repite un correo. Devuelve la clienta, o null si no hay que escribirle.
  */
-function clubMandarCumple_(token, config) {
-  var cliente = null;
-  clubConCandado_(function () {
-    var c = clubPorToken_(token);
-    if (!c || !clubFaltaCorreo_(c, config)) return;
-    clubEscribir_('clientes', c, 'Correo de cumpleaños', clubHoy_().slice(0, 4));
-    SpreadsheetApp.flush();
-    cliente = c;
-  });
-  if (!cliente) return false;
+function clubAnotarCorreo_(token, tipo, config) {
+  var cliente = clubPorToken_(token);
+  if (!cliente || clubColumnas_('clientes').indexOf(tipo.columna) < 0 || !clubFaltaCorreo_(cliente, tipo, config)) return null;
+  clubEscribir_('clientes', cliente, tipo.columna, tipo.marca());
+  SpreadsheetApp.flush();
+  return cliente;
+}
+
+/** Se llama sin el candado. Si el envío da error, borra la anotación y se intenta otro día. */
+function clubEnviarCorreo_(cliente, tipo, config) {
   try {
-    MailApp.sendEmail(clubCorreoCumple_(cliente, config, clubCodigoBaja_(cliente)));
+    MailApp.sendEmail(tipo.armar(cliente, config, clubCodigoBaja_(cliente)));
     return true;
   } catch (err) {
     console.error('Club, correo a la fila ' + cliente._fila + ': ' + (err && err.message || err));
     clubConCandado_(function () {
-      var c = clubPorToken_(token);
-      if (c) clubEscribir_('clientes', c, 'Correo de cumpleaños', '');
+      var c = clubPorToken_(cliente['Token']);
+      if (c) clubEscribir_('clientes', c, tipo.columna, '');
       SpreadsheetApp.flush();
     });
     return false;
   }
+}
+
+/** Solo letras: el nombre lo escribe quien se anota y no tiene que poder meter un link en el correo. */
+function clubPrimerNombre_(cliente) {
+  return clubLimpiar_(cliente['Nombre'], 60).split(' ')[0].replace(/[^\p{L}'-]/gu, '');
+}
+
+/**
+ * Un solo botón: agendar si ya tiene el premio, o girar si todavía no giró.
+ * El link a la tarjeta va siempre, más chico.
+ */
+function clubCorreoBienvenida_(cliente, config, codigoBaja, premio, giro) {
+  var pagina = config['Página del club'] || CLUB_PAGINA_INICIAL;
+  var link = pagina + '#entrar';
+  var baja = pagina + '#baja-' + codigoBaja;
+  var nombre = clubPrimerNombre_(cliente);
+  var hasta = clubFechaLarga_(clubFecha_(premio ? premio['Vence'] : giro.vence));
+  var claro = 'color:#c9c9c9;line-height:1.6;font-size:15px;margin:0 0 16px;';
+  var titulo = premio ? premio['Premio'] : 'Un giro en la ruleta';
+  var plazo = premio ? 'Podés usarlo hasta el ' + hasta : 'Tenés tiempo de girar y usar el premio hasta el ' + hasta;
+  var pasos = premio
+    ? 'Para usarlo, agendá tu cita. Ese día mostrale a Dorys el QR de tu tarjeta antes de pagar.'
+    : 'Siempre ganás. Después agendás tu cita y ese día usás el premio.';
+  var boton = premio ? { texto: 'Agendar mi cita', link: CLUB_PAGINA_AGENDA } : { texto: 'Girar la ruleta', link: link };
+
+  return {
+    to: cliente['Email'],
+    name: 'Club Dorys Latin',
+    subject: nombre + (premio ? ', tu premio del club: ' + premio['Premio'] : ', te queda un giro de regalo en la ruleta'),
+    body:
+      '¡Hola, ' + nombre + '! Ya estás en el Club Dorys Latin.\n\n' +
+      (premio ? 'Tu premio de bienvenida: ' : 'Tu regalo de bienvenida: ') + titulo + '\n' + plazo + '.\n\n' +
+      pasos + '\n\n' +
+      boton.texto + ': ' + boton.link + '\n\n' +
+      'Ver mi tarjeta, con mi QR, mis premios, sellos y saldo: ' + link + '\n' +
+      'Entrás con tu WhatsApp y la fecha de tu cumpleaños.\n\n' +
+      '¿Dudas? Escribinos por WhatsApp al +598 95 449 893.\n\n' +
+      'Te escribimos porque te anotaste en el Club Dorys Latin. Si no querés recibir más correos del club: ' + baja,
+    htmlBody:
+      '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;background:#0a0a0a;color:#ffffff;padding:32px 28px;border-radius:4px;">' +
+        '<p style="color:#ff2d7a;font-size:12px;letter-spacing:.15em;text-transform:uppercase;margin:0 0 12px;">Club Dorys Latin</p>' +
+        '<h2 style="margin:0 0 20px;font-size:24px;color:#ffffff;">¡Hola, ' + clubHtml_(nombre) + '! Ya estás en el club</h2>' +
+        '<div style="background:#1a1a1a;border:1px solid #4a1a2c;border-radius:4px;padding:20px;margin:20px 0;text-align:center;">' +
+          '<p style="margin:0 0 8px;font-size:14px;color:#ff2d7a;"><strong>' + (premio ? 'Tu premio de bienvenida' : 'Tu regalo de bienvenida') + '</strong></p>' +
+          '<p style="margin:0 0 8px;font-size:24px;font-weight:bold;color:#ffffff;">' + clubHtml_(titulo) + '</p>' +
+          '<p style="margin:0;font-size:14px;color:#c9c9c9;">' + plazo + '.</p>' +
+        '</div>' +
+        '<p style="' + claro + '">' + pasos + '</p>' +
+        '<p style="margin:28px 0;text-align:center;"><a href="' + clubHtml_(boton.link) + '" style="display:inline-block;background:#e31463;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:15px 32px;border-radius:4px;">' + boton.texto + '</a></p>' +
+        clubLinkTarjeta_(link) +
+        clubPieCorreo_(baja) +
+      '</div>'
+  };
+}
+
+function clubLinkTarjeta_(link) {
+  return '<p style="color:#a0a0a0;line-height:1.6;font-size:14px;margin:0 0 8px;text-align:center;"><a href="' + clubHtml_(link) + '" style="color:#ff6ba8;font-weight:bold;">Ver mi tarjeta</a><br>Ahí están tu QR, tus premios, tus sellos y tu saldo. Entrás con tu WhatsApp y la fecha de tu cumpleaños.</p>';
+}
+
+function clubPieCorreo_(baja) {
+  return '<p style="color:#a0a0a0;font-size:13px;line-height:1.6;margin:24px 0 0;">¿Dudas? Escribinos por WhatsApp al +598 95 449 893.</p>' +
+    '<p style="color:#8a8a8a;font-size:12px;line-height:1.6;margin:20px 0 0;border-top:1px solid #2a2a2a;padding-top:16px;">Te escribimos porque te anotaste en el Club Dorys Latin. <a href="' + clubHtml_(baja) + '" style="color:#b0b0b0;">No quiero recibir más correos</a></p>';
 }
 
 function clubCorreoCumple_(cliente, config, codigoBaja) {
@@ -637,7 +767,7 @@ function clubCorreoCumple_(cliente, config, codigoBaja) {
   var pagina = config['Página del club'] || CLUB_PAGINA_INICIAL;
   var link = pagina + '#entrar';
   var baja = pagina + '#baja-' + codigoBaja;
-  var nombre = clubLimpiar_(cliente['Nombre'], 60).split(' ')[0];
+  var nombre = clubPrimerNombre_(cliente);
   var p = hoy.split('-').map(Number);
   var hasta = clubFechaLarga_(new Date(Date.UTC(p[0], p[1], 0)).toISOString().slice(0, 10));
   var vence = clubFechaLarga_(clubFinMesSiguiente_(hoy));
@@ -668,14 +798,11 @@ function clubCorreoCumple_(cliente, config, codigoBaja) {
           '<p style="margin:0 0 10px;font-size:14px;color:#ff2d7a;"><strong>Podés ganar</strong></p>' +
           premios.map(function (x) { return '<p style="margin:0 0 6px;font-size:15px;color:#ffffff;">' + clubHtml_(x) + '</p>'; }).join('') +
         '</div>' +
-        '<p style="margin:28px 0 14px;text-align:center;"><a href="' + clubHtml_(link) + '" style="display:inline-block;background:#e31463;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:15px 32px;border-radius:4px;">Girar la ruleta</a></p>' +
-        '<p style="color:#a0a0a0;line-height:1.6;font-size:13px;margin:0 0 24px;text-align:center;">Entrás con tu WhatsApp y la fecha de tu cumpleaños.</p>' +
+        '<p style="margin:28px 0;text-align:center;"><a href="' + clubHtml_(link) + '" style="display:inline-block;background:#e31463;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:15px 32px;border-radius:4px;">Girar la ruleta</a></p>' +
         '<p style="' + claro + '">Tenés tiempo de girar hasta el <strong style="color:#ffffff;">' + hasta + '</strong>. El premio que te toque lo podés usar hasta el <strong style="color:#ffffff;">' + vence + '</strong>.</p>' +
         '<p style="' + claro + '">Para usar el premio, <a href="' + CLUB_PAGINA_AGENDA + '" style="color:#ff6ba8;font-weight:bold;">agendá tu cita</a>. Ese día, mostrale tu QR a Dorys antes de pagar.</p>' +
-        '<p style="margin:24px 0 0;text-align:center;"><a href="' + clubHtml_(link) + '" style="display:inline-block;border:2px solid #e31463;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 28px;border-radius:4px;">Ver mi tarjeta</a></p>' +
-        '<p style="color:#a0a0a0;line-height:1.6;font-size:13px;margin:12px 0 0;text-align:center;">Ahí están tus premios, tus sellos y tu saldo.</p>' +
-        '<p style="color:#a0a0a0;font-size:13px;line-height:1.6;margin:24px 0 0;">¿Dudas? Escribinos por WhatsApp al +598 95 449 893.</p>' +
-        '<p style="color:#8a8a8a;font-size:12px;line-height:1.6;margin:20px 0 0;border-top:1px solid #2a2a2a;padding-top:16px;">Te escribimos porque te anotaste en el Club Dorys Latin. <a href="' + clubHtml_(baja) + '" style="color:#b0b0b0;">No quiero recibir más correos</a></p>' +
+        clubLinkTarjeta_(link) +
+        clubPieCorreo_(baja) +
       '</div>'
   };
 }

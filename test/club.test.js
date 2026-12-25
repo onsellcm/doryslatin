@@ -662,6 +662,7 @@ function conCumples() {
   const e = crearEntorno({ ahora: '2027-02-10T15:00:00Z' }).abrir();
   const tokens = ['ana', 'bea', 'caro'].map((n, i) =>
     e.post({ ...ANA, nombre: n + ' Prueba', email: n + '@ejemplo.com', whatsapp: '09912345' + i }).token);
+  e.filas('Club Clientes').forEach(f => { f[8] = '2027-02-10'; }); // la bienvenida ya les llegó
   const correr = fecha => {
     e.ahora = new Date(fecha + 'T13:10:00Z');
     const antes = e.correos.length;
@@ -752,9 +753,81 @@ test('activar: solo con la cuenta de Dorys, un solo envío diario y una prueba q
   e.config('Correo de prueba', 'yo@ejemplo.com');
   e.ctx.clubActivarCorreos();
   assert.deepEqual(e.activadores.map(t => [t.funcion, t.cada, t.hora, t.zona]), [['clubCorreoDiario', 1, 10, 'America/Montevideo']]);
-  assert.deepEqual(hoja.filas[0].slice(6), ['Correo de cumpleaños', 'Recibe correos']);
+  assert.deepEqual(hoja.filas[0].slice(6), ['Correo de cumpleaños', 'Recibe correos', 'Correo de bienvenida']);
   assert.ok(hoja.filas.slice(1).every(f => !f[6] && !f[7]));
-  assert.deepEqual(e.correos.map(m => m.to), ['Dorys@ejemplo.com', 'yo@ejemplo.com']);
+  assert.deepEqual(e.correos.map(m => m.to), ['Dorys@ejemplo.com', 'Dorys@ejemplo.com', 'yo@ejemplo.com', 'yo@ejemplo.com']);
   assert.match(e.correos[0].subject, /^\[Prueba\]/);
   assert.equal(e.filas('Club Cupones').length, 0);
+});
+
+/* ---------- Correo de bienvenida ---------- */
+function conNueva() {
+  const e = crearEntorno({ ahora: '2027-06-10T15:00:00Z' }).abrir();
+  const token = e.post(ANA).token;
+  const girar = () => e.post({ action: 'club_girar', token, giro: 'bienvenida' });
+  const diario = fecha => { e.ahora = new Date(fecha + 'T13:10:00Z'); e.ctx.clubCorreoDiario(); return e.correos.length; };
+  return { e, token, girar, diario };
+}
+
+test('bienvenida: sale al girar, con el premio, y es una sola', () => {
+  const { e, token, girar, diario } = conNueva();
+  assert.equal(e.correos.length, 0);
+  e.azar = () => 0.1;
+  assert.ok(girar().ok);
+  e.azar = Math.random;
+  assert.equal(e.correos.length, 1);
+  const m = e.correos[0];
+  assert.equal(m.to, 'ana@ejemplo.com');
+  assert.equal(m.subject, 'Ana, tu premio del club: 5% de descuento');
+  for (const t of [m.body, m.htmlBody]) {
+    assert.ok(t.includes('10 de julio') && t.includes('systeme.io/agenda') && t.includes('club#entrar') && t.includes('#baja-'));
+    assert.ok(!t.includes(token) && !t.includes('Girar la ruleta'));
+  }
+  assert.equal(girar().ok, false);
+  assert.equal(diario('2027-06-11'), 1);
+});
+
+test('bienvenida: si no gira, al otro día le recuerda el giro y después no manda otro', () => {
+  const { e, girar, diario } = conNueva();
+  assert.equal(diario('2027-06-10'), 0);
+  assert.equal(diario('2027-06-11'), 1);
+  assert.match(e.correos[0].subject, /giro de regalo/);
+  assert.ok(e.correos[0].htmlBody.includes('Girar la ruleta') && !e.correos[0].htmlBody.includes('/agenda'));
+  assert.equal(diario('2027-06-12'), 1);
+  assert.ok(girar().ok);
+  assert.equal(e.correos.length, 1);
+});
+
+test('bienvenida: si el correo falla o no hay cupo, el giro vale igual y se manda otro día', () => {
+  for (const romper of [e => { e.fallaCorreo = () => true; }, e => { e.cupo = 40; }, e => { e.ctx.MailApp.getRemainingDailyQuota = () => { throw new Error('x'); }; }]) {
+    const { e, girar, diario } = conNueva();
+    const cupo = e.ctx.MailApp.getRemainingDailyQuota;
+    romper(e);
+    assert.equal(girar().cupones.length, 1);
+    assert.equal(e.correos.length, 0);
+    e.fallaCorreo = () => false; e.cupo = 100; e.ctx.MailApp.getRemainingDailyQuota = cupo;
+    assert.equal(diario('2027-06-11'), 1);
+    assert.match(e.correos[0].subject, /tu premio del club/);
+    assert.equal(diario('2027-06-12'), 1);
+  }
+});
+
+test('bienvenida: no escribe a quien se anotó hace mucho, pidió no recibir o la hoja no está actualizada', () => {
+  let x = conNueva();
+  assert.equal(x.diario('2027-06-20'), 0);
+  x = conNueva();
+  assert.ok(x.e.post({ action: 'club_baja', codigo: x.token.slice(-12) }).ok);
+  assert.ok(x.girar().ok);
+  assert.equal(x.e.correos.length, 0);
+  x = conNueva();
+  x.e.hoja('Club Clientes').filas.forEach(f => f.length = 8);
+  assert.ok(x.girar().ok);
+  assert.equal(x.e.correos.length, 0);
+});
+
+test('bienvenida: el nombre no puede meter un link ni HTML', () => {
+  const e = crearEntorno({ ahora: '2027-06-10T15:00:00Z' }).abrir();
+  const { token } = e.post({ ...ANA, nombre: 'http://malo.com/<b> Prueba' });
+  e.post({ action: 'club_girar', token, giro: 'bienvenida' });
+  assert.ok(!/malo\.com/.test(e.correos[0].subject + e.correos[0].body + e.correos[0].htmlBody));
 });
