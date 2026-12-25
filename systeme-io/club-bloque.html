@@ -490,7 +490,7 @@ section[id^="section-"]:has(#cl-club),[id^="row-"]:has(#cl-club){padding:0!impor
     var form = $('f-' + vista);
     if (form && telefono) form.elements.whatsapp.value = telefono;
     if (conAviso || desdeArriba || vista === 'inicio') { if (tocada || conAviso) subir(); }
-    else if (tocada && vista !== 'cargando') $(vista).scrollIntoView();
+    else if (tocada && vista !== 'cargando') $(vista).scrollIntoView({behavior: 'instant'});
   }
 
   /* La clave del cartel se saca de la dirección apenas deja de hacer falta,
