@@ -1,0 +1,207 @@
+<!-- AYUDA PARA DORYS: copiar TODO este archivo y pegarlo en un bloque de código HTML nuevo de systeme.io, debajo del bloque de su pantalla, en la página /dorys -->
+<style>
+section[id^="section-"]:has(#pa-ayuda),[id^="row-"]:has(#pa-ayuda){padding:0!important}
+/* La pantalla de Dorys ocupa todo el alto: así la ayuda queda enseguida debajo. */
+.pd-wrap{min-height:0!important;padding-bottom:28px!important}
+.pa-wrap *{margin:0;padding:0;box-sizing:border-box}
+.pa-wrap{box-sizing:border-box;font:400 19px/1.5 'DM Sans',system-ui,sans-serif;background:#0d0a0c;color:#fff;width:100%;padding:8px 20px 100px}
+.pa-wrap[hidden]{display:none}
+.pa-wrap>div{max-width:520px;margin:0 auto}
+.pa-wrap :focus-visible{outline:3px solid #ff6ba8;outline-offset:3px}
+.pa-wrap h2{font:400 34px/1.05 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.03em;margin-bottom:6px}
+.pa-wrap h2+p{color:#c9b3bd;margin-bottom:16px}
+.pa-wrap details{background:#1a1216;border:1px solid #4a3440;border-radius:14px;margin-top:10px}
+.pa-wrap summary{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:62px;padding:12px 18px;font-weight:700;line-height:1.3;cursor:pointer;list-style:none}
+.pa-wrap summary::-webkit-details-marker{display:none}
+.pa-wrap summary::after{content:'+';flex:none;font:400 32px/1 'DM Sans',sans-serif;color:#ff6ba8}
+.pa-wrap details[open] summary::after{content:'−'}
+.pa-wrap details>div{padding:2px 18px 18px}
+.pa-wrap p+p,.pa-wrap ol+p,.pa-wrap table+p{margin-top:12px}
+.pa-wrap ol{padding-left:28px}
+.pa-wrap li+li{margin-top:10px}
+.pa-wrap li::marker{color:#ff6ba8;font-weight:700}
+.pa-wrap b{color:#ffd1e1}
+.pa-wrap table{width:100%;border-collapse:collapse;margin-top:12px;font-size:17px;line-height:1.3}
+.pa-wrap th,.pa-wrap td{padding:9px 4px;border-bottom:1px solid #4a3440;text-align:center;font-variant-numeric:tabular-nums}
+.pa-wrap th{font-weight:500;color:#c9b3bd;font-size:15px;vertical-align:bottom}
+.pa-wrap th:first-child,.pa-wrap td:first-child{text-align:left}
+</style>
+
+<div class="pa-wrap" id="pa-ayuda" hidden>
+  <div>
+    <h2>¿Tenés una duda?</h2>
+    <p>Tocá la pregunta y te aparece la respuesta.</p>
+
+    <details>
+      <summary>Llega una clienta: ¿qué hace con el cartel?</summary>
+      <div>
+        <ol>
+          <li>Escanea el cartel con <b>su</b> celular, entre las 8:00 y las 21:00.</li>
+          <li>Si es la primera vez, se anota ahí mismo y gira la ruleta.</li>
+          <li>Le aparece <b>¡Visita marcada!</b></li>
+        </ol>
+        <p>El cartel solo avisa que vino. El sello y el saldo se suman después, cuando le cobrás.</p>
+        <p>¿No pudo escanear? Cobrale igual. No pierde el sello ni el saldo.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>¿Cómo le cobro?</summary>
+      <div>
+        <ol>
+          <li>Buscá a la clienta: tocá su nombre o escaneá el QR de su tarjeta. Si no lo tiene, buscala por su WhatsApp.</li>
+          <li>Elegí el premio que usa, o <b>No, ninguno</b>.</li>
+          <li>Escribí el <b>precio completo</b>, sin descontar nada vos.</li>
+          <li>Si te pregunta por la seña, tocá <b>Sí, dejó</b> o <b>No dejó</b>.</li>
+          <li>Cobrale lo que dice la pantalla, al lado de <b>Cobrale</b>.</li>
+          <li>Cuando ya te pagó, tocá el botón rosa que dice <b>ya le cobré</b>.</li>
+        </ol>
+        <p>Si no tocás ese botón, no se le suma nada.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Me equivoqué al cobrar</summary>
+      <div>
+        <p>Buscá otra vez a la clienta, tocá <b>Me equivoqué, deshacer</b> y cobrá de nuevo. Se puede solo ese mismo día.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>¿Cómo es lo de la seña?</summary>
+      <div>
+        <p>Es el 30% del precio, y la pantalla hace la cuenta.</p>
+        <p><b>Mandó el comprobante por la web:</b> se resta sola.</p>
+        <p><b>Reservó por WhatsApp:</b> la pantalla te pregunta si dejó seña.</p>
+        <p><b>Dice que no dejó, pero te la pagó de otra forma:</b> tocá <b>Cambiar</b> y después <b>Sí, dejó</b>.</p>
+        <p><b>Dejó otro monto:</b> tocá <b>Dejó otra cantidad</b> y escribilo.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>¿Cuánto saldo le vuelve?</summary>
+      <div>
+        <p>El <span data-pa="cashback">5</span>% de lo que paga, para usar en otra visita. Si paga $1.000, le quedan $<span data-pa="ejemplo">50</span>.</p>
+        <p>Si no vuelve a pagar un servicio antes de que termine el mes siguiente, lo pierde. Por ejemplo, si pagó en enero, tiene hasta el último día de febrero.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>¿Cuántos premios puede usar?</summary>
+      <div>
+        <p>Uno por visita, el que ella elija. También puede usar su saldo.</p>
+        <p>Entre el premio y el saldo, se descuenta como mucho <b>la mitad del precio</b>. La pantalla no te deja pasarte.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>¿Cómo funcionan los sellos?</summary>
+      <div>
+        <p>Cada visita pagada suma un sello. Es uno por día y no vencen. <span data-pa="dobles">Hoy no hay ningún día de sello doble.</span></p>
+        <p>Gana un premio con el sello 4 y otro con el sello 8:</p>
+        <table>
+          <thead><tr><th>Tarjeta</th><th>Sello 4</th><th>Sello 8</th><th>Sello 8 en micro o Powder</th></tr></thead>
+          <tbody id="pa-cartas">
+            <tr><td>1</td><td>10%</td><td>25%</td><td>10%</td></tr>
+            <tr><td>2</td><td>10%</td><td>30%</td><td>10%</td></tr>
+            <tr><td>3</td><td>15%</td><td>35%</td><td>15%</td></tr>
+            <tr><td>4</td><td>15%</td><td>40%</td><td>15%</td></tr>
+            <tr><td>5</td><td>20%</td><td>45%</td><td>20%</td></tr>
+            <tr><td>6</td><td>20%</td><td>50%</td><td>25%</td></tr>
+          </tbody>
+        </table>
+        <p>"Micro o Powder" es micropigmentación de labios o Powder Brows. Después de la tarjeta 6 se repiten la 4, la 5 y la 6.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>¿En qué servicios no valen los premios?</summary>
+      <div>
+        <p>En <b>micropigmentación de labios</b> y <b>Powder Brows</b> no valen el premio del sello 4 ni el 30% de la ruleta.</p>
+        <p>El premio del sello 8 sí vale, con un porcentaje más chico.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>¿Cuándo gira la ruleta?</summary>
+      <div>
+        <p>Siempre es de regalo, nadie paga por girar:</p>
+        <ol>
+          <li><b>Al anotarse:</b> una sola vez. El premio es para su primer turno y dura 30 días.</li>
+          <li><b>En el mes de su cumpleaños.</b> Si se anotó en ese mismo mes, empieza el año que viene.</li>
+          <li><b>En los días de promo</b> que vos cargues.</li>
+        </ol>
+        <p>Si es Clienta Oro, la pantalla te avisa en el mes de su cumpleaños para que le regales un mimo, como una mascarilla.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>¿Qué es Clienta Bronce, Plata y Oro?</summary>
+      <div>
+        <p><b>Bronce:</b> completó 2 tarjetas. Ve antes la próxima promo.</p>
+        <p><b>Plata:</b> completó 4. Si se libera un turno, avisale primero a ella.</p>
+        <p><b>Oro:</b> completó 6. Le regalás un mimo en su cumpleaños.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Quiero hacer una promo o cambiar los premios</summary>
+      <div>
+        <p>En el inicio de tu pantalla, tocá el botón <b>⚙</b> de promos y premios. Ahí podés:</p>
+        <ol>
+          <li>Crear una promo: le ponés el nombre y los días.</li>
+          <li>Elegir días de sello doble.</li>
+          <li>Cambiar los premios de la ruleta y de las tarjetas.</li>
+          <li>Cambiar el saldo que le vuelve.</li>
+        </ol>
+        <p>Tocá <b>Guardar</b> al terminar. Los premios que ya ganaron no cambian.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Algo no funciona</summary>
+      <div>
+        <p><b>No hay conexión:</b> revisá internet y probá de nuevo. Si tocás dos veces el botón de cobrar, no se anota dos veces.</p>
+        <p><b>No abre la cámara:</b> si el celular pregunta, tocá <b>Permitir</b>. Si no, buscala por su WhatsApp.</p>
+        <p><b>Dice que el QR es el cartel del salón:</b> escaneá el que está en la tarjeta de la clienta, en su celular.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script>
+(function(){
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw7orv73Nm1NXMI9ZH27XfhDQs7OnGatXsi_TNUbX4ru_dM-vF5cdc9vCqHl1AwebgZ/exec';
+  var caja = document.getElementById('pa-ayuda');
+  if (caja.getAttribute('data-listo')) return;
+  caja.setAttribute('data-listo', '1');
+
+  /* Solo se ve en el celular de Dorys: una clienta que llegue a esta página no la ve. */
+  var esDorys = /^#dorys-[a-z0-9]+$/i.test(location.hash);
+  try { esDorys = esDorys || !!localStorage.getItem('clubDorysClave'); } catch(e){}
+  if (!esDorys) return;
+  caja.hidden = false;
+
+  /* Los números que Dorys puede cambiar en su panel se ponen al día solos.
+     Si no hay conexión, quedan los que están escritos arriba. */
+  function poner(cual, texto){ caja.querySelector('[data-pa="' + cual + '"]').textContent = texto; }
+  fetch(APPS_SCRIPT_URL + '?action=club_estado').then(function(r){ return r.json(); }).then(function(r){
+    if (r.cashback) { poner('cashback', r.cashback); poner('ejemplo', 10 * r.cashback); }
+    if (r.dobles && r.dobles.length) poner('dobles', 'Días de sello doble: ' + r.dobles.join(', ') + '.');
+    if (r.cartas && r.cartas.length) {
+      var filas = document.getElementById('pa-cartas');
+      filas.textContent = '';
+      r.cartas.forEach(function(c){
+        var tr = document.createElement('tr');
+        [c.numero, c.mitad + '%', c.porcentaje + '%', c.grandes + '%'].forEach(function(t){
+          var td = document.createElement('td');
+          td.textContent = t;
+          tr.appendChild(td);
+        });
+        filas.appendChild(tr);
+      });
+    }
+  }).catch(function(){});
+})();
+</script>
+<!-- FIN DE LA AYUDA PARA DORYS -->
